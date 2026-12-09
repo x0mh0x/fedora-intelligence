@@ -53,11 +53,9 @@ export function HardwareView({ observations, hostMetrics }: HardwareViewProps) {
     <div className="flex flex-col gap-4">
       {/* Processor & Scaling */}
       <section aria-label="Processor and frequency scaling" className="flex flex-col gap-2.5">
-        <h3 className="text-xs font-medium uppercase tracking-wide text-(--ui-text-tertiary)">
-          Processor & Scaling
-        </h3>
+        <h3 className="fi-section-title">Processor & Scaling</h3>
         {cpu ? (
-          <div className="flex flex-col gap-3 rounded-lg border border-(--ui-border) p-4">
+          <div className="fi-card flex flex-col gap-3.5 p-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex flex-col gap-0.5">
                 <span className="text-sm font-medium text-(--ui-text-primary)">
@@ -98,9 +96,7 @@ export function HardwareView({ observations, hostMetrics }: HardwareViewProps) {
 
       {/* Thermal & Cooling */}
       <section aria-label="Thermal sensors and cooling" className="flex flex-col gap-2.5">
-        <h3 className="text-xs font-medium uppercase tracking-wide text-(--ui-text-tertiary)">
-          Thermals & Cooling
-        </h3>
+        <h3 className="fi-section-title">Thermals & Cooling</h3>
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
           <MetricCard
             label="CPU Package Temp"
@@ -144,13 +140,8 @@ export function HardwareView({ observations, hostMetrics }: HardwareViewProps) {
 
       {/* Memory & Graphics */}
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-        <section
-          aria-label="System memory"
-          className="flex flex-col gap-2.5 rounded-lg border border-(--ui-border) p-4"
-        >
-          <span className="text-xs font-medium uppercase tracking-wide text-(--ui-text-tertiary)">
-            System Memory
-          </span>
+        <section aria-label="System memory" className="fi-card flex flex-col gap-2.5 p-4">
+          <span className="fi-section-title">System Memory</span>
           {hostMetrics && hostMetrics.mem_used_percent !== null ? (
             <>
               <ProgressBar
@@ -168,14 +159,9 @@ export function HardwareView({ observations, hostMetrics }: HardwareViewProps) {
           )}
         </section>
 
-        <section
-          aria-label="Graphics devices"
-          className="flex flex-col gap-2.5 rounded-lg border border-(--ui-border) p-4"
-        >
+        <section aria-label="Graphics devices" className="fi-card flex flex-col gap-2.5 p-4">
           <div className="flex items-center justify-between gap-2">
-            <span className="text-xs font-medium uppercase tracking-wide text-(--ui-text-tertiary)">
-              Graphics & Discrete GPU
-            </span>
+            <span className="fi-section-title">Graphics & Discrete GPU</span>
             {gpuObs ? (
               <AvailabilityBadge
                 availability={gpuObs.availability}

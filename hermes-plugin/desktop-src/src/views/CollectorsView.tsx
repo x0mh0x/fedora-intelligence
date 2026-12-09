@@ -156,14 +156,14 @@ export function CollectorsView({
       {/* Collector Overview */}
       <section
         aria-label="Collectors and freshness overview"
-        className="flex flex-col gap-3 rounded-lg border border-(--ui-border) p-4"
+        className="fi-card flex flex-col gap-3.5 p-5"
       >
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex flex-col gap-0.5">
-            <h2 className="text-sm font-semibold text-(--ui-text-primary)">
+            <h2 className="text-sm font-semibold text-(--fi-text-primary)">
               Collectors & Freshness
             </h2>
-            <p className="text-xs text-(--ui-text-secondary)">
+            <p className="text-xs text-(--fi-text-secondary)">
               Capability availability and observation freshness are tracked independently. A
               permission-limited feature is not a collector failure.
             </p>
@@ -195,7 +195,7 @@ export function CollectorsView({
       {journalQuery.data?.probe ? (
         <section
           aria-label="Journal probe security policy"
-          className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-(--ui-border) px-4 py-2.5 text-xs"
+          className="fi-card-inset flex flex-wrap items-center justify-between gap-2 px-4 py-3 text-xs"
         >
           <div className="flex flex-wrap items-center gap-2">
             <span className="font-medium text-(--ui-text-primary)">Journal Scope Policy:</span>

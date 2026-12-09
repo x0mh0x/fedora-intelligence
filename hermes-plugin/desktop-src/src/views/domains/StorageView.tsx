@@ -59,9 +59,7 @@ export function StorageView({ observations }: StorageViewProps) {
     <div className="flex flex-col gap-4">
       {/* Physical NVMe SMART Health (distinct from filesystem capacity) */}
       <section aria-label="Physical NVMe drive health" className="flex flex-col gap-2.5">
-        <h3 className="text-xs font-medium uppercase tracking-wide text-(--ui-text-tertiary)">
-          Physical NVMe Health (UDisks2 Read-Only SMART)
-        </h3>
+        <h3 className="fi-section-title">Physical NVMe Health (UDisks2 Read-Only SMART)</h3>
         {nvmeObsList.length > 0 ? (
           <div className="flex flex-col gap-3">
             {nvmeObsList.map((obs) => {
@@ -75,10 +73,7 @@ export function StorageView({ observations }: StorageViewProps) {
               const healthNotes = asStrList(health?.notes)
 
               return (
-                <div
-                  key={obs.observation_id}
-                  className="flex flex-col gap-3 rounded-lg border border-(--ui-border) p-4"
-                >
+                <div key={obs.observation_id} className="fi-card flex flex-col gap-3.5 p-4">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div className="flex flex-wrap items-center gap-2">
                       <span className="text-sm font-medium text-(--ui-text-primary)">{model}</span>
@@ -164,9 +159,7 @@ export function StorageView({ observations }: StorageViewProps) {
 
       {/* Filesystem Capacity */}
       <section aria-label="Filesystem capacity and mounts" className="flex flex-col gap-2.5">
-        <h3 className="text-xs font-medium uppercase tracking-wide text-(--ui-text-tertiary)">
-          Filesystem Mounts ({mountObsList.length})
-        </h3>
+        <h3 className="fi-section-title">Filesystem Mounts ({mountObsList.length})</h3>
         {mountObsList.length > 0 ? (
           <div className="flex flex-col gap-2.5">
             {mountObsList.map((obs) => {
@@ -180,10 +173,7 @@ export function StorageView({ observations }: StorageViewProps) {
               const availBytes = asNum(m?.available_bytes)
 
               return (
-                <div
-                  key={obs.observation_id}
-                  className="flex flex-col gap-2 rounded-lg border border-(--ui-border) p-3.5"
-                >
+                <div key={obs.observation_id} className="fi-card flex flex-col gap-2 p-4">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div className="flex items-center gap-2">
                       <span className="font-mono text-xs font-semibold text-(--ui-text-primary)">
@@ -217,11 +207,9 @@ export function StorageView({ observations }: StorageViewProps) {
 
       {/* Snapper & Btrfs Permission Boundaries */}
       <section aria-label="Snapshot and Btrfs visibility" className="flex flex-col gap-2.5">
-        <h3 className="text-xs font-medium uppercase tracking-wide text-(--ui-text-tertiary)">
-          Snapshot & Btrfs Visibility
-        </h3>
+        <h3 className="fi-section-title">Snapshot & Btrfs Visibility</h3>
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-          <div className="flex flex-col gap-2 rounded-lg border border-(--ui-border) p-3.5">
+          <div className="fi-card flex flex-col gap-2 p-4">
             <div className="flex items-center justify-between gap-2">
               <span className="text-xs font-medium text-(--ui-text-primary)">Snapper Snapshots</span>
               {snapperObs ? (
@@ -247,7 +235,7 @@ export function StorageView({ observations }: StorageViewProps) {
           </div>
 
           {btrfsObs ? (
-            <div className="flex flex-col gap-2 rounded-lg border border-(--ui-border) p-3.5">
+            <div className="fi-card flex flex-col gap-2 p-4">
               <div className="flex items-center justify-between gap-2">
                 <span className="text-xs font-medium text-(--ui-text-primary)">
                   Btrfs Chunk Allocation

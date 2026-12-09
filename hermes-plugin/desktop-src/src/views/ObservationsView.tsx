@@ -210,14 +210,14 @@ export function ObservationsView({
       {/* Header & Summary */}
       <section
         aria-label="Observation explorer overview"
-        className="flex flex-col gap-3 rounded-lg border border-(--ui-border) p-4"
+        className="fi-card flex flex-col gap-3.5 p-5"
       >
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex flex-col gap-0.5">
-            <h2 className="text-sm font-semibold text-(--ui-text-primary)">
+            <h2 className="text-sm font-semibold text-(--fi-text-primary)">
               Observation Explorer
             </h2>
-            <p className="text-xs text-(--ui-text-secondary)">
+            <p className="text-xs text-(--fi-text-secondary)">
               Normalized read-only telemetry across all six domains. Missing, null, and
               permission-limited values are preserved honestly and never coerced to zero.
             </p>
@@ -250,7 +250,9 @@ export function ObservationsView({
         onReset={handleReset}
         trailing={
           <label htmlFor="fi-obs-feature" className="flex min-w-[160px] flex-col gap-1 text-xs">
-            <span className="text-(--ui-text-tertiary)">Exact Feature (Server)</span>
+            <span className="text-[11px] font-medium text-(--fi-text-muted)">
+              Exact Feature (Server)
+            </span>
             <input
               id="fi-obs-feature"
               type="text"
@@ -258,7 +260,7 @@ export function ObservationsView({
               value={featureFilter}
               placeholder="e.g. battery_charge"
               onChange={(e) => setFeatureFilter(e.target.value)}
-              className="rounded-md border border-(--ui-border) bg-transparent px-2.5 py-1 font-mono text-xs text-(--ui-text-primary) placeholder:text-(--ui-text-tertiary) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--ui-text-primary)"
+              className="fi-control font-mono"
             />
           </label>
         }

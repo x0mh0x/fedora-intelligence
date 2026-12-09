@@ -10,17 +10,23 @@ export interface MetricCardProps {
 
 export function MetricCard({ label, value, subtext, badge, mono = false }: MetricCardProps) {
   return (
-    <div className="flex flex-col gap-1 rounded-lg border border-(--ui-border) p-3">
+    <div className="fi-card-inset flex flex-col gap-1.5 p-3">
       <div className="flex items-center justify-between gap-2">
-        <span className="text-xs text-(--ui-text-tertiary)">{label}</span>
-        {badge ?? null}
+        <span className="text-[11px] font-medium tracking-wide text-(--fi-text-muted)">
+          {label}
+        </span>
+        {badge}
       </div>
       <span
-        className={`text-sm font-semibold tabular-nums text-(--ui-text-primary) ${mono ? 'font-mono' : ''}`.trim()}
+        className={`fi-break text-sm font-semibold tabular-nums text-(--fi-text-primary) ${
+          mono ? 'font-mono text-xs' : ''
+        }`.trim()}
       >
         {value}
       </span>
-      {subtext ? <span className="text-xs text-(--ui-text-secondary)">{subtext}</span> : null}
+      {subtext ? (
+        <span className="fi-break text-xs leading-snug text-(--fi-text-secondary)">{subtext}</span>
+      ) : null}
     </div>
   )
 }

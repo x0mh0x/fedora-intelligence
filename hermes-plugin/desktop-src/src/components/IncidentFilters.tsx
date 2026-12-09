@@ -100,17 +100,13 @@ export function IncidentFilters({
 
   return (
     <div className="flex flex-col gap-2.5">
-      <div role="tablist" aria-label="Incident list scope" className="flex flex-wrap items-center gap-1.5">
+      <div role="tablist" aria-label="Incident list scope" className="fi-tabbar">
         <button
           type="button"
           role="tab"
           aria-selected={mode === 'active'}
           onClick={() => onModeChange('active')}
-          className={`rounded-md border px-3 py-1 text-xs font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--ui-text-primary) ${
-            mode === 'active'
-              ? 'border-(--ui-text-primary) text-(--ui-text-primary)'
-              : 'border-(--ui-border) text-(--ui-text-secondary) hover:text-(--ui-text-primary)'
-          }`}
+          className="fi-tab"
         >
           Active Incidents
         </button>
@@ -119,11 +115,7 @@ export function IncidentFilters({
           role="tab"
           aria-selected={mode === 'history'}
           onClick={() => onModeChange('history')}
-          className={`rounded-md border px-3 py-1 text-xs font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--ui-text-primary) ${
-            mode === 'history'
-              ? 'border-(--ui-text-primary) text-(--ui-text-primary)'
-              : 'border-(--ui-border) text-(--ui-text-secondary) hover:text-(--ui-text-primary)'
-          }`}
+          className="fi-tab"
         >
           Incident History
         </button>

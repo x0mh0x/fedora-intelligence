@@ -17,6 +17,7 @@ import { ObservationCard } from '../components/ObservationCard'
 import { getSeverityMeta } from '../components/SeverityBadge'
 import { StateBanner } from '../components/StateBanner'
 import { DOMAIN_META } from '../components/formatters'
+import { DomainIcon } from '../design/icons'
 import { HardwareView } from './domains/HardwareView'
 import { NetworkView } from './domains/NetworkView'
 import { PowerView } from './domains/PowerView'
@@ -89,9 +90,9 @@ export function DomainsView({
 
   return (
     <div className="flex flex-col gap-4">
-      {/* Compact 6-Domain Sub-Navigation */}
+      {/* Compact 6-Domain Segmented Pill Sub-Navigation */}
       <nav aria-label="Select intelligence domain">
-        <div role="tablist" aria-label="Intelligence domains" className="flex flex-wrap items-center gap-1.5">
+        <div role="tablist" aria-label="Intelligence domains" className="fi-tabbar">
           {ALL_DOMAINS.map((dom) => {
             const meta = DOMAIN_META[dom]
             const active = selectedDomain === dom
@@ -106,13 +107,10 @@ export function DomainsView({
                 aria-selected={active}
                 aria-controls={`fi-domain-panel-${dom}`}
                 onClick={() => onSelectDomain(dom)}
-                className={`inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1 text-xs font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--ui-text-primary) ${
-                  active
-                    ? 'border-(--ui-text-primary) text-(--ui-text-primary)'
-                    : 'border-(--ui-border) text-(--ui-text-secondary) hover:text-(--ui-text-primary)'
-                }`}
+                className="fi-tab"
               >
                 <StatusDot tone={sevMeta.tone} />
+                <DomainIcon domain={dom} size={13} />
                 <span>{meta.label}</span>
               </button>
             )
@@ -174,8 +172,8 @@ export function DomainsView({
 
             {/* Progressive-disclosure observation provenance list (no raw JSON) */}
             {observations.length > 0 ? (
-              <details className="rounded-lg border border-(--ui-border) p-3.5">
-                <summary className="cursor-pointer text-xs font-medium text-(--ui-text-secondary) hover:text-(--ui-text-primary)">
+              <details className="fi-card p-4">
+                <summary className="cursor-pointer text-xs font-medium text-(--fi-text-secondary) hover:text-(--fi-text-primary)">
                   Underlying Normalized Observations ({observations.length})
                 </summary>
                 <div className="mt-3 flex flex-col gap-2">

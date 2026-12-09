@@ -31,10 +31,7 @@ function ManagerCard({
   const failedCount = asNum(val?.failed_count)
 
   return (
-    <section
-      aria-label={title}
-      className="flex flex-col gap-3 rounded-lg border border-(--ui-border) p-4"
-    >
+    <section aria-label={title} className="fi-card flex flex-col gap-3 p-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex flex-col gap-0.5">
           <span className="text-sm font-medium text-(--ui-text-primary)">{title}</span>
@@ -122,9 +119,7 @@ export function ServicesView({ observations, systemdProbe }: ServicesViewProps) 
 
       {/* Failed Units */}
       <section aria-label="Failed systemd units" className="flex flex-col gap-2.5">
-        <h3 className="text-xs font-medium uppercase tracking-wide text-(--ui-text-tertiary)">
-          Failed Units ({failedUnitObs.length})
-        </h3>
+        <h3 className="fi-section-title">Failed Units ({failedUnitObs.length})</h3>
         {failedUnitObs.length === 0 ? (
           <StateBanner
             kind="empty"
@@ -140,7 +135,7 @@ export function ServicesView({ observations, systemdProbe }: ServicesViewProps) 
               return (
                 <div
                   key={obs.observation_id}
-                  className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-(--ui-border) p-3"
+                  className="fi-card flex flex-wrap items-center justify-between gap-2 p-3.5"
                 >
                   <div className="flex flex-col gap-0.5">
                     <div className="flex items-center gap-2">

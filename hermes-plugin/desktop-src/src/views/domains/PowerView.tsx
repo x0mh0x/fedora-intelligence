@@ -78,9 +78,7 @@ export function PowerView({ observations }: PowerViewProps) {
       {/* Charge & Thresholds */}
       <section aria-label="Battery charge and thresholds" className="flex flex-col gap-2.5">
         <div className="flex items-center justify-between gap-2">
-          <h3 className="text-xs font-medium uppercase tracking-wide text-(--ui-text-tertiary)">
-            Charge Level & Thresholds
-          </h3>
+          <h3 className="fi-section-title">Charge Level & Thresholds</h3>
           {chargeObs ? (
             <AvailabilityBadge
               availability={chargeObs.availability}
@@ -96,7 +94,7 @@ export function PowerView({ observations }: PowerViewProps) {
             message="No battery was reported via sysfs or UPower on this host."
           />
         ) : charge ? (
-          <div className="flex flex-col gap-3 rounded-lg border border-(--ui-border) p-4">
+          <div className="fi-card flex flex-col gap-3.5 p-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex flex-wrap items-center gap-2">
                 <span className="text-sm font-semibold tabular-nums text-(--ui-text-primary)">
@@ -147,11 +145,9 @@ export function PowerView({ observations }: PowerViewProps) {
 
       {/* Battery Health & Wear (explicitly separated from current charge) */}
       <section aria-label="Battery health and long-term wear" className="flex flex-col gap-2.5">
-        <h3 className="text-xs font-medium uppercase tracking-wide text-(--ui-text-tertiary)">
-          Battery Health & Wear (Independent of Charge Level)
-        </h3>
+        <h3 className="fi-section-title">Battery Health & Wear (Independent of Charge Level)</h3>
         {health ? (
-          <div className="flex flex-col gap-3 rounded-lg border border-(--ui-border) p-4">
+          <div className="fi-card flex flex-col gap-3.5 p-4">
             {healthPct !== null ? (
               <ProgressBar
                 label="Retained Design Capacity"
@@ -185,14 +181,9 @@ export function PowerView({ observations }: PowerViewProps) {
       </section>
 
       {/* Read-Only Power Profile */}
-      <section
-        aria-label="Power profile (read-only)"
-        className="flex flex-col gap-2.5 rounded-lg border border-(--ui-border) p-4"
-      >
+      <section aria-label="Power profile (read-only)" className="fi-card flex flex-col gap-2.5 p-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <span className="text-xs font-medium uppercase tracking-wide text-(--ui-text-tertiary)">
-            System Power Profile (Read-Only)
-          </span>
+          <span className="fi-section-title">System Power Profile (Read-Only)</span>
           {profileObs ? (
             <AvailabilityBadge
               availability={profileObs.availability}

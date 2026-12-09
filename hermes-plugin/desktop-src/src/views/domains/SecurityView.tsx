@@ -48,9 +48,7 @@ export function SecurityView({ observations, journalProbe, onOpenNetwork }: Secu
       {/* SELinux Enforcement Posture */}
       <section aria-label="SELinux enforcement posture" className="flex flex-col gap-2.5">
         <div className="flex items-center justify-between gap-2">
-          <h3 className="text-xs font-medium uppercase tracking-wide text-(--ui-text-tertiary)">
-            SELinux Posture
-          </h3>
+          <h3 className="fi-section-title">SELinux Posture</h3>
           {seObs ? (
             <AvailabilityBadge availability={seObs.availability} reason={seObs.availability_reason} />
           ) : null}
@@ -90,11 +88,9 @@ export function SecurityView({ observations, journalProbe, onOpenNetwork }: Secu
 
       {/* Audit & Journal Security Boundaries */}
       <section aria-label="Audit and journal visibility boundaries" className="flex flex-col gap-2.5">
-        <h3 className="text-xs font-medium uppercase tracking-wide text-(--ui-text-tertiary)">
-          Audit & Journal Visibility Boundaries
-        </h3>
+        <h3 className="fi-section-title">Audit & Journal Visibility Boundaries</h3>
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-          <div className="flex flex-col gap-2 rounded-lg border border-(--ui-border) p-4">
+          <div className="fi-card flex flex-col gap-2 p-4">
             <div className="flex items-center justify-between gap-2">
               <span className="text-xs font-medium text-(--ui-text-primary)">
                 Audit Service & AVC Visibility
@@ -125,9 +121,9 @@ export function SecurityView({ observations, journalProbe, onOpenNetwork }: Secu
             </p>
           </div>
 
-          <div className="flex flex-col gap-2 rounded-lg border border-(--ui-border) p-4">
+          <div className="fi-card flex flex-col gap-2 p-4">
             <div className="flex items-center justify-between gap-2">
-              <span className="text-xs font-medium text-(--ui-text-primary)">
+              <span className="text-xs font-medium text-(--fi-text-primary)">
                 Journal Scope Policy
               </span>
               <Badge variant="default">FI_JOURNAL_SCOPE={journalScope}</Badge>
@@ -158,14 +154,9 @@ export function SecurityView({ observations, journalProbe, onOpenNetwork }: Secu
 
       {/* Kernel Security Posture & Listener Summary */}
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-        <section
-          aria-label="Kernel security posture"
-          className="flex flex-col gap-2 rounded-lg border border-(--ui-border) p-4"
-        >
+        <section aria-label="Kernel security posture" className="fi-card flex flex-col gap-2 p-4">
           <div className="flex items-center justify-between gap-2">
-            <span className="text-xs font-medium uppercase tracking-wide text-(--ui-text-tertiary)">
-              Kernel Security Posture
-            </span>
+            <span className="fi-section-title">Kernel Security Posture</span>
             {kernelObs ? <AvailabilityBadge availability={kernelObs.availability} /> : null}
           </div>
           {kernel ? (
@@ -187,14 +178,9 @@ export function SecurityView({ observations, journalProbe, onOpenNetwork }: Secu
           )}
         </section>
 
-        <section
-          aria-label="Listener exposure summary"
-          className="flex flex-col gap-2 rounded-lg border border-(--ui-border) p-4"
-        >
+        <section aria-label="Listener exposure summary" className="fi-card flex flex-col gap-2 p-4">
           <div className="flex items-center justify-between gap-2">
-            <span className="text-xs font-medium uppercase tracking-wide text-(--ui-text-tertiary)">
-              Listening Socket Summary
-            </span>
+            <span className="fi-section-title">Listening Socket Summary</span>
             <Button variant="default" onClick={onOpenNetwork}>
               Inspect in Network
             </Button>

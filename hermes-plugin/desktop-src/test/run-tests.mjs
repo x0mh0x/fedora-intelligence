@@ -14,7 +14,7 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url))
 const ROOT = path.resolve(__dirname, '..')
 const DIST_DIR = path.join(ROOT, 'dist')
 
-const TEST_FILES = ['m1d1.test.tsx', 'm1d2.test.tsx', 'm1d3.test.tsx']
+const TEST_FILES = ['m1d1.test.tsx', 'm1d2.test.tsx', 'm1d3.test.tsx', 'm1d5.test.tsx']
 
 async function main() {
   fs.mkdirSync(DIST_DIR, { recursive: true })

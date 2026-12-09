@@ -3,6 +3,7 @@ import type { CapabilityFreshnessItem, DomainName, NormalizedObservation } from 
 import { AvailabilityBadge } from './AvailabilityBadge'
 import { DetailDrawer } from './DetailDrawer'
 import { formatAgeSeconds } from './FreshnessBadge'
+import { FreshnessScale } from './FreshnessScale'
 import { MetricCard } from './MetricCard'
 import {
   DOMAIN_META,
@@ -63,6 +64,7 @@ export function CollectorDetail({
       onClose={onClose}
     >
       {/* Capability vs Freshness Separation Metrics */}
+      <FreshnessScale freshness={freshness} />
       <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
         <MetricCard label="Capability Status" value={capability.status} mono />
         <MetricCard

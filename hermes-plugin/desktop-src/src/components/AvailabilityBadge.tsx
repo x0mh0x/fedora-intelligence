@@ -5,6 +5,7 @@ export interface AvailabilityMeta {
   label: string
   tone: 'good' | 'warn' | 'bad' | 'muted'
   description: string
+  pillClass: string
 }
 
 const AVAILABILITY_META: Record<AvailabilityState, AvailabilityMeta> = {
@@ -12,51 +13,61 @@ const AVAILABILITY_META: Record<AvailabilityState, AvailabilityMeta> = {
     label: 'Available',
     tone: 'good',
     description: 'Telemetry source is accessible and reporting data.',
+    pillClass: 'fi-pill-healthy',
   },
   degraded: {
     label: 'Degraded',
     tone: 'warn',
     description: 'Partial telemetry available; some optional sources are unavailable.',
+    pillClass: 'fi-pill-attention',
   },
   unavailable: {
     label: 'Unavailable',
     tone: 'bad',
     description: 'Telemetry source could not be read.',
+    pillClass: 'fi-pill-critical',
   },
   permission_limited: {
     label: 'Permission-Limited',
     tone: 'muted',
     description: 'Restricted under unprivileged execution; unavailable counts are never zero.',
+    pillClass: 'fi-pill-unknown fi-pill-dashed',
   },
   not_detected: {
     label: 'Not Detected',
     tone: 'muted',
     description: 'Hardware or feature is not present on this machine.',
+    pillClass: 'fi-pill-unknown fi-pill-dashed',
   },
   unsupported: {
     label: 'Unsupported',
     tone: 'muted',
     description: 'Interface is not supported on this platform.',
+    pillClass: 'fi-pill-unknown fi-pill-dashed',
   },
   dependency_missing: {
     label: 'Dependency Missing',
     tone: 'warn',
     description: 'Optional host library or service is not installed.',
+    pillClass: 'fi-pill-attention fi-pill-dashed',
   },
   temporarily_unavailable: {
     label: 'Temporarily Unavailable',
     tone: 'warn',
     description: 'Host service did not respond in time or is currently offline.',
+    pillClass: 'fi-pill-warning',
   },
   disabled_by_policy: {
     label: 'Disabled by Policy',
     tone: 'muted',
     description: 'Intentionally disabled by security policy.',
+    pillClass: 'fi-pill-info fi-pill-dashed',
   },
   unknown: {
     label: 'Unknown',
     tone: 'muted',
     description: 'Availability has not been determined yet.',
+    pillClass: 'fi-pill-unknown fi-pill-dashed',
   },
 }
 
@@ -76,7 +87,8 @@ export function AvailabilityBadge({ availability, reason, className = '' }: Avai
     <span
       title={reason ?? meta.description}
       aria-label={`Availability: ${meta.label}`}
-      className={`inline-flex items-center gap-1.5 rounded-md border border-(--ui-border) px-2 py-0.5 text-xs text-(--ui-text-secondary) ${className}`.trim()}
+      data-fi-availability={availability}
+      className={`fi-pill ${meta.pillClass} ${className}`.trim()}
     >
       <StatusDot tone={meta.tone} />
       <span>{meta.label}</span>

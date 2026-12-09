@@ -203,12 +203,12 @@ export function IncidentsView({
       {/* Header */}
       <section
         aria-label="Incident center overview"
-        className="flex flex-col gap-3 rounded-lg border border-(--ui-border) p-4"
+        className="fi-card flex flex-col gap-3.5 p-5"
       >
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex flex-col gap-0.5">
-            <h2 className="text-sm font-semibold text-(--ui-text-primary)">Incident Center</h2>
-            <p className="text-xs text-(--ui-text-secondary)">
+            <h2 className="text-sm font-semibold text-(--fi-text-primary)">Incident Center</h2>
+            <p className="text-xs text-(--fi-text-secondary)">
               Correlated, deduplicated incidents managed by the deterministic fi-daemon
               IncidentEngine. Strictly read-only.
             </p>

@@ -1,4 +1,5 @@
 import { Button, StatusDot } from '@hermes/plugin-sdk'
+import { UiIcon } from '../design/icons'
 
 export type StateBannerKind =
   | 'loading'
@@ -70,14 +71,21 @@ export function StateBanner({
   return (
     <div
       role={meta.role}
-      className={`flex items-start justify-between gap-4 rounded-lg border border-(--ui-border) p-4 ${className}`.trim()}
+      data-fi-banner={kind}
+      className={`fi-banner fi-banner-${kind} ${className}`.trim()}
     >
-      <div className="flex flex-col gap-1">
-        <div className="flex items-center gap-2 text-xs font-medium text-(--ui-text-primary)">
-          <StatusDot tone={meta.tone} />
-          <span>{heading}</span>
+      <div className="flex min-w-0 flex-col gap-1">
+        <div className="flex items-center gap-2 text-xs font-semibold text-(--fi-text-primary)">
+          {kind === 'permission_limited' ? (
+            <UiIcon name="lock" size={13} className="text-(--fi-text-muted)" />
+          ) : (
+            <StatusDot tone={meta.tone} />
+          )}
+          <span className="fi-break">{heading}</span>
         </div>
-        {message ? <p className="text-xs text-(--ui-text-secondary)">{message}</p> : null}
+        {message ? (
+          <p className="fi-break text-xs leading-relaxed text-(--fi-text-secondary)">{message}</p>
+        ) : null}
       </div>
       {actionLabel && onAction ? (
         <Button variant="default" onClick={onAction}>

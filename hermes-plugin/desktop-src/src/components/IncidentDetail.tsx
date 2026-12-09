@@ -112,34 +112,34 @@ export function IncidentDetail({
         <MetricCard label="Confidence" value={incident.confidence} mono />
       </div>
 
-      <div className="grid grid-cols-1 gap-2 rounded-lg border border-(--ui-border) p-3 text-xs sm:grid-cols-2">
+      <div className="fi-card-inset grid grid-cols-1 gap-3 p-3 text-xs sm:grid-cols-2">
         <div className="flex flex-col gap-1">
-          <span className="text-(--ui-text-tertiary)">Lifecycle Timestamps</span>
-          <span className="font-mono text-(--ui-text-secondary)">
+          <span className="fi-section-title">Lifecycle Timestamps</span>
+          <span className="font-mono text-(--fi-text-secondary)">
             First seen: {formatTimestampShort(incident.first_seen_at)}
           </span>
-          <span className="font-mono text-(--ui-text-secondary)">
+          <span className="font-mono text-(--fi-text-secondary)">
             Last seen: {formatTimestampShort(incident.last_seen_at)}
           </span>
-          <span className="font-mono text-(--ui-text-secondary)">
+          <span className="font-mono text-(--fi-text-secondary)">
             Last evaluated: {formatTimestampShort(incident.last_evaluated_at)}
           </span>
           {incident.resolved_at ? (
-            <span className="font-mono text-(--ui-text-secondary)">
+            <span className="font-mono text-(--fi-text-secondary)">
               Resolved: {formatTimestampShort(incident.resolved_at)}
             </span>
           ) : null}
         </div>
 
         <div className="flex flex-col gap-1">
-          <span className="text-(--ui-text-tertiary)">Correlation & Provenance</span>
-          <span className="font-mono text-(--ui-text-secondary)">
+          <span className="fi-section-title">Correlation & Provenance</span>
+          <span className="fi-break font-mono text-(--fi-text-secondary)">
             Fingerprint: {incident.fingerprint}
           </span>
-          <span className="font-mono text-(--ui-text-secondary)">
+          <span className="fi-break font-mono text-(--fi-text-secondary)">
             Correlation: {incident.correlation_key ?? 'None'}
           </span>
-          <span className="font-mono text-(--ui-text-secondary)">
+          <span className="fi-break font-mono text-(--fi-text-secondary)">
             Provenance: {incident.provenance}
           </span>
         </div>

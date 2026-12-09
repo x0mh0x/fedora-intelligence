@@ -10,7 +10,7 @@ export interface DetailDrawerProps {
 }
 
 /**
- * Keyboard-accessible read-only detail panel consistent with Hermes Desktop `--ui-*` tokens.
+ * Keyboard-accessible elevated read-only detail inspector panel.
  */
 export function DetailDrawer({ title, subtitle, badges, onClose, children }: DetailDrawerProps) {
   return (
@@ -22,21 +22,28 @@ export function DetailDrawer({ title, subtitle, badges, onClose, children }: Det
           onClose()
         }
       }}
-      className="flex flex-col gap-3 rounded-lg border border-(--ui-border) p-4"
+      className="fi-drawer flex flex-col gap-3.5 p-4"
     >
-      <div className="flex flex-wrap items-start justify-between gap-2 border-b border-(--ui-border) pb-3">
-        <div className="flex flex-col gap-1">
+      <div
+        className="flex flex-wrap items-start justify-between gap-2 pb-3"
+        style={{ borderBottom: '1px solid var(--fi-border-subtle)' }}
+      >
+        <div className="flex min-w-0 flex-col gap-1.5">
           <div className="flex flex-wrap items-center gap-2">
-            <h3 className="text-sm font-semibold text-(--ui-text-primary)">{title}</h3>
+            <h3 className="fi-break text-sm font-semibold text-(--fi-text-primary)">{title}</h3>
             {badges}
           </div>
-          {subtitle ? <span className="font-mono text-xs text-(--ui-text-tertiary)">{subtitle}</span> : null}
+          {subtitle ? (
+            <span className="fi-break font-mono text-[11px] text-(--fi-text-muted)">
+              {subtitle}
+            </span>
+          ) : null}
         </div>
         <Button variant="default" onClick={onClose}>
           Close
         </Button>
       </div>
-      <div className="flex flex-col gap-3">{children}</div>
+      <div className="flex min-w-0 flex-col gap-3">{children}</div>
     </aside>
   )
 }

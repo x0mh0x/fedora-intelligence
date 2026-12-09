@@ -71,9 +71,7 @@ export function NetworkView({ observations }: NetworkViewProps) {
     <div className="flex flex-col gap-4">
       {/* Connectivity, DNS, and Firewall Summary */}
       <section aria-label="Connectivity, DNS, and Firewall posture" className="flex flex-col gap-2.5">
-        <h3 className="text-xs font-medium uppercase tracking-wide text-(--ui-text-tertiary)">
-          Connectivity, DNS & Firewall
-        </h3>
+        <h3 className="fi-section-title">Connectivity, DNS & Firewall</h3>
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
           <MetricCard
             label="NetworkManager"
@@ -125,10 +123,10 @@ export function NetworkView({ observations }: NetworkViewProps) {
       {/* Listening Sockets with Strict Separation of Exposure Dimensions */}
       <section aria-label="Listening sockets and exposure context" className="flex flex-col gap-2.5">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h3 className="text-xs font-medium uppercase tracking-wide text-(--ui-text-tertiary)">
+          <h3 className="fi-section-title">
             Non-Loopback Listening Sockets ({sortedListeners.length})
           </h3>
-          <span className="text-xs text-(--ui-text-tertiary)">
+          <span className="text-xs text-(--fi-text-muted)">
             External reachability is never verified by active scanning in M1
           </span>
         </div>
@@ -159,10 +157,7 @@ export function NetworkView({ observations }: NetworkViewProps) {
               const notes = asStrList(s.notes)
 
               return (
-                <div
-                  key={obs.observation_id}
-                  className="flex flex-col gap-1.5 rounded-lg border border-(--ui-border) p-3"
-                >
+                <div key={obs.observation_id} className="fi-card flex flex-col gap-2 p-3.5">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div className="flex flex-wrap items-center gap-2">
                       <span className="font-mono text-xs font-semibold text-(--ui-text-primary)">

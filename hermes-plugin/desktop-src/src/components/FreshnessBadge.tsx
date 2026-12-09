@@ -1,4 +1,5 @@
 import { StatusDot } from '@hermes/plugin-sdk'
+import { UiIcon } from '../design/icons'
 
 export function formatAgeSeconds(ageSeconds: number | null | undefined): string {
   if (ageSeconds === null || ageSeconds === undefined || !Number.isFinite(ageSeconds) || ageSeconds < 0) {
@@ -54,9 +55,10 @@ export function FreshnessBadge({
   return (
     <span
       aria-label={ageText ? `${stateLabel}, updated ${ageText}` : stateLabel}
-      className={`inline-flex items-center gap-1.5 text-xs tabular-nums text-(--ui-text-secondary) ${className}`.trim()}
+      className={`inline-flex items-center gap-1.5 text-xs tabular-nums text-(--fi-text-secondary) ${className}`.trim()}
     >
       <StatusDot tone={tone} />
+      <UiIcon name="clock" size={12} className="text-(--fi-text-muted)" />
       <span>{ageText ? `${stateLabel} · ${ageText}` : stateLabel}</span>
     </span>
   )

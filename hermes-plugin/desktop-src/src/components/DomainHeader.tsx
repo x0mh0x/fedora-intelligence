@@ -1,9 +1,7 @@
 import { Badge, Button } from '@hermes/plugin-sdk'
-import type {
-  CapabilityFreshnessItem,
-  DomainHealthAssessment,
-  DomainName,
-} from '../api/types'
+import type { CapabilityFreshnessItem, DomainHealthAssessment, DomainName } from '../api/types'
+import { DomainIcon, UiIcon } from '../design/icons'
+import { SEVERITY_CSS_VARS } from '../design/tokens'
 import { AvailabilityBadge } from './AvailabilityBadge'
 import { FreshnessBadge } from './FreshnessBadge'
 import { SeverityBadge } from './SeverityBadge'
@@ -24,117 +22,126 @@ export function DomainHeader({
 }: DomainHeaderProps) {
   const meta = DOMAIN_META[domain]
   const severity = assessment?.severity ?? 'unknown'
-  const isStale = Boolean(assessment?.stale || collectorInfo?.freshness?.stale)
-  const ageSeconds = collectorInfo?.freshness?.age_seconds ?? null
-  const timestamp = assessment?.evaluated_at ?? collectorInfo?.freshness?.last_success_at ?? null
-  const notes = assessment?.data_quality_notes ?? []
-  const findings = assessment?.findings ?? []
+  const sevVars = SEVERITY_CSS_VARS[severity]
+  const collectorStatus = collectorInfo?.capability.status ?? 'unknown'
+  const isStale =
+    assessment?.stale === true || collectorInfo?.freshness?.stale === true
+      ? true
+      : assessment || collectorInfo?.freshness
+        ? false
+        : null
 
   return (
     <div className="flex flex-col gap-3">
       <section
-        aria-label={`${meta.label} domain summary`}
-        className="flex flex-col gap-3 rounded-lg border border-(--ui-border) p-4"
+        aria-label={`${meta.label} domain health header`}
+        className="fi-card flex flex-col gap-3.5 p-4"
+        style={{ borderTop: `2px solid ${sevVars.color}` }}
       >
         <div className="flex flex-wrap items-start justify-between gap-3">
-          <div className="flex flex-col gap-1">
-            <div className="flex flex-wrap items-center gap-2">
-              <span aria-hidden="true" className="text-sm text-(--ui-text-secondary)">
-                {meta.glyph}
-              </span>
-              <h2 className="text-sm font-semibold text-(--ui-text-primary)">
-                {meta.label} Intelligence
-              </h2>
-              <SeverityBadge severity={severity} />
-              {collectorInfo ? (
+          <div className="flex items-start gap-3">
+            <span
+              className="fi-icon-badge"
+              style={{
+                background: sevVars.soft,
+                borderColor: sevVars.border,
+                color: sevVars.text,
+              }}
+            >
+              <DomainIcon domain={domain} size={16} />
+            </span>
+            <div className="flex flex-col gap-1">
+              <div className="flex flex-wrap items-center gap-2">
+                <h2 className="text-sm font-semibold text-(--fi-text-primary)">
+                  {meta.label} Intelligence
+                </h2>
+                <SeverityBadge severity={severity} />
                 <AvailabilityBadge
-                  availability={collectorInfo.capability.status}
-                  reason={collectorInfo.capability.reason}
+                  availability={collectorStatus}
+                  reason={collectorInfo?.capability.reason}
                 />
-              ) : null}
-              <Badge variant="default">{meta.cadenceLabel}</Badge>
+                <span className="fi-pill">{meta.cadenceLabel}</span>
+              </div>
+              <p className="text-xs text-(--fi-text-secondary)">{meta.subtitle}</p>
             </div>
-            <p className="text-xs text-(--ui-text-tertiary)">{meta.subtitle}</p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-3">
-            <FreshnessBadge stale={assessment ? isStale : null} ageSeconds={ageSeconds} timestamp={timestamp} />
+          <div className="flex items-center gap-2.5">
+            <FreshnessBadge
+              stale={isStale}
+              ageSeconds={collectorInfo?.freshness?.age_seconds ?? null}
+              timestamp={assessment?.evaluated_at ?? collectorInfo?.freshness?.last_success_at}
+            />
             <Button variant="default" onClick={onBackToOverview}>
-              Back to Overview
+              <span className="inline-flex items-center gap-1">
+                <UiIcon name="chevron-left" size={12} />
+                <span>Overview</span>
+              </span>
             </Button>
           </div>
         </div>
 
-        <p className="text-xs text-(--ui-text-primary)">
+        <p className="text-xs leading-relaxed text-(--fi-text-primary)">
           {assessment?.summary ?? `Waiting for ${meta.label.toLowerCase()} domain health assessment.`}
         </p>
 
-        {assessment ? (
-          <div className="flex flex-wrap items-center gap-3 text-xs text-(--ui-text-tertiary)">
-            <span>Confidence: {assessment.confidence}</span>
-            <span>·</span>
-            <span className="tabular-nums">Observations: {assessment.observation_count}</span>
-            {collectorInfo?.freshness?.last_duration_ms !== null &&
-            collectorInfo?.freshness?.last_duration_ms !== undefined ? (
-              <>
-                <span>·</span>
-                <span className="font-mono tabular-nums">
-                  Last collect: {collectorInfo.freshness.last_duration_ms.toFixed(0)}ms
-                </span>
-              </>
-            ) : null}
-          </div>
-        ) : null}
+        <div className="flex flex-wrap items-center gap-3 text-xs text-(--fi-text-muted)">
+          <span>Confidence: {assessment?.confidence ?? 'unknown'}</span>
+          <span>·</span>
+          <span className="tabular-nums">Observations: {assessment?.observation_count ?? 0}</span>
+          {collectorInfo?.freshness?.last_duration_ms !== null &&
+          collectorInfo?.freshness?.last_duration_ms !== undefined ? (
+            <>
+              <span>·</span>
+              <span className="font-mono tabular-nums">
+                Last collect: {collectorInfo.freshness.last_duration_ms.toFixed(1)} ms
+              </span>
+            </>
+          ) : null}
+        </div>
       </section>
 
-      {notes.length > 0 ? (
-        <div
-          role="status"
-          aria-label="Data quality and visibility notes"
-          className="flex flex-col gap-1 rounded-lg border border-(--ui-border) px-3.5 py-2.5 text-xs text-(--ui-text-secondary)"
+      {assessment && assessment.data_quality_notes.length > 0 ? (
+        <section
+          aria-label="Data quality and permission notes"
+          className="fi-card-inset flex flex-col gap-1.5 px-4 py-3"
         >
-          <span className="font-medium text-(--ui-text-primary)">
-            Data Quality & Visibility Notes
-          </span>
-          <ul className="flex flex-col gap-0.5 pl-4 list-disc">
-            {notes.map((note, idx) => (
-              <li key={idx}>{note}</li>
+          <span className="fi-section-title">Data Quality & Capability Notes</span>
+          <ul className="list-disc space-y-1 pl-4 text-xs text-(--fi-text-secondary)">
+            {assessment.data_quality_notes.map((note) => (
+              <li key={note}>{note}</li>
             ))}
           </ul>
-        </div>
+        </section>
       ) : null}
 
-      {findings.length > 0 ? (
-        <section
-          aria-label={`${meta.label} health findings`}
-          className="flex flex-col gap-2"
-        >
-          <h3 className="text-xs font-medium uppercase tracking-wide text-(--ui-text-tertiary)">
-            Evaluated Findings ({findings.length})
-          </h3>
+      {assessment && assessment.findings.length > 0 ? (
+        <section aria-label="Evaluated health findings" className="flex flex-col gap-2">
+          <span className="fi-section-title">Evaluated Findings ({assessment.findings.length})</span>
           <div className="flex flex-col gap-2">
-            {findings.map((f) => (
+            {assessment.findings.map((finding) => (
               <div
-                key={`${f.rule_id}-${f.fingerprint}`}
-                className="flex flex-col gap-1 rounded-lg border border-(--ui-border) p-3"
+                key={`${finding.rule_id}-${finding.fingerprint}`}
+                className="fi-card flex flex-col gap-1.5 p-3.5"
+                style={{ borderLeft: `3px solid ${SEVERITY_CSS_VARS[finding.severity].color}` }}
               >
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="flex flex-wrap items-center gap-2">
-                    <SeverityBadge severity={f.severity} />
-                    <span className="text-xs font-medium text-(--ui-text-primary)">{f.title}</span>
+                    <SeverityBadge severity={finding.severity} />
+                    <span className="text-xs font-semibold text-(--fi-text-primary)">
+                      {finding.title}
+                    </span>
                   </div>
                   <Badge variant="default">
-                    {f.is_incident_candidate ? 'Incident candidate' : 'Informational context'}
+                    {finding.is_incident_candidate ? 'Incident candidate' : 'Informational context'}
                   </Badge>
                 </div>
-                <p className="text-xs text-(--ui-text-secondary)">{f.explanation}</p>
-                <div className="flex flex-wrap items-center gap-2 font-mono text-xs text-(--ui-text-tertiary)">
-                  <span>rule={f.rule_id}</span>
-                  <span>·</span>
-                  <span>source={f.provenance}</span>
-                  <span>·</span>
-                  <span>confidence={f.confidence}</span>
-                </div>
+                <p className="text-xs leading-relaxed text-(--fi-text-secondary)">
+                  {finding.explanation}
+                </p>
+                <span className="font-mono text-[11px] text-(--fi-text-muted)">
+                  {finding.rule_id} · {finding.provenance}
+                </span>
               </div>
             ))}
           </div>

@@ -137,20 +137,18 @@ export function ObservationDetail({
       onClose={onClose}
     >
       {/* Human-Readable Value */}
-      <div className="flex flex-col gap-1.5 rounded-lg border border-(--ui-border) p-3">
-        <span className="text-xs font-medium uppercase tracking-wide text-(--ui-text-tertiary)">
-          Observed Value
-        </span>
-        <span className="text-sm font-medium text-(--ui-text-primary)">
+      <div className="fi-card-inset flex flex-col gap-1.5 p-3">
+        <span className="fi-section-title">Observed Value</span>
+        <span className="fi-break text-sm font-medium text-(--fi-text-primary)">
           {summarizeObservationValue(observation)}
         </span>
         {observation.availability_reason ? (
-          <p className="text-xs text-(--ui-text-secondary)">
+          <p className="fi-break text-xs text-(--fi-text-secondary)">
             Availability note: {observation.availability_reason}
           </p>
         ) : null}
         {observation.availability === 'permission_limited' ? (
-          <p className="text-xs text-(--ui-text-tertiary)">
+          <p className="text-xs text-(--fi-text-muted)">
             Permission-limited telemetry is unavailable under the unprivileged user daemon and is
             never interpreted as zero or negative.
           </p>

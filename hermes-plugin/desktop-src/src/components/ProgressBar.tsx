@@ -4,6 +4,7 @@ export interface ProgressBarProps {
   valueText?: string
   thresholdStart?: number | null
   thresholdEnd?: number | null
+  tone?: 'accent' | 'healthy' | 'attention' | 'warning' | 'critical'
   className?: string
 }
 
@@ -12,12 +13,21 @@ export function clampPercent(value: number): number {
   return Math.max(0, Math.min(100, value))
 }
 
+const TONE_FILL: Record<NonNullable<ProgressBarProps['tone']>, string> = {
+  accent: 'var(--fi-accent)',
+  healthy: 'var(--fi-healthy)',
+  attention: 'var(--fi-attention)',
+  warning: 'var(--fi-warning)',
+  critical: 'var(--fi-critical)',
+}
+
 export function ProgressBar({
   value,
   label,
   valueText,
   thresholdStart,
   thresholdEnd,
+  tone = 'accent',
   className = '',
 }: ProgressBarProps) {
   const pct = clampPercent(value)
@@ -30,10 +40,10 @@ export function ProgressBar({
   const rangeWidth = hasRange ? clampPercent(thresholdEnd) - rangeStart : 0
 
   return (
-    <div className={`flex flex-col gap-1 ${className}`.trim()}>
+    <div className={`flex flex-col gap-1.5 ${className}`.trim()}>
       <div className="flex items-center justify-between gap-2 text-xs">
-        <span className="text-(--ui-text-secondary)">{label}</span>
-        <span className="font-mono tabular-nums text-(--ui-text-primary)">
+        <span className="font-medium text-(--fi-text-secondary)">{label}</span>
+        <span className="font-mono tabular-nums text-(--fi-text-primary)">
           {valueText ?? `${pct.toFixed(1)}%`}
         </span>
       </div>
@@ -43,18 +53,24 @@ export function ProgressBar({
         aria-valuemin={0}
         aria-valuemax={100}
         aria-valuenow={Math.round(pct)}
-        className="relative h-2 w-full overflow-hidden rounded-full border border-(--ui-border)"
+        className="fi-progress-track"
       >
         {hasRange ? (
           <div
             aria-hidden="true"
-            className="absolute inset-y-0 opacity-25 bg-(--ui-text-secondary)"
-            style={{ left: `${rangeStart}%`, width: `${rangeWidth}%` }}
+            className="absolute inset-y-0"
+            style={{
+              left: `${rangeStart}%`,
+              width: `${rangeWidth}%`,
+              background: 'var(--fi-healthy-soft)',
+              borderLeft: '1.5px solid var(--fi-healthy)',
+              borderRight: '1.5px solid var(--fi-healthy)',
+            }}
           />
         ) : null}
         <div
-          className="h-full rounded-full bg-(--ui-text-primary) opacity-75"
-          style={{ width: `${pct}%` }}
+          className="fi-progress-fill"
+          style={{ width: `${pct}%`, background: TONE_FILL[tone] }}
         />
       </div>
     </div>
