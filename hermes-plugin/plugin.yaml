@@ -15,4 +15,5 @@ provides_tools:
   - fi_get_incident_detail
   - fi_get_observations
   - fi_get_collector_status
+  - fi_investigate
 provides_hooks: []

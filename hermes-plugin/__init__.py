@@ -44,5 +44,7 @@ def register(ctx: Any) -> None:
     """Register Fedora Intelligence read-only conversational tools with Hermes Agent."""
     _ensure_repo_src_on_path()
     from fedora_intelligence.conversational.hermes_adapter import register_hermes_tools
+    from fedora_intelligence.conversational.m1e3.adapter import register_m1e3_hermes_tool
 
     register_hermes_tools(ctx)
+    register_m1e3_hermes_tool(ctx)
