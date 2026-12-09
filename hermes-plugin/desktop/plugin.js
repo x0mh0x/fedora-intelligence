@@ -87,7 +87,7 @@ function resetPluginState() {
 }
 
 // src/views/IntelligenceShell.tsx
-import { Badge as Badge16, Button as Button13, Separator as Separator2, host, useValue } from "@hermes/plugin-sdk";
+import { host, useValue } from "@hermes/plugin-sdk";
 
 // src/api/queries.ts
 import { useQuery } from "@hermes/plugin-sdk";
@@ -1015,9 +1015,168 @@ function useJournalProbeQuery(ctx, enabled = true) {
   });
 }
 
+// src/components/ActionButton.tsx
+import { Button } from "@hermes/plugin-sdk";
+import { jsx } from "react/jsx-runtime";
+function ActionButton({
+  intent = "secondary",
+  size = "md",
+  disabled = false,
+  className = "",
+  onClick,
+  children
+}) {
+  const sizeClass = size === "sm" ? "fi-btn-sm" : "";
+  return /* @__PURE__ */ jsx(
+    Button,
+    {
+      variant: "ghost",
+      disabled,
+      onClick,
+      className: `fi-btn fi-btn-${intent} ${sizeClass} ${className}`.trim(),
+      children
+    }
+  );
+}
+
 // src/components/FreshnessBadge.tsx
 import { StatusDot } from "@hermes/plugin-sdk";
-import { jsx, jsxs } from "react/jsx-runtime";
+
+// src/design/icons.tsx
+import { jsx as jsx2, jsxs } from "react/jsx-runtime";
+function SvgBase({
+  size = 16,
+  className = "",
+  children
+}) {
+  return /* @__PURE__ */ jsx2(
+    "svg",
+    {
+      width: size,
+      height: size,
+      viewBox: "0 0 20 20",
+      fill: "none",
+      stroke: "currentColor",
+      strokeWidth: 1.6,
+      strokeLinecap: "round",
+      strokeLinejoin: "round",
+      "aria-hidden": "true",
+      className,
+      style: { flexShrink: 0 },
+      children
+    }
+  );
+}
+function FedoraEmblemIcon({ size = 18, className = "" }) {
+  return /* @__PURE__ */ jsxs(SvgBase, { size, className, children: [
+    /* @__PURE__ */ jsx2("rect", { x: "3", y: "3", width: "14", height: "14", rx: "4" }),
+    /* @__PURE__ */ jsx2("path", { d: "M8.5 13V8.2a2.2 2.2 0 0 1 4.4 0" }),
+    /* @__PURE__ */ jsx2("path", { d: "M6.8 10.2h4.2" }),
+    /* @__PURE__ */ jsx2("circle", { cx: "13.2", cy: "12.8", r: "1.1", fill: "currentColor", stroke: "none" })
+  ] });
+}
+function DomainIcon({ domain, size = 16, className = "" }) {
+  switch (domain) {
+    case "hardware":
+      return /* @__PURE__ */ jsxs(SvgBase, { size, className, children: [
+        /* @__PURE__ */ jsx2("rect", { x: "5", y: "5", width: "10", height: "10", rx: "2" }),
+        /* @__PURE__ */ jsx2("rect", { x: "8", y: "8", width: "4", height: "4", rx: "0.5" }),
+        /* @__PURE__ */ jsx2("path", { d: "M8 2.5V5M12 2.5V5M8 15v2.5M12 15v2.5M2.5 8H5M2.5 12H5M15 8h2.5M15 12h2.5" })
+      ] });
+    case "power":
+      return /* @__PURE__ */ jsxs(SvgBase, { size, className, children: [
+        /* @__PURE__ */ jsx2("rect", { x: "2.5", y: "6", width: "13", height: "8", rx: "2" }),
+        /* @__PURE__ */ jsx2("path", { d: "M17.5 8.5v3" }),
+        /* @__PURE__ */ jsx2("path", { d: "M9.6 8 7.8 10.2h2.4L8.6 12.2" })
+      ] });
+    case "storage":
+      return /* @__PURE__ */ jsxs(SvgBase, { size, className, children: [
+        /* @__PURE__ */ jsx2("rect", { x: "3", y: "4", width: "14", height: "5", rx: "1.5" }),
+        /* @__PURE__ */ jsx2("rect", { x: "3", y: "11", width: "14", height: "5", rx: "1.5" }),
+        /* @__PURE__ */ jsx2("circle", { cx: "6.2", cy: "6.5", r: "0.7", fill: "currentColor", stroke: "none" }),
+        /* @__PURE__ */ jsx2("circle", { cx: "6.2", cy: "13.5", r: "0.7", fill: "currentColor", stroke: "none" }),
+        /* @__PURE__ */ jsx2("path", { d: "M11.5 6.5h2.5M11.5 13.5h2.5" })
+      ] });
+    case "network":
+      return /* @__PURE__ */ jsxs(SvgBase, { size, className, children: [
+        /* @__PURE__ */ jsx2("circle", { cx: "10", cy: "10", r: "7" }),
+        /* @__PURE__ */ jsx2("path", { d: "M3.2 10h13.6" }),
+        /* @__PURE__ */ jsx2("path", { d: "M10 3a10.5 10.5 0 0 1 0 14M10 3a10.5 10.5 0 0 0 0 14" })
+      ] });
+    case "security":
+      return /* @__PURE__ */ jsxs(SvgBase, { size, className, children: [
+        /* @__PURE__ */ jsx2("path", { d: "M10 2.7 16 5.2v4.3c0 3.7-2.5 6.4-6 7.8-3.5-1.4-6-4.1-6-7.8V5.2L10 2.7Z" }),
+        /* @__PURE__ */ jsx2("path", { d: "m7.5 10 1.7 1.7 3.4-3.4" })
+      ] });
+    case "services":
+      return /* @__PURE__ */ jsxs(SvgBase, { size, className, children: [
+        /* @__PURE__ */ jsx2("circle", { cx: "6", cy: "6", r: "2.2" }),
+        /* @__PURE__ */ jsx2("circle", { cx: "14", cy: "6", r: "2.2" }),
+        /* @__PURE__ */ jsx2("circle", { cx: "10", cy: "14", r: "2.2" }),
+        /* @__PURE__ */ jsx2("path", { d: "M8.2 6h3.6M7.2 8l1.8 4M12.8 8l-1.8 4" })
+      ] });
+  }
+}
+function TabIcon({ tab, size = 14, className = "" }) {
+  switch (tab) {
+    case "overview":
+      return /* @__PURE__ */ jsxs(SvgBase, { size, className, children: [
+        /* @__PURE__ */ jsx2("rect", { x: "3", y: "3", width: "6", height: "6", rx: "1.5" }),
+        /* @__PURE__ */ jsx2("rect", { x: "11", y: "3", width: "6", height: "6", rx: "1.5" }),
+        /* @__PURE__ */ jsx2("rect", { x: "3", y: "11", width: "6", height: "6", rx: "1.5" }),
+        /* @__PURE__ */ jsx2("rect", { x: "11", y: "11", width: "6", height: "6", rx: "1.5" })
+      ] });
+    case "domains":
+      return /* @__PURE__ */ jsxs(SvgBase, { size, className, children: [
+        /* @__PURE__ */ jsx2("path", { d: "M10 3 17 6.5 10 10 3 6.5 10 3Z" }),
+        /* @__PURE__ */ jsx2("path", { d: "M3 10.2 10 13.7 17 10.2" }),
+        /* @__PURE__ */ jsx2("path", { d: "M3 13.7 10 17.2 17 13.7" })
+      ] });
+    case "incidents":
+      return /* @__PURE__ */ jsxs(SvgBase, { size, className, children: [
+        /* @__PURE__ */ jsx2("path", { d: "M10 3.2 17 15.8H3L10 3.2Z" }),
+        /* @__PURE__ */ jsx2("path", { d: "M10 8.2v3.4" }),
+        /* @__PURE__ */ jsx2("circle", { cx: "10", cy: "13.8", r: "0.7", fill: "currentColor", stroke: "none" })
+      ] });
+    case "observations":
+      return /* @__PURE__ */ jsx2(SvgBase, { size, className, children: /* @__PURE__ */ jsx2("path", { d: "M2.5 10.5h3l2-5 3.5 9 2-4h4.5" }) });
+    case "collectors":
+      return /* @__PURE__ */ jsxs(SvgBase, { size, className, children: [
+        /* @__PURE__ */ jsx2("circle", { cx: "10", cy: "10", r: "6.8" }),
+        /* @__PURE__ */ jsx2("path", { d: "M10 6.2V10l2.8 1.8" })
+      ] });
+  }
+}
+function UiIcon({ name, size = 14, className = "" }) {
+  switch (name) {
+    case "lock":
+      return /* @__PURE__ */ jsxs(SvgBase, { size, className, children: [
+        /* @__PURE__ */ jsx2("rect", { x: "4.5", y: "9", width: "11", height: "7.5", rx: "2" }),
+        /* @__PURE__ */ jsx2("path", { d: "M7 9V6.5a3 3 0 0 1 6 0V9" })
+      ] });
+    case "refresh":
+      return /* @__PURE__ */ jsxs(SvgBase, { size, className, children: [
+        /* @__PURE__ */ jsx2("path", { d: "M16 10a6 6 0 1 1-1.5-4" }),
+        /* @__PURE__ */ jsx2("path", { d: "M16 4v2.8h-2.8" })
+      ] });
+    case "chevron-right":
+      return /* @__PURE__ */ jsx2(SvgBase, { size, className, children: /* @__PURE__ */ jsx2("path", { d: "m7.5 5 5 5-5 5" }) });
+    case "chevron-left":
+      return /* @__PURE__ */ jsx2(SvgBase, { size, className, children: /* @__PURE__ */ jsx2("path", { d: "m12.5 5-5 5 5 5" }) });
+    case "clock":
+      return /* @__PURE__ */ jsxs(SvgBase, { size, className, children: [
+        /* @__PURE__ */ jsx2("circle", { cx: "10", cy: "10", r: "7" }),
+        /* @__PURE__ */ jsx2("path", { d: "M10 6.2V10l2.5 1.5" })
+      ] });
+    case "activity":
+      return /* @__PURE__ */ jsx2(SvgBase, { size, className, children: /* @__PURE__ */ jsx2("path", { d: "M2.5 10h3l2-4.5 3.5 9 2-4.5h4.5" }) });
+    case "close":
+      return /* @__PURE__ */ jsx2(SvgBase, { size, className, children: /* @__PURE__ */ jsx2("path", { d: "m5.5 5.5 9 9M14.5 5.5l-9 9" }) });
+  }
+}
+
+// src/components/FreshnessBadge.tsx
+import { jsx as jsx3, jsxs as jsxs2 } from "react/jsx-runtime";
 function formatAgeSeconds(ageSeconds) {
   if (ageSeconds === null || ageSeconds === void 0 || !Number.isFinite(ageSeconds) || ageSeconds < 0) {
     return "Unknown age";
@@ -1051,14 +1210,15 @@ function FreshnessBadge({
   const tone = !hasFreshness ? "muted" : isStale ? "warn" : "good";
   const stateLabel = !hasFreshness ? "Unknown freshness" : isStale ? "Stale" : "Fresh";
   const ageText = resolvedAge !== null ? formatAgeSeconds(resolvedAge) : null;
-  return /* @__PURE__ */ jsxs(
+  return /* @__PURE__ */ jsxs2(
     "span",
     {
       "aria-label": ageText ? `${stateLabel}, updated ${ageText}` : stateLabel,
-      className: `inline-flex items-center gap-1.5 text-xs tabular-nums text-(--ui-text-secondary) ${className}`.trim(),
+      className: `inline-flex items-center gap-1.5 text-xs tabular-nums text-(--fi-text-secondary) ${className}`.trim(),
       children: [
-        /* @__PURE__ */ jsx(StatusDot, { tone }),
-        /* @__PURE__ */ jsx("span", { children: ageText ? `${stateLabel} \xB7 ${ageText}` : stateLabel })
+        /* @__PURE__ */ jsx3(StatusDot, { tone }),
+        /* @__PURE__ */ jsx3(UiIcon, { name: "clock", size: 12, className: "text-(--fi-text-muted)" }),
+        /* @__PURE__ */ jsx3("span", { children: ageText ? `${stateLabel} \xB7 ${ageText}` : stateLabel })
       ]
     }
   );
@@ -1066,94 +1226,841 @@ function FreshnessBadge({
 
 // src/components/SeverityBadge.tsx
 import { StatusDot as StatusDot2 } from "@hermes/plugin-sdk";
-import { jsx as jsx2, jsxs as jsxs2 } from "react/jsx-runtime";
+import { jsx as jsx4, jsxs as jsxs3 } from "react/jsx-runtime";
 var SEVERITY_META = {
-  healthy: { label: "Healthy", tone: "good", ariaLabel: "Health severity: Healthy" },
-  info: { label: "Info", tone: "muted", ariaLabel: "Health severity: Informational" },
-  attention: { label: "Attention", tone: "warn", ariaLabel: "Health severity: Attention" },
-  warning: { label: "Warning", tone: "warn", ariaLabel: "Health severity: Warning" },
-  critical: { label: "Critical", tone: "bad", ariaLabel: "Health severity: Critical" },
-  unknown: { label: "Unknown", tone: "muted", ariaLabel: "Health severity: Unknown" }
+  healthy: {
+    label: "Healthy",
+    tone: "good",
+    ariaLabel: "Health severity: Healthy",
+    pillClass: "fi-pill-healthy"
+  },
+  info: {
+    label: "Info",
+    tone: "muted",
+    ariaLabel: "Health severity: Informational",
+    pillClass: "fi-pill-info"
+  },
+  attention: {
+    label: "Attention",
+    tone: "warn",
+    ariaLabel: "Health severity: Attention",
+    pillClass: "fi-pill-attention"
+  },
+  warning: {
+    label: "Warning",
+    tone: "warn",
+    ariaLabel: "Health severity: Warning",
+    pillClass: "fi-pill-warning"
+  },
+  critical: {
+    label: "Critical",
+    tone: "bad",
+    ariaLabel: "Health severity: Critical",
+    pillClass: "fi-pill-critical"
+  },
+  unknown: {
+    label: "Unknown",
+    tone: "muted",
+    ariaLabel: "Health severity: Unknown",
+    pillClass: "fi-pill-unknown"
+  }
 };
 function getSeverityMeta(severity) {
   return SEVERITY_META[severity];
 }
 function SeverityBadge({ severity, className = "" }) {
   const meta = getSeverityMeta(severity);
-  return /* @__PURE__ */ jsxs2(
+  return /* @__PURE__ */ jsxs3(
     "span",
     {
       role: "status",
       "aria-label": meta.ariaLabel,
-      className: `inline-flex items-center gap-1.5 rounded-md border border-(--ui-border) px-2 py-0.5 text-xs font-medium text-(--ui-text-primary) ${className}`.trim(),
+      "data-fi-severity": severity,
+      className: `fi-pill ${meta.pillClass} ${className}`.trim(),
       children: [
-        /* @__PURE__ */ jsx2(StatusDot2, { tone: meta.tone }),
-        /* @__PURE__ */ jsx2("span", { children: meta.label })
+        /* @__PURE__ */ jsx4(StatusDot2, { tone: meta.tone }),
+        /* @__PURE__ */ jsx4("span", { children: meta.label })
       ]
     }
   );
 }
 
+// src/design/tokens.ts
+var LIGHT_THEME_TOKENS = {
+  bgCanvas: "var(--ui-bg-chrome, #f6f6f4)",
+  surfacePrimary: "var(--ui-bg-editor, #ffffff)",
+  surfaceSecondary: "var(--ui-bg-tertiary, #f1f2f0)",
+  surfaceElevated: "var(--ui-bg-elevated, #ffffff)",
+  surfaceInteractiveHover: "color-mix(in srgb, var(--ui-bg-editor, #ffffff) 94%, #3584e4 6%)",
+  surfaceSelected: "color-mix(in srgb, var(--ui-bg-editor, #ffffff) 90%, #3584e4 10%)",
+  borderSubtle: "var(--ui-stroke-tertiary, rgba(24, 24, 27, 0.08))",
+  borderDefault: "var(--ui-stroke-secondary, rgba(24, 24, 27, 0.13))",
+  borderStrong: "var(--ui-stroke-primary, rgba(24, 24, 27, 0.24))",
+  textPrimary: "var(--ui-text-primary, #18181b)",
+  textSecondary: "var(--ui-text-secondary, #4b515c)",
+  textMuted: "var(--ui-text-tertiary, #6c727f)",
+  textSubtle: "var(--ui-text-quaternary, #8b919e)",
+  accent: "#3584e4",
+  accentSoft: "rgba(53, 132, 228, 0.10)",
+  accentBorder: "rgba(53, 132, 228, 0.28)",
+  accentText: "#1c64bd",
+  healthy: "#26a269",
+  healthySoft: "rgba(38, 162, 105, 0.10)",
+  healthyBorder: "rgba(38, 162, 105, 0.26)",
+  healthyText: "#19754b",
+  info: "#3584e4",
+  infoSoft: "rgba(53, 132, 228, 0.10)",
+  infoBorder: "rgba(53, 132, 228, 0.26)",
+  infoText: "#1c64bd",
+  attention: "#c58612",
+  attentionSoft: "rgba(197, 134, 18, 0.11)",
+  attentionBorder: "rgba(197, 134, 18, 0.30)",
+  attentionText: "#8f5d06",
+  warning: "#d0681e",
+  warningSoft: "rgba(208, 104, 30, 0.11)",
+  warningBorder: "rgba(208, 104, 30, 0.30)",
+  warningText: "#9c470c",
+  critical: "#c01c28",
+  criticalSoft: "rgba(192, 28, 40, 0.10)",
+  criticalBorder: "rgba(192, 28, 40, 0.30)",
+  criticalText: "#9a1420",
+  unknown: "#6c727f",
+  unknownSoft: "rgba(108, 114, 127, 0.10)",
+  unknownBorder: "rgba(108, 114, 127, 0.24)",
+  unknownText: "#4b515c",
+  shadowSm: "0 1px 2px rgba(15, 23, 42, 0.04), 0 0 0 1px rgba(15, 23, 42, 0.02)",
+  shadowMd: "0 4px 12px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04)",
+  shadowDrawer: "0 8px 24px rgba(15, 23, 42, 0.09), 0 2px 6px rgba(15, 23, 42, 0.05)",
+  focusRing: "0 0 0 2px rgba(53, 132, 228, 0.45)",
+  btnPrimaryBg: "rgba(53, 132, 228, 0.11)",
+  btnPrimaryFg: "#1b59a8",
+  btnPrimaryBorder: "rgba(53, 132, 228, 0.26)",
+  btnPrimaryHover: "rgba(53, 132, 228, 0.17)",
+  btnPrimaryActive: "rgba(53, 132, 228, 0.23)",
+  btnSecondaryBg: "var(--ui-bg-editor, #ffffff)",
+  btnSecondaryFg: "var(--ui-text-primary, #18181b)",
+  btnSecondaryBorder: "var(--ui-stroke-secondary, rgba(24, 24, 27, 0.14))",
+  btnSecondaryHover: "var(--ui-bg-tertiary, #f1f2f0)",
+  btnSecondaryActive: "rgba(24, 24, 27, 0.08)",
+  btnQuietFg: "var(--ui-text-secondary, #4b515c)",
+  btnQuietHover: "rgba(24, 24, 27, 0.055)",
+  btnQuietActive: "rgba(24, 24, 27, 0.095)"
+};
+var DARK_THEME_TOKENS = {
+  bgCanvas: "var(--ui-bg-chrome, #14161a)",
+  surfacePrimary: "var(--ui-bg-card, #1b1e24)",
+  surfaceSecondary: "var(--ui-bg-tertiary, #16181d)",
+  surfaceElevated: "var(--ui-bg-elevated, #21252d)",
+  surfaceInteractiveHover: "color-mix(in srgb, var(--ui-bg-card, #1b1e24) 90%, #62a0ea 10%)",
+  surfaceSelected: "color-mix(in srgb, var(--ui-bg-card, #1b1e24) 86%, #62a0ea 14%)",
+  borderSubtle: "var(--ui-stroke-tertiary, rgba(255, 255, 255, 0.07))",
+  borderDefault: "var(--ui-stroke-secondary, rgba(255, 255, 255, 0.12))",
+  borderStrong: "var(--ui-stroke-primary, rgba(255, 255, 255, 0.22))",
+  textPrimary: "var(--ui-text-primary, #f1f3f6)",
+  textSecondary: "var(--ui-text-secondary, #adb4c0)",
+  textMuted: "var(--ui-text-tertiary, #7f8796)",
+  textSubtle: "var(--ui-text-quaternary, #5e6675)",
+  accent: "#62a0ea",
+  accentSoft: "rgba(98, 160, 234, 0.14)",
+  accentBorder: "rgba(98, 160, 234, 0.34)",
+  accentText: "#99c1f1",
+  healthy: "#57d195",
+  healthySoft: "rgba(87, 209, 149, 0.13)",
+  healthyBorder: "rgba(87, 209, 149, 0.30)",
+  healthyText: "#8ff0be",
+  info: "#62a0ea",
+  infoSoft: "rgba(98, 160, 234, 0.14)",
+  infoBorder: "rgba(98, 160, 234, 0.30)",
+  infoText: "#99c1f1",
+  attention: "#f0b849",
+  attentionSoft: "rgba(240, 184, 73, 0.14)",
+  attentionBorder: "rgba(240, 184, 73, 0.32)",
+  attentionText: "#f8d27d",
+  warning: "#f08b49",
+  warningSoft: "rgba(240, 139, 73, 0.15)",
+  warningBorder: "rgba(240, 139, 73, 0.34)",
+  warningText: "#ffb380",
+  critical: "#f26b75",
+  criticalSoft: "rgba(242, 107, 117, 0.16)",
+  criticalBorder: "rgba(242, 107, 117, 0.38)",
+  criticalText: "#ffa3aa",
+  unknown: "#8b93a3",
+  unknownSoft: "rgba(139, 147, 163, 0.13)",
+  unknownBorder: "rgba(139, 147, 163, 0.28)",
+  unknownText: "#c0c6d2",
+  shadowSm: "0 1px 2px rgba(0, 0, 0, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.03)",
+  shadowMd: "0 6px 18px rgba(0, 0, 0, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.04)",
+  shadowDrawer: "0 12px 32px rgba(0, 0, 0, 0.44), inset 0 1px 0 rgba(255, 255, 255, 0.05)",
+  focusRing: "0 0 0 2px rgba(98, 160, 234, 0.55)",
+  btnPrimaryBg: "rgba(98, 160, 234, 0.15)",
+  btnPrimaryFg: "#a9ccf5",
+  btnPrimaryBorder: "rgba(98, 160, 234, 0.30)",
+  btnPrimaryHover: "rgba(98, 160, 234, 0.23)",
+  btnPrimaryActive: "rgba(98, 160, 234, 0.29)",
+  btnSecondaryBg: "rgba(255, 255, 255, 0.04)",
+  btnSecondaryFg: "var(--ui-text-primary, #f1f3f6)",
+  btnSecondaryBorder: "var(--ui-stroke-secondary, rgba(255, 255, 255, 0.13))",
+  btnSecondaryHover: "rgba(255, 255, 255, 0.085)",
+  btnSecondaryActive: "rgba(255, 255, 255, 0.13)",
+  btnQuietFg: "var(--ui-text-secondary, #adb4c0)",
+  btnQuietHover: "rgba(255, 255, 255, 0.065)",
+  btnQuietActive: "rgba(255, 255, 255, 0.11)"
+};
+var LAYOUT_TOKENS = {
+  space1: "4px",
+  space2: "8px",
+  space3: "12px",
+  space4: "16px",
+  space5: "20px",
+  space6: "24px",
+  radiusSm: "6px",
+  radiusMd: "10px",
+  radiusLg: "14px",
+  radiusPill: "9999px",
+  textXs: "0.75rem",
+  textSm: "0.8125rem",
+  textBase: "0.875rem",
+  textLg: "1.0625rem",
+  textXl: "1.25rem",
+  iconSm: "14px",
+  iconMd: "16px",
+  iconLg: "20px",
+  controlSm: "28px",
+  controlMd: "32px",
+  controlLg: "36px",
+  durationFast: "120ms",
+  durationBase: "180ms",
+  ease: "cubic-bezier(0.2, 0, 0, 1)"
+};
+var SEVERITY_CSS_VARS = {
+  healthy: {
+    color: "var(--fi-healthy)",
+    soft: "var(--fi-healthy-soft)",
+    border: "var(--fi-healthy-border)",
+    text: "var(--fi-healthy-text)"
+  },
+  info: {
+    color: "var(--fi-info)",
+    soft: "var(--fi-info-soft)",
+    border: "var(--fi-info-border)",
+    text: "var(--fi-info-text)"
+  },
+  attention: {
+    color: "var(--fi-attention)",
+    soft: "var(--fi-attention-soft)",
+    border: "var(--fi-attention-border)",
+    text: "var(--fi-attention-text)"
+  },
+  warning: {
+    color: "var(--fi-warning)",
+    soft: "var(--fi-warning-soft)",
+    border: "var(--fi-warning-border)",
+    text: "var(--fi-warning-text)"
+  },
+  critical: {
+    color: "var(--fi-critical)",
+    soft: "var(--fi-critical-soft)",
+    border: "var(--fi-critical-border)",
+    text: "var(--fi-critical-text)"
+  },
+  unknown: {
+    color: "var(--fi-unknown)",
+    soft: "var(--fi-unknown-soft)",
+    border: "var(--fi-unknown-border)",
+    text: "var(--fi-unknown-text)"
+  }
+};
+function serializeThemeVars(t) {
+  return [
+    `--fi-bg-canvas: ${t.bgCanvas};`,
+    `--fi-surface-primary: ${t.surfacePrimary};`,
+    `--fi-surface-secondary: ${t.surfaceSecondary};`,
+    `--fi-surface-elevated: ${t.surfaceElevated};`,
+    `--fi-surface-hover: ${t.surfaceInteractiveHover};`,
+    `--fi-surface-selected: ${t.surfaceSelected};`,
+    `--fi-border-subtle: ${t.borderSubtle};`,
+    `--fi-border-default: ${t.borderDefault};`,
+    `--fi-border-strong: ${t.borderStrong};`,
+    `--fi-text-primary: ${t.textPrimary};`,
+    `--fi-text-secondary: ${t.textSecondary};`,
+    `--fi-text-muted: ${t.textMuted};`,
+    `--fi-text-subtle: ${t.textSubtle};`,
+    `--fi-accent: ${t.accent};`,
+    `--fi-accent-soft: ${t.accentSoft};`,
+    `--fi-accent-border: ${t.accentBorder};`,
+    `--fi-accent-text: ${t.accentText};`,
+    `--fi-healthy: ${t.healthy};`,
+    `--fi-healthy-soft: ${t.healthySoft};`,
+    `--fi-healthy-border: ${t.healthyBorder};`,
+    `--fi-healthy-text: ${t.healthyText};`,
+    `--fi-info: ${t.info};`,
+    `--fi-info-soft: ${t.infoSoft};`,
+    `--fi-info-border: ${t.infoBorder};`,
+    `--fi-info-text: ${t.infoText};`,
+    `--fi-attention: ${t.attention};`,
+    `--fi-attention-soft: ${t.attentionSoft};`,
+    `--fi-attention-border: ${t.attentionBorder};`,
+    `--fi-attention-text: ${t.attentionText};`,
+    `--fi-warning: ${t.warning};`,
+    `--fi-warning-soft: ${t.warningSoft};`,
+    `--fi-warning-border: ${t.warningBorder};`,
+    `--fi-warning-text: ${t.warningText};`,
+    `--fi-critical: ${t.critical};`,
+    `--fi-critical-soft: ${t.criticalSoft};`,
+    `--fi-critical-border: ${t.criticalBorder};`,
+    `--fi-critical-text: ${t.criticalText};`,
+    `--fi-unknown: ${t.unknown};`,
+    `--fi-unknown-soft: ${t.unknownSoft};`,
+    `--fi-unknown-border: ${t.unknownBorder};`,
+    `--fi-unknown-text: ${t.unknownText};`,
+    `--fi-shadow-sm: ${t.shadowSm};`,
+    `--fi-shadow-md: ${t.shadowMd};`,
+    `--fi-shadow-drawer: ${t.shadowDrawer};`,
+    `--fi-focus-ring: ${t.focusRing};`,
+    `--fi-btn-primary-bg: ${t.btnPrimaryBg};`,
+    `--fi-btn-primary-fg: ${t.btnPrimaryFg};`,
+    `--fi-btn-primary-border: ${t.btnPrimaryBorder};`,
+    `--fi-btn-primary-hover: ${t.btnPrimaryHover};`,
+    `--fi-btn-primary-active: ${t.btnPrimaryActive};`,
+    `--fi-btn-secondary-bg: ${t.btnSecondaryBg};`,
+    `--fi-btn-secondary-fg: ${t.btnSecondaryFg};`,
+    `--fi-btn-secondary-border: ${t.btnSecondaryBorder};`,
+    `--fi-btn-secondary-hover: ${t.btnSecondaryHover};`,
+    `--fi-btn-secondary-active: ${t.btnSecondaryActive};`,
+    `--fi-btn-quiet-fg: ${t.btnQuietFg};`,
+    `--fi-btn-quiet-hover: ${t.btnQuietHover};`,
+    `--fi-btn-quiet-active: ${t.btnQuietActive};`
+  ].join("\n  ");
+}
+var FI_DESIGN_STYLESHEET = `
+.fi-root {
+  ${serializeThemeVars(LIGHT_THEME_TOKENS)}
+  --fi-space-1: ${LAYOUT_TOKENS.space1};
+  --fi-space-2: ${LAYOUT_TOKENS.space2};
+  --fi-space-3: ${LAYOUT_TOKENS.space3};
+  --fi-space-4: ${LAYOUT_TOKENS.space4};
+  --fi-space-5: ${LAYOUT_TOKENS.space5};
+  --fi-space-6: ${LAYOUT_TOKENS.space6};
+  --fi-radius-sm: ${LAYOUT_TOKENS.radiusSm};
+  --fi-radius-md: ${LAYOUT_TOKENS.radiusMd};
+  --fi-radius-lg: ${LAYOUT_TOKENS.radiusLg};
+  --fi-radius-pill: ${LAYOUT_TOKENS.radiusPill};
+  --fi-text-xs: ${LAYOUT_TOKENS.textXs};
+  --fi-text-sm: ${LAYOUT_TOKENS.textSm};
+  --fi-text-base: ${LAYOUT_TOKENS.textBase};
+  --fi-text-lg: ${LAYOUT_TOKENS.textLg};
+  --fi-text-xl: ${LAYOUT_TOKENS.textXl};
+  --fi-icon-sm: ${LAYOUT_TOKENS.iconSm};
+  --fi-icon-md: ${LAYOUT_TOKENS.iconMd};
+  --fi-icon-lg: ${LAYOUT_TOKENS.iconLg};
+  --fi-control-sm: ${LAYOUT_TOKENS.controlSm};
+  --fi-control-md: ${LAYOUT_TOKENS.controlMd};
+  --fi-control-lg: ${LAYOUT_TOKENS.controlLg};
+  --fi-duration-fast: ${LAYOUT_TOKENS.durationFast};
+  --fi-duration-base: ${LAYOUT_TOKENS.durationBase};
+  --fi-ease: ${LAYOUT_TOKENS.ease};
+  color: var(--fi-text-primary);
+  min-width: 0;
+  width: 100%;
+  -webkit-font-smoothing: antialiased;
+}
+
+.dark .fi-root,
+:root.dark .fi-root,
+.fi-root[data-fi-color-scheme="dark"] {
+  ${serializeThemeVars(DARK_THEME_TOKENS)}
+}
+
+.fi-root .fi-shell {
+  margin: 0 auto;
+  width: 100%;
+  max-width: 1120px;
+  padding: clamp(16px, 2.2vw, 28px);
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  min-width: 0;
+}
+
+.fi-root .fi-card {
+  background: var(--fi-surface-primary);
+  border: 1px solid var(--fi-border-subtle);
+  border-radius: var(--fi-radius-lg);
+  box-shadow: var(--fi-shadow-sm);
+  min-width: 0;
+}
+
+.fi-root .fi-card-inset {
+  background: var(--fi-surface-secondary);
+  border: 1px solid var(--fi-border-subtle);
+  border-radius: var(--fi-radius-md);
+  min-width: 0;
+}
+
+.fi-root .fi-card-interactive {
+  background: var(--fi-surface-primary);
+  border: 1px solid var(--fi-border-subtle);
+  border-radius: var(--fi-radius-lg);
+  box-shadow: var(--fi-shadow-sm);
+  min-width: 0;
+  cursor: pointer;
+  transition: background-color var(--fi-duration-fast) var(--fi-ease),
+    border-color var(--fi-duration-fast) var(--fi-ease),
+    box-shadow var(--fi-duration-fast) var(--fi-ease),
+    transform var(--fi-duration-fast) var(--fi-ease);
+}
+
+.fi-root .fi-card-interactive:hover {
+  background: var(--fi-surface-hover);
+  border-color: var(--fi-border-default);
+  box-shadow: var(--fi-shadow-md);
+}
+
+.fi-root .fi-card-interactive:active {
+  transform: translateY(0.5px);
+}
+
+.fi-root .fi-card-interactive[aria-pressed="true"] {
+  background: var(--fi-surface-selected);
+  border-color: var(--fi-accent-border);
+  box-shadow: var(--fi-shadow-sm);
+}
+
+.fi-root .fi-drawer {
+  background: var(--fi-surface-elevated);
+  border: 1px solid var(--fi-border-default);
+  border-radius: var(--fi-radius-lg);
+  box-shadow: var(--fi-shadow-drawer);
+  min-width: 0;
+}
+
+.fi-root .fi-tabbar {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  padding: 4px;
+  background: var(--fi-surface-secondary);
+  border: 1px solid var(--fi-border-subtle);
+  border-radius: var(--fi-radius-md);
+  width: fit-content;
+  max-width: 100%;
+}
+
+.fi-root .fi-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: var(--fi-control-md);
+  padding: 0 12px;
+  border-radius: 7px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--fi-text-secondary);
+  font-size: var(--fi-text-xs);
+  font-weight: 500;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color var(--fi-duration-fast) var(--fi-ease),
+    color var(--fi-duration-fast) var(--fi-ease),
+    border-color var(--fi-duration-fast) var(--fi-ease),
+    box-shadow var(--fi-duration-fast) var(--fi-ease);
+}
+
+.fi-root .fi-tab:hover {
+  color: var(--fi-text-primary);
+  background: var(--fi-surface-hover);
+}
+
+.fi-root .fi-tab[aria-selected="true"] {
+  background: var(--fi-surface-primary);
+  color: var(--fi-text-primary);
+  border-color: var(--fi-border-default);
+  box-shadow: var(--fi-shadow-sm);
+}
+
+.fi-root .fi-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 22px;
+  padding: 0 8px;
+  border-radius: var(--fi-radius-pill);
+  border: 1px solid var(--fi-border-subtle);
+  background: var(--fi-surface-secondary);
+  color: var(--fi-text-secondary);
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.fi-root .fi-pill-healthy { background: var(--fi-healthy-soft); border-color: var(--fi-healthy-border); color: var(--fi-healthy-text); }
+.fi-root .fi-pill-info { background: var(--fi-info-soft); border-color: var(--fi-info-border); color: var(--fi-info-text); }
+.fi-root .fi-pill-attention { background: var(--fi-attention-soft); border-color: var(--fi-attention-border); color: var(--fi-attention-text); }
+.fi-root .fi-pill-warning { background: var(--fi-warning-soft); border-color: var(--fi-warning-border); color: var(--fi-warning-text); }
+.fi-root .fi-pill-critical { background: var(--fi-critical-soft); border-color: var(--fi-critical-border); color: var(--fi-critical-text); }
+.fi-root .fi-pill-unknown { background: var(--fi-unknown-soft); border-color: var(--fi-unknown-border); color: var(--fi-unknown-text); }
+.fi-root .fi-pill-accent { background: var(--fi-accent-soft); border-color: var(--fi-accent-border); color: var(--fi-accent-text); }
+.fi-root .fi-pill-dashed { border-style: dashed; }
+
+.fi-root .fi-icon-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  background: var(--fi-surface-secondary);
+  border: 1px solid var(--fi-border-subtle);
+  color: var(--fi-text-secondary);
+  flex-shrink: 0;
+}
+
+.fi-root .fi-emblem {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background: var(--fi-accent-soft);
+  border: 1px solid var(--fi-accent-border);
+  color: var(--fi-accent);
+  flex-shrink: 0;
+}
+
+.fi-root .fi-control {
+  height: var(--fi-control-md);
+  padding: 0 10px;
+  border-radius: var(--fi-radius-sm);
+  border: 1px solid var(--fi-border-default);
+  background: var(--fi-surface-primary);
+  color: var(--fi-text-primary);
+  font-size: var(--fi-text-xs);
+  transition: border-color var(--fi-duration-fast) var(--fi-ease),
+    box-shadow var(--fi-duration-fast) var(--fi-ease);
+}
+
+.fi-root .fi-control:hover {
+  border-color: var(--fi-border-strong);
+}
+
+.fi-root .fi-control:focus-visible,
+.fi-root button:focus-visible,
+.fi-root summary:focus-visible {
+  outline: none;
+  box-shadow: var(--fi-focus-ring);
+}
+
+.fi-root .fi-section-title {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--fi-text-muted);
+}
+
+.fi-root .fi-banner {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 12px 14px;
+  border-radius: var(--fi-radius-md);
+  border: 1px solid var(--fi-border-subtle);
+  border-left-width: 3px;
+  background: var(--fi-surface-secondary);
+}
+
+.fi-root .fi-banner-error,
+.fi-root .fi-banner-daemon_offline {
+  background: var(--fi-critical-soft);
+  border-color: var(--fi-critical-border);
+  border-left-color: var(--fi-critical);
+}
+
+.fi-root .fi-banner-stale {
+  background: var(--fi-attention-soft);
+  border-color: var(--fi-attention-border);
+  border-left-color: var(--fi-attention);
+}
+
+.fi-root .fi-banner-permission_limited {
+  background: var(--fi-unknown-soft);
+  border-color: var(--fi-unknown-border);
+  border-left-color: var(--fi-unknown);
+}
+
+.fi-root .fi-banner-empty {
+  background: var(--fi-surface-secondary);
+  border-color: var(--fi-border-subtle);
+  border-left-color: var(--fi-border-strong);
+}
+
+.fi-root .fi-banner-loading {
+  background: var(--fi-accent-soft);
+  border-color: var(--fi-accent-border);
+  border-left-color: var(--fi-accent);
+}
+
+.fi-root .fi-progress-track {
+  position: relative;
+  height: 7px;
+  width: 100%;
+  overflow: hidden;
+  border-radius: var(--fi-radius-pill);
+  background: var(--fi-surface-secondary);
+  border: 1px solid var(--fi-border-subtle);
+}
+
+.fi-root .fi-progress-fill {
+  height: 100%;
+  border-radius: var(--fi-radius-pill);
+  background: var(--fi-accent);
+  transition: width var(--fi-duration-base) var(--fi-ease);
+}
+
+.fi-root .fi-row-item {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 100%;
+  padding: 12px 14px;
+  text-align: left;
+  background: var(--fi-surface-primary);
+  border: 1px solid var(--fi-border-subtle);
+  border-left: 3px solid transparent;
+  border-radius: var(--fi-radius-md);
+  cursor: pointer;
+  min-width: 0;
+  transition: background-color var(--fi-duration-fast) var(--fi-ease),
+    border-color var(--fi-duration-fast) var(--fi-ease);
+}
+
+.fi-root .fi-row-item:hover {
+  background: var(--fi-surface-hover);
+  border-color: var(--fi-border-default);
+}
+
+.fi-root .fi-row-item[aria-pressed="true"] {
+  background: var(--fi-surface-selected);
+  border-color: var(--fi-accent-border);
+  border-left-color: var(--fi-accent);
+}
+
+.fi-root .fi-matrix-seg {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px 10px;
+  border-radius: var(--fi-radius-sm);
+  border: 1px solid var(--fi-border-subtle);
+  background: var(--fi-surface-secondary);
+  text-align: left;
+  cursor: pointer;
+  min-width: 0;
+  transition: background-color var(--fi-duration-fast) var(--fi-ease),
+    border-color var(--fi-duration-fast) var(--fi-ease),
+    transform var(--fi-duration-fast) var(--fi-ease);
+}
+
+.fi-root .fi-matrix-seg:hover {
+  background: var(--fi-surface-hover);
+  border-color: var(--fi-border-strong);
+  transform: translateY(-1px);
+}
+
+.fi-root .fi-break {
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+.fi-root .fi-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: var(--fi-control-md);
+  padding: 0 12px;
+  border-radius: 8px;
+  border: 1px solid transparent;
+  font-size: var(--fi-text-xs);
+  font-weight: 500;
+  line-height: 1;
+  white-space: nowrap;
+  box-shadow: none;
+  cursor: pointer;
+  transition: background-color var(--fi-duration-fast) var(--fi-ease),
+    border-color var(--fi-duration-fast) var(--fi-ease),
+    color var(--fi-duration-fast) var(--fi-ease),
+    transform var(--fi-duration-fast) var(--fi-ease);
+}
+
+.fi-root .fi-btn-sm {
+  height: var(--fi-control-sm);
+  padding: 0 10px;
+  border-radius: 7px;
+}
+
+.fi-root .fi-btn:disabled {
+  opacity: 0.48;
+  cursor: not-allowed;
+  pointer-events: none;
+}
+
+.fi-root .fi-btn:active:not(:disabled) {
+  transform: translateY(0.5px);
+}
+
+.fi-root .fi-btn-primary {
+  background: var(--fi-btn-primary-bg);
+  color: var(--fi-btn-primary-fg);
+  border-color: var(--fi-btn-primary-border);
+}
+
+.fi-root .fi-btn-primary:hover:not(:disabled) {
+  background: var(--fi-btn-primary-hover);
+  color: var(--fi-btn-primary-fg);
+}
+
+.fi-root .fi-btn-primary:active:not(:disabled) {
+  background: var(--fi-btn-primary-active);
+}
+
+.fi-root .fi-btn-secondary {
+  background: var(--fi-btn-secondary-bg);
+  color: var(--fi-btn-secondary-fg);
+  border-color: var(--fi-btn-secondary-border);
+}
+
+.fi-root .fi-btn-secondary:hover:not(:disabled) {
+  background: var(--fi-btn-secondary-hover);
+  color: var(--fi-btn-secondary-fg);
+  border-color: var(--fi-border-strong);
+}
+
+.fi-root .fi-btn-secondary:active:not(:disabled) {
+  background: var(--fi-btn-secondary-active);
+}
+
+.fi-root .fi-btn-quiet {
+  background: transparent;
+  color: var(--fi-btn-quiet-fg);
+  border-color: transparent;
+}
+
+.fi-root .fi-btn-quiet:hover:not(:disabled) {
+  background: var(--fi-btn-quiet-hover);
+  color: var(--fi-text-primary);
+}
+
+.fi-root .fi-btn-quiet:active:not(:disabled) {
+  background: var(--fi-btn-quiet-active);
+}
+
+.fi-root .fi-btn-alert {
+  background: var(--fi-critical-soft);
+  color: var(--fi-critical-text);
+  border-color: var(--fi-critical-border);
+}
+
+.fi-root .fi-btn-alert:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--fi-critical) 20%, transparent);
+  color: var(--fi-critical-text);
+}
+
+.fi-root .fi-btn:focus-visible {
+  outline: none;
+  box-shadow: var(--fi-focus-ring);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fi-root *,
+  .fi-root *::before,
+  .fi-root *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}
+`;
+
+// src/design/StyleSheet.tsx
+import { jsx as jsx5 } from "react/jsx-runtime";
+function StyleSheet() {
+  return /* @__PURE__ */ jsx5("style", { "data-fi-design-system": "m1d5", children: FI_DESIGN_STYLESHEET });
+}
+
 // src/views/CollectorsView.tsx
-import { Badge as Badge3, Button as Button5 } from "@hermes/plugin-sdk";
+import { Badge as Badge2 } from "@hermes/plugin-sdk";
 import { useMemo as useMemo2, useState } from "react";
 
 // src/components/CollectorCard.tsx
-import { Badge, StatusDot as StatusDot4 } from "@hermes/plugin-sdk";
+import { StatusDot as StatusDot4 } from "@hermes/plugin-sdk";
 
 // src/components/AvailabilityBadge.tsx
 import { StatusDot as StatusDot3 } from "@hermes/plugin-sdk";
-import { jsx as jsx3, jsxs as jsxs3 } from "react/jsx-runtime";
+import { jsx as jsx6, jsxs as jsxs4 } from "react/jsx-runtime";
 var AVAILABILITY_META = {
   available: {
     label: "Available",
     tone: "good",
-    description: "Telemetry source is accessible and reporting data."
+    description: "Telemetry source is accessible and reporting data.",
+    pillClass: "fi-pill-healthy"
   },
   degraded: {
     label: "Degraded",
     tone: "warn",
-    description: "Partial telemetry available; some optional sources are unavailable."
+    description: "Partial telemetry available; some optional sources are unavailable.",
+    pillClass: "fi-pill-attention"
   },
   unavailable: {
     label: "Unavailable",
     tone: "bad",
-    description: "Telemetry source could not be read."
+    description: "Telemetry source could not be read.",
+    pillClass: "fi-pill-critical"
   },
   permission_limited: {
     label: "Permission-Limited",
     tone: "muted",
-    description: "Restricted under unprivileged execution; unavailable counts are never zero."
+    description: "Restricted under unprivileged execution; unavailable counts are never zero.",
+    pillClass: "fi-pill-unknown fi-pill-dashed"
   },
   not_detected: {
     label: "Not Detected",
     tone: "muted",
-    description: "Hardware or feature is not present on this machine."
+    description: "Hardware or feature is not present on this machine.",
+    pillClass: "fi-pill-unknown fi-pill-dashed"
   },
   unsupported: {
     label: "Unsupported",
     tone: "muted",
-    description: "Interface is not supported on this platform."
+    description: "Interface is not supported on this platform.",
+    pillClass: "fi-pill-unknown fi-pill-dashed"
   },
   dependency_missing: {
     label: "Dependency Missing",
     tone: "warn",
-    description: "Optional host library or service is not installed."
+    description: "Optional host library or service is not installed.",
+    pillClass: "fi-pill-attention fi-pill-dashed"
   },
   temporarily_unavailable: {
     label: "Temporarily Unavailable",
     tone: "warn",
-    description: "Host service did not respond in time or is currently offline."
+    description: "Host service did not respond in time or is currently offline.",
+    pillClass: "fi-pill-warning"
   },
   disabled_by_policy: {
     label: "Disabled by Policy",
     tone: "muted",
-    description: "Intentionally disabled by security policy."
+    description: "Intentionally disabled by security policy.",
+    pillClass: "fi-pill-info fi-pill-dashed"
   },
   unknown: {
     label: "Unknown",
     tone: "muted",
-    description: "Availability has not been determined yet."
+    description: "Availability has not been determined yet.",
+    pillClass: "fi-pill-unknown fi-pill-dashed"
   }
 };
 function getAvailabilityMeta(state) {
@@ -1161,15 +2068,16 @@ function getAvailabilityMeta(state) {
 }
 function AvailabilityBadge({ availability, reason, className = "" }) {
   const meta = getAvailabilityMeta(availability);
-  return /* @__PURE__ */ jsxs3(
+  return /* @__PURE__ */ jsxs4(
     "span",
     {
       title: reason ?? meta.description,
       "aria-label": `Availability: ${meta.label}`,
-      className: `inline-flex items-center gap-1.5 rounded-md border border-(--ui-border) px-2 py-0.5 text-xs text-(--ui-text-secondary) ${className}`.trim(),
+      "data-fi-availability": availability,
+      className: `fi-pill ${meta.pillClass} ${className}`.trim(),
       children: [
-        /* @__PURE__ */ jsx3(StatusDot3, { tone: meta.tone }),
-        /* @__PURE__ */ jsx3("span", { children: meta.label })
+        /* @__PURE__ */ jsx6(StatusDot3, { tone: meta.tone }),
+        /* @__PURE__ */ jsx6("span", { children: meta.label })
       ]
     }
   );
@@ -1481,93 +2389,172 @@ function formatCollectorLabel(collector) {
   }
 }
 
+// src/components/FreshnessScale.tsx
+import { jsx as jsx7, jsxs as jsxs5 } from "react/jsx-runtime";
+function FreshnessScale({ freshness }) {
+  const presentation = deriveFreshnessPresentation(freshness);
+  if (!freshness || freshness.age_seconds === null || freshness.stale_after_seconds <= 0) {
+    return /* @__PURE__ */ jsx7("div", { className: "flex flex-col gap-1", "aria-label": `Freshness scale: ${presentation.label}`, children: /* @__PURE__ */ jsx7(
+      "div",
+      {
+        className: "h-1.5 w-full rounded-full",
+        style: {
+          background: "var(--fi-surface-secondary)",
+          border: "1px dashed var(--fi-border-default)"
+        }
+      }
+    ) });
+  }
+  const ratio = Math.min(100, Math.max(4, freshness.age_seconds / freshness.stale_after_seconds * 100));
+  const cadenceMark = Math.min(
+    96,
+    Math.max(4, freshness.interval_seconds / freshness.stale_after_seconds * 100)
+  );
+  const fillColor = presentation.state === "stale" ? "var(--fi-warning)" : presentation.state === "aging" ? "var(--fi-attention)" : "var(--fi-healthy)";
+  return /* @__PURE__ */ jsx7(
+    "div",
+    {
+      className: "flex flex-col gap-1",
+      title: presentation.detail,
+      "aria-label": `Freshness scale: ${presentation.label}`,
+      children: /* @__PURE__ */ jsxs5(
+        "div",
+        {
+          className: "relative h-1.5 w-full overflow-hidden rounded-full",
+          style: {
+            background: "var(--fi-surface-secondary)",
+            border: "1px solid var(--fi-border-subtle)"
+          },
+          children: [
+            /* @__PURE__ */ jsx7(
+              "div",
+              {
+                className: "h-full rounded-full",
+                style: { width: `${ratio}%`, background: fillColor }
+              }
+            ),
+            /* @__PURE__ */ jsx7(
+              "div",
+              {
+                "aria-hidden": "true",
+                title: `Expected cadence: ${formatIntervalSeconds(freshness.interval_seconds)}`,
+                className: "absolute inset-y-0",
+                style: {
+                  left: `${cadenceMark}%`,
+                  width: "1.5px",
+                  background: "var(--fi-text-muted)",
+                  opacity: 0.7
+                }
+              }
+            )
+          ]
+        }
+      )
+    }
+  );
+}
+
 // src/components/CollectorCard.tsx
-import { jsx as jsx4, jsxs as jsxs4 } from "react/jsx-runtime";
+import { jsx as jsx8, jsxs as jsxs6 } from "react/jsx-runtime";
 function CollectorCard({ item, selected, onSelect }) {
   const { collector, capability, freshness } = item;
   const domain = collectorToDomain(collector);
   const fresh = deriveFreshnessPresentation(freshness);
   const sanitizedError = sanitizeErrorMessage(freshness?.last_error);
   const ageText = freshness?.age_seconds !== null && freshness?.age_seconds !== void 0 ? formatAgeSeconds(freshness.age_seconds) : null;
-  return /* @__PURE__ */ jsxs4(
+  return /* @__PURE__ */ jsxs6(
     "button",
     {
       type: "button",
       "aria-pressed": selected,
       onClick: () => onSelect(collector),
-      className: `flex w-full flex-col gap-2.5 rounded-lg border p-3.5 text-left transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--ui-text-primary) ${selected ? "border-(--ui-text-primary)" : "border-(--ui-border) hover:border-(--ui-text-secondary)"}`,
+      className: "fi-card-interactive flex w-full flex-col gap-3 p-4 text-left",
       children: [
-        /* @__PURE__ */ jsxs4("div", { className: "flex flex-wrap items-start justify-between gap-2", children: [
-          /* @__PURE__ */ jsxs4("div", { className: "flex flex-col gap-0.5", children: [
-            /* @__PURE__ */ jsxs4("div", { className: "flex flex-wrap items-center gap-2", children: [
-              /* @__PURE__ */ jsx4("span", { className: "text-xs font-semibold text-(--ui-text-primary)", children: formatCollectorLabel(collector) }),
-              /* @__PURE__ */ jsx4(Badge, { variant: "default", children: domain ? `${DOMAIN_META[domain].glyph} ${DOMAIN_META[domain].label}` : "Host Probe" })
-            ] }),
-            /* @__PURE__ */ jsx4("span", { className: "font-mono text-xs text-(--ui-text-tertiary)", children: collector })
+        /* @__PURE__ */ jsxs6("div", { className: "flex flex-wrap items-start justify-between gap-2", children: [
+          /* @__PURE__ */ jsxs6("div", { className: "flex items-start gap-2.5", children: [
+            /* @__PURE__ */ jsx8("span", { className: "fi-icon-badge", children: domain ? /* @__PURE__ */ jsx8(DomainIcon, { domain, size: 15 }) : /* @__PURE__ */ jsx8(UiIcon, { name: "activity", size: 15 }) }),
+            /* @__PURE__ */ jsxs6("div", { className: "flex flex-col gap-0.5", children: [
+              /* @__PURE__ */ jsxs6("div", { className: "flex flex-wrap items-center gap-2", children: [
+                /* @__PURE__ */ jsx8("span", { className: "text-xs font-semibold text-(--fi-text-primary)", children: formatCollectorLabel(collector) }),
+                /* @__PURE__ */ jsx8("span", { className: "fi-pill", children: domain ? DOMAIN_META[domain].label : "Host Probe" })
+              ] }),
+              /* @__PURE__ */ jsx8("span", { className: "font-mono text-[11px] text-(--fi-text-muted)", children: collector })
+            ] })
           ] }),
-          /* @__PURE__ */ jsxs4("div", { className: "flex flex-wrap items-center gap-2", children: [
-            /* @__PURE__ */ jsx4(AvailabilityBadge, { availability: capability.status, reason: capability.reason }),
-            /* @__PURE__ */ jsxs4(
+          /* @__PURE__ */ jsxs6("div", { className: "flex flex-wrap items-center gap-2", children: [
+            /* @__PURE__ */ jsx8(AvailabilityBadge, { availability: capability.status, reason: capability.reason }),
+            /* @__PURE__ */ jsxs6(
               "span",
               {
                 title: fresh.detail,
                 "aria-label": `Freshness: ${fresh.label}`,
-                className: "inline-flex items-center gap-1.5 rounded-md border border-(--ui-border) px-2 py-0.5 text-xs tabular-nums text-(--ui-text-secondary)",
+                className: "fi-pill tabular-nums",
                 children: [
-                  /* @__PURE__ */ jsx4(StatusDot4, { tone: fresh.tone }),
-                  /* @__PURE__ */ jsx4("span", { children: ageText ? `${fresh.label} \xB7 ${ageText}` : fresh.label })
+                  /* @__PURE__ */ jsx8(StatusDot4, { tone: fresh.tone }),
+                  /* @__PURE__ */ jsx8("span", { children: ageText ? `${fresh.label} \xB7 ${ageText}` : fresh.label })
                 ]
               }
             )
           ] })
         ] }),
-        /* @__PURE__ */ jsxs4("div", { className: "grid grid-cols-2 gap-2 text-xs text-(--ui-text-secondary) sm:grid-cols-4", children: [
-          /* @__PURE__ */ jsxs4("span", { children: [
+        /* @__PURE__ */ jsx8(FreshnessScale, { freshness }),
+        /* @__PURE__ */ jsxs6("div", { className: "grid grid-cols-2 gap-2 text-xs text-(--fi-text-secondary) sm:grid-cols-4", children: [
+          /* @__PURE__ */ jsxs6("span", { children: [
             "Cadence: ",
             formatIntervalSeconds(freshness?.interval_seconds)
           ] }),
-          /* @__PURE__ */ jsxs4("span", { children: [
+          /* @__PURE__ */ jsxs6("span", { children: [
             "Duration: ",
             formatDurationMs(freshness?.last_duration_ms)
           ] }),
-          /* @__PURE__ */ jsxs4("span", { className: "tabular-nums", children: [
+          /* @__PURE__ */ jsxs6("span", { className: "tabular-nums", children: [
             "Failures: ",
             freshness ? freshness.consecutive_failures : "Unavailable"
           ] }),
-          /* @__PURE__ */ jsxs4("span", { className: "tabular-nums", children: [
+          /* @__PURE__ */ jsxs6("span", { className: "tabular-nums", children: [
             "Features: ",
             capability.available_features.length,
             " avail",
             capability.unavailable_features.length > 0 ? ` \xB7 ${capability.unavailable_features.length} limited` : ""
           ] })
         ] }),
-        /* @__PURE__ */ jsxs4("div", { className: "flex flex-wrap items-center justify-between gap-2 font-mono text-xs text-(--ui-text-tertiary)", children: [
-          /* @__PURE__ */ jsxs4("span", { children: [
+        /* @__PURE__ */ jsxs6("div", { className: "flex flex-wrap items-center justify-between gap-2 font-mono text-[11px] text-(--fi-text-muted)", children: [
+          /* @__PURE__ */ jsxs6("span", { children: [
             "Last success: ",
             formatTimestampShort(freshness?.last_success_at)
           ] }),
-          /* @__PURE__ */ jsxs4("span", { children: [
+          /* @__PURE__ */ jsxs6("span", { children: [
             "Last check: ",
             formatTimestampShort(freshness?.collected_at ?? capability.last_checked_at)
           ] })
         ] }),
-        sanitizedError ? /* @__PURE__ */ jsxs4("div", { className: "rounded-md border border-(--ui-border) px-2.5 py-1.5 font-mono text-xs text-(--ui-text-secondary)", children: [
-          "Last error: ",
-          sanitizedError
-        ] }) : null
+        sanitizedError ? /* @__PURE__ */ jsxs6(
+          "div",
+          {
+            className: "fi-break rounded-md px-2.5 py-1.5 font-mono text-[11px]",
+            style: {
+              background: "var(--fi-critical-soft)",
+              border: "1px solid var(--fi-critical-border)",
+              color: "var(--fi-critical-text)"
+            },
+            children: [
+              "Last error: ",
+              sanitizedError
+            ]
+          }
+        ) : null
       ]
     }
   );
 }
 
 // src/components/CollectorDetail.tsx
-import { Badge as Badge2, Button as Button2, StatusDot as StatusDot5 } from "@hermes/plugin-sdk";
+import { Badge, StatusDot as StatusDot5 } from "@hermes/plugin-sdk";
 
 // src/components/DetailDrawer.tsx
-import { Button } from "@hermes/plugin-sdk";
-import { jsx as jsx5, jsxs as jsxs5 } from "react/jsx-runtime";
+import { jsx as jsx9, jsxs as jsxs7 } from "react/jsx-runtime";
 function DetailDrawer({ title, subtitle, badges, onClose, children }) {
-  return /* @__PURE__ */ jsxs5(
+  return /* @__PURE__ */ jsxs7(
     "aside",
     {
       role: "region",
@@ -1577,45 +2564,55 @@ function DetailDrawer({ title, subtitle, badges, onClose, children }) {
           onClose();
         }
       },
-      className: "flex flex-col gap-3 rounded-lg border border-(--ui-border) p-4",
+      className: "fi-drawer flex flex-col gap-3.5 p-4",
       children: [
-        /* @__PURE__ */ jsxs5("div", { className: "flex flex-wrap items-start justify-between gap-2 border-b border-(--ui-border) pb-3", children: [
-          /* @__PURE__ */ jsxs5("div", { className: "flex flex-col gap-1", children: [
-            /* @__PURE__ */ jsxs5("div", { className: "flex flex-wrap items-center gap-2", children: [
-              /* @__PURE__ */ jsx5("h3", { className: "text-sm font-semibold text-(--ui-text-primary)", children: title }),
-              badges
-            ] }),
-            subtitle ? /* @__PURE__ */ jsx5("span", { className: "font-mono text-xs text-(--ui-text-tertiary)", children: subtitle }) : null
-          ] }),
-          /* @__PURE__ */ jsx5(Button, { variant: "default", onClick: onClose, children: "Close" })
-        ] }),
-        /* @__PURE__ */ jsx5("div", { className: "flex flex-col gap-3", children })
+        /* @__PURE__ */ jsxs7(
+          "div",
+          {
+            className: "flex flex-wrap items-start justify-between gap-2 pb-3",
+            style: { borderBottom: "1px solid var(--fi-border-subtle)" },
+            children: [
+              /* @__PURE__ */ jsxs7("div", { className: "flex min-w-0 flex-col gap-1.5", children: [
+                /* @__PURE__ */ jsxs7("div", { className: "flex flex-wrap items-center gap-2", children: [
+                  /* @__PURE__ */ jsx9("h3", { className: "fi-break text-sm font-semibold text-(--fi-text-primary)", children: title }),
+                  badges
+                ] }),
+                subtitle ? /* @__PURE__ */ jsx9("span", { className: "fi-break font-mono text-[11px] text-(--fi-text-muted)", children: subtitle }) : null
+              ] }),
+              /* @__PURE__ */ jsxs7(ActionButton, { intent: "quiet", size: "sm", onClick: onClose, children: [
+                /* @__PURE__ */ jsx9(UiIcon, { name: "close", size: 12 }),
+                /* @__PURE__ */ jsx9("span", { children: "Close" })
+              ] })
+            ]
+          }
+        ),
+        /* @__PURE__ */ jsx9("div", { className: "flex min-w-0 flex-col gap-3", children })
       ]
     }
   );
 }
 
 // src/components/MetricCard.tsx
-import { jsx as jsx6, jsxs as jsxs6 } from "react/jsx-runtime";
+import { jsx as jsx10, jsxs as jsxs8 } from "react/jsx-runtime";
 function MetricCard({ label, value, subtext, badge, mono = false }) {
-  return /* @__PURE__ */ jsxs6("div", { className: "flex flex-col gap-1 rounded-lg border border-(--ui-border) p-3", children: [
-    /* @__PURE__ */ jsxs6("div", { className: "flex items-center justify-between gap-2", children: [
-      /* @__PURE__ */ jsx6("span", { className: "text-xs text-(--ui-text-tertiary)", children: label }),
-      badge ?? null
+  return /* @__PURE__ */ jsxs8("div", { className: "fi-card-inset flex flex-col gap-1.5 p-3", children: [
+    /* @__PURE__ */ jsxs8("div", { className: "flex items-center justify-between gap-2", children: [
+      /* @__PURE__ */ jsx10("span", { className: "text-[11px] font-medium tracking-wide text-(--fi-text-muted)", children: label }),
+      badge
     ] }),
-    /* @__PURE__ */ jsx6(
+    /* @__PURE__ */ jsx10(
       "span",
       {
-        className: `text-sm font-semibold tabular-nums text-(--ui-text-primary) ${mono ? "font-mono" : ""}`.trim(),
+        className: `fi-break text-sm font-semibold tabular-nums text-(--fi-text-primary) ${mono ? "font-mono text-xs" : ""}`.trim(),
         children: value
       }
     ),
-    subtext ? /* @__PURE__ */ jsx6("span", { className: "text-xs text-(--ui-text-secondary)", children: subtext }) : null
+    subtext ? /* @__PURE__ */ jsx10("span", { className: "fi-break text-xs leading-snug text-(--fi-text-secondary)", children: subtext }) : null
   ] });
 }
 
 // src/components/CollectorDetail.tsx
-import { Fragment, jsx as jsx7, jsxs as jsxs7 } from "react/jsx-runtime";
+import { Fragment, jsx as jsx11, jsxs as jsxs9 } from "react/jsx-runtime";
 function CollectorDetail({
   item,
   associatedObservations,
@@ -1627,31 +2624,32 @@ function CollectorDetail({
   const domain = collectorToDomain(collector);
   const fresh = deriveFreshnessPresentation(freshness);
   const sanitizedError = sanitizeErrorMessage(freshness?.last_error);
-  return /* @__PURE__ */ jsxs7(
+  return /* @__PURE__ */ jsxs9(
     DetailDrawer,
     {
       title: formatCollectorLabel(collector),
       subtitle: `Capability ID: ${collector}`,
-      badges: /* @__PURE__ */ jsxs7(Fragment, { children: [
-        /* @__PURE__ */ jsx7(Badge2, { variant: "default", children: domain ? `${DOMAIN_META[domain].glyph} ${DOMAIN_META[domain].label}` : "Host Probe" }),
-        /* @__PURE__ */ jsx7(AvailabilityBadge, { availability: capability.status, reason: capability.reason }),
-        /* @__PURE__ */ jsxs7(
+      badges: /* @__PURE__ */ jsxs9(Fragment, { children: [
+        /* @__PURE__ */ jsx11(Badge, { variant: "default", children: domain ? `${DOMAIN_META[domain].glyph} ${DOMAIN_META[domain].label}` : "Host Probe" }),
+        /* @__PURE__ */ jsx11(AvailabilityBadge, { availability: capability.status, reason: capability.reason }),
+        /* @__PURE__ */ jsxs9(
           "span",
           {
             title: fresh.detail,
             className: "inline-flex items-center gap-1.5 rounded-md border border-(--ui-border) px-2 py-0.5 text-xs text-(--ui-text-secondary)",
             children: [
-              /* @__PURE__ */ jsx7(StatusDot5, { tone: fresh.tone }),
-              /* @__PURE__ */ jsx7("span", { children: fresh.label })
+              /* @__PURE__ */ jsx11(StatusDot5, { tone: fresh.tone }),
+              /* @__PURE__ */ jsx11("span", { children: fresh.label })
             ]
           }
         )
       ] }),
       onClose,
       children: [
-        /* @__PURE__ */ jsxs7("div", { className: "grid grid-cols-2 gap-2.5 sm:grid-cols-4", children: [
-          /* @__PURE__ */ jsx7(MetricCard, { label: "Capability Status", value: capability.status, mono: true }),
-          /* @__PURE__ */ jsx7(
+        /* @__PURE__ */ jsx11(FreshnessScale, { freshness }),
+        /* @__PURE__ */ jsxs9("div", { className: "grid grid-cols-2 gap-2.5 sm:grid-cols-4", children: [
+          /* @__PURE__ */ jsx11(MetricCard, { label: "Capability Status", value: capability.status, mono: true }),
+          /* @__PURE__ */ jsx11(
             MetricCard,
             {
               label: "Freshness State",
@@ -1659,14 +2657,14 @@ function CollectorDetail({
               subtext: fresh.uiDerived ? "Derived from cadence (UI)" : "Backend status"
             }
           ),
-          /* @__PURE__ */ jsx7(
+          /* @__PURE__ */ jsx11(
             MetricCard,
             {
               label: "Collection Cadence",
               value: formatIntervalSeconds(freshness?.interval_seconds)
             }
           ),
-          /* @__PURE__ */ jsx7(
+          /* @__PURE__ */ jsx11(
             MetricCard,
             {
               label: "Last Duration",
@@ -1674,18 +2672,18 @@ function CollectorDetail({
             }
           )
         ] }),
-        /* @__PURE__ */ jsxs7("div", { className: "grid grid-cols-1 gap-2 rounded-lg border border-(--ui-border) p-3 text-xs sm:grid-cols-2", children: [
-          /* @__PURE__ */ jsxs7("div", { className: "flex flex-col gap-1", children: [
-            /* @__PURE__ */ jsx7("span", { className: "text-(--ui-text-tertiary)", children: "Freshness & Timestamps" }),
-            /* @__PURE__ */ jsxs7("span", { className: "font-mono text-(--ui-text-secondary)", children: [
+        /* @__PURE__ */ jsxs9("div", { className: "grid grid-cols-1 gap-2 rounded-lg border border-(--ui-border) p-3 text-xs sm:grid-cols-2", children: [
+          /* @__PURE__ */ jsxs9("div", { className: "flex flex-col gap-1", children: [
+            /* @__PURE__ */ jsx11("span", { className: "text-(--ui-text-tertiary)", children: "Freshness & Timestamps" }),
+            /* @__PURE__ */ jsxs9("span", { className: "font-mono text-(--ui-text-secondary)", children: [
               "Last success: ",
               formatTimestampShort(freshness?.last_success_at)
             ] }),
-            /* @__PURE__ */ jsxs7("span", { className: "font-mono text-(--ui-text-secondary)", children: [
+            /* @__PURE__ */ jsxs9("span", { className: "font-mono text-(--ui-text-secondary)", children: [
               "Last attempt: ",
               formatTimestampShort(freshness?.collected_at ?? capability.last_checked_at)
             ] }),
-            /* @__PURE__ */ jsxs7("span", { className: "font-mono text-(--ui-text-secondary)", children: [
+            /* @__PURE__ */ jsxs9("span", { className: "font-mono text-(--ui-text-secondary)", children: [
               "Age: ",
               formatAgeSeconds(freshness?.age_seconds),
               " \xB7 Stale after:",
@@ -1693,82 +2691,81 @@ function CollectorDetail({
               formatIntervalSeconds(freshness?.stale_after_seconds)
             ] })
           ] }),
-          /* @__PURE__ */ jsxs7("div", { className: "flex flex-col gap-1", children: [
-            /* @__PURE__ */ jsx7("span", { className: "text-(--ui-text-tertiary)", children: "Reliability & Boundaries" }),
-            /* @__PURE__ */ jsxs7("span", { className: "font-mono text-(--ui-text-secondary)", children: [
+          /* @__PURE__ */ jsxs9("div", { className: "flex flex-col gap-1", children: [
+            /* @__PURE__ */ jsx11("span", { className: "text-(--ui-text-tertiary)", children: "Reliability & Boundaries" }),
+            /* @__PURE__ */ jsxs9("span", { className: "font-mono text-(--ui-text-secondary)", children: [
               "Consecutive failures: ",
               freshness ? freshness.consecutive_failures : "Unavailable"
             ] }),
-            /* @__PURE__ */ jsxs7("span", { className: "font-mono text-(--ui-text-secondary)", children: [
+            /* @__PURE__ */ jsxs9("span", { className: "font-mono text-(--ui-text-secondary)", children: [
               "Capability checked: ",
               formatTimestampShort(capability.last_checked_at)
             ] }),
-            capability.reason ? /* @__PURE__ */ jsxs7("span", { className: "text-(--ui-text-secondary)", children: [
+            capability.reason ? /* @__PURE__ */ jsxs9("span", { className: "text-(--ui-text-secondary)", children: [
               "Note: ",
               capability.reason
             ] }) : null,
-            domain ? /* @__PURE__ */ jsx7("div", { className: "pt-1", children: /* @__PURE__ */ jsxs7(Button2, { variant: "default", onClick: () => onOpenDomain(domain), children: [
+            domain ? /* @__PURE__ */ jsx11("div", { className: "pt-1", children: /* @__PURE__ */ jsxs9(ActionButton, { intent: "secondary", size: "sm", onClick: () => onOpenDomain(domain), children: [
               "Open ",
               DOMAIN_META[domain].label,
               " Domain"
             ] }) }) : null
           ] })
         ] }),
-        sanitizedError ? /* @__PURE__ */ jsxs7("div", { className: "flex flex-col gap-1 rounded-lg border border-(--ui-border) p-3 text-xs", children: [
-          /* @__PURE__ */ jsx7("span", { className: "font-medium text-(--ui-text-primary)", children: "Last Reported Error" }),
-          /* @__PURE__ */ jsx7("span", { className: "font-mono text-(--ui-text-secondary)", children: sanitizedError })
+        sanitizedError ? /* @__PURE__ */ jsxs9("div", { className: "flex flex-col gap-1 rounded-lg border border-(--ui-border) p-3 text-xs", children: [
+          /* @__PURE__ */ jsx11("span", { className: "font-medium text-(--ui-text-primary)", children: "Last Reported Error" }),
+          /* @__PURE__ */ jsx11("span", { className: "font-mono text-(--ui-text-secondary)", children: sanitizedError })
         ] }) : null,
-        /* @__PURE__ */ jsxs7("div", { className: "grid grid-cols-1 gap-3 sm:grid-cols-2", children: [
-          /* @__PURE__ */ jsxs7("div", { className: "flex flex-col gap-1.5 rounded-lg border border-(--ui-border) p-3 text-xs", children: [
-            /* @__PURE__ */ jsxs7("span", { className: "font-medium text-(--ui-text-primary)", children: [
+        /* @__PURE__ */ jsxs9("div", { className: "grid grid-cols-1 gap-3 sm:grid-cols-2", children: [
+          /* @__PURE__ */ jsxs9("div", { className: "flex flex-col gap-1.5 rounded-lg border border-(--ui-border) p-3 text-xs", children: [
+            /* @__PURE__ */ jsxs9("span", { className: "font-medium text-(--ui-text-primary)", children: [
               "Available Features (",
               capability.available_features.length,
               ")"
             ] }),
-            capability.available_features.length === 0 ? /* @__PURE__ */ jsx7("span", { className: "text-(--ui-text-tertiary)", children: "None reported." }) : /* @__PURE__ */ jsx7("div", { className: "flex flex-wrap gap-1.5", children: capability.available_features.map((f) => /* @__PURE__ */ jsx7(Badge2, { variant: "default", children: f }, f)) })
+            capability.available_features.length === 0 ? /* @__PURE__ */ jsx11("span", { className: "text-(--ui-text-tertiary)", children: "None reported." }) : /* @__PURE__ */ jsx11("div", { className: "flex flex-wrap gap-1.5", children: capability.available_features.map((f) => /* @__PURE__ */ jsx11(Badge, { variant: "default", children: f }, f)) })
           ] }),
-          /* @__PURE__ */ jsxs7("div", { className: "flex flex-col gap-1.5 rounded-lg border border-(--ui-border) p-3 text-xs", children: [
-            /* @__PURE__ */ jsxs7("span", { className: "font-medium text-(--ui-text-primary)", children: [
+          /* @__PURE__ */ jsxs9("div", { className: "flex flex-col gap-1.5 rounded-lg border border-(--ui-border) p-3 text-xs", children: [
+            /* @__PURE__ */ jsxs9("span", { className: "font-medium text-(--ui-text-primary)", children: [
               "Unavailable / Permission-Limited (",
               capability.unavailable_features.length,
               ")"
             ] }),
-            capability.unavailable_features.length === 0 ? /* @__PURE__ */ jsx7("span", { className: "text-(--ui-text-tertiary)", children: "No feature limitations reported." }) : /* @__PURE__ */ jsx7("div", { className: "flex flex-wrap gap-1.5", children: capability.unavailable_features.map((f) => /* @__PURE__ */ jsx7(Badge2, { variant: "default", children: f }, f)) }),
-            capability.missing_permissions.length > 0 ? /* @__PURE__ */ jsxs7("span", { className: "font-mono text-(--ui-text-tertiary)", children: [
+            capability.unavailable_features.length === 0 ? /* @__PURE__ */ jsx11("span", { className: "text-(--ui-text-tertiary)", children: "No feature limitations reported." }) : /* @__PURE__ */ jsx11("div", { className: "flex flex-wrap gap-1.5", children: capability.unavailable_features.map((f) => /* @__PURE__ */ jsx11(Badge, { variant: "default", children: f }, f)) }),
+            capability.missing_permissions.length > 0 ? /* @__PURE__ */ jsxs9("span", { className: "font-mono text-(--ui-text-tertiary)", children: [
               "Missing permissions: ",
               capability.missing_permissions.join(", ")
             ] }) : null
           ] })
         ] }),
-        associatedObservations.length > 0 ? /* @__PURE__ */ jsxs7("div", { className: "flex flex-col gap-1.5", children: [
-          /* @__PURE__ */ jsxs7("span", { className: "text-xs font-medium uppercase tracking-wide text-(--ui-text-tertiary)", children: [
+        associatedObservations.length > 0 ? /* @__PURE__ */ jsxs9("div", { className: "flex flex-col gap-1.5", children: [
+          /* @__PURE__ */ jsxs9("span", { className: "text-xs font-medium uppercase tracking-wide text-(--ui-text-tertiary)", children: [
             "Associated Observations (",
             associatedObservations.length,
             ")"
           ] }),
-          /* @__PURE__ */ jsx7("div", { className: "flex flex-col gap-1.5", children: associatedObservations.slice(0, 8).map((obs) => /* @__PURE__ */ jsxs7(
+          /* @__PURE__ */ jsx11("div", { className: "flex flex-col gap-1.5", children: associatedObservations.slice(0, 8).map((obs) => /* @__PURE__ */ jsxs9(
             "button",
             {
               type: "button",
               onClick: () => onOpenObservation(obs.observation_id, obs.domain),
               className: "flex flex-wrap items-center justify-between gap-2 rounded-lg border border-(--ui-border) p-2.5 text-left text-xs transition-colors hover:border-(--ui-text-primary) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--ui-text-primary)",
               children: [
-                /* @__PURE__ */ jsx7("span", { className: "font-medium text-(--ui-text-primary)", children: formatFeatureName(obs.feature) }),
-                /* @__PURE__ */ jsx7("span", { className: "text-(--ui-text-secondary)", children: summarizeObservationValue(obs) })
+                /* @__PURE__ */ jsx11("span", { className: "font-medium text-(--ui-text-primary)", children: formatFeatureName(obs.feature) }),
+                /* @__PURE__ */ jsx11("span", { className: "text-(--ui-text-secondary)", children: summarizeObservationValue(obs) })
               ]
             },
             obs.observation_id
           )) })
         ] }) : null,
-        /* @__PURE__ */ jsx7("p", { className: "text-xs text-(--ui-text-tertiary)", children: "Read-only collector inspection: scheduling is controlled exclusively by fi-daemon. Direct collector execution, restarts, and reconfiguration are disabled." })
+        /* @__PURE__ */ jsx11("p", { className: "text-xs text-(--ui-text-tertiary)", children: "Read-only collector inspection: scheduling is controlled exclusively by fi-daemon. Direct collector execution, restarts, and reconfiguration are disabled." })
       ]
     }
   );
 }
 
 // src/components/FilterBar.tsx
-import { Button as Button3 } from "@hermes/plugin-sdk";
-import { jsx as jsx8, jsxs as jsxs8 } from "react/jsx-runtime";
+import { jsx as jsx12, jsxs as jsxs10 } from "react/jsx-runtime";
 function FilterBar({
   ariaLabel,
   selects,
@@ -1779,41 +2776,48 @@ function FilterBar({
   onReset,
   trailing
 }) {
-  return /* @__PURE__ */ jsxs8(
+  return /* @__PURE__ */ jsxs10(
     "div",
     {
       role: "search",
       "aria-label": ariaLabel,
-      className: "flex flex-wrap items-end gap-2.5 rounded-lg border border-(--ui-border) p-3",
+      className: "fi-card-inset flex flex-wrap items-end gap-3 p-3",
       children: [
-        selects.map((sel) => /* @__PURE__ */ jsxs8("label", { htmlFor: sel.id, className: "flex flex-col gap-1 text-xs", children: [
-          /* @__PURE__ */ jsx8("span", { className: "text-(--ui-text-tertiary)", children: sel.label }),
-          /* @__PURE__ */ jsx8(
+        selects.map((sel) => /* @__PURE__ */ jsxs10("label", { htmlFor: sel.id, className: "flex flex-col gap-1 text-xs", children: [
+          /* @__PURE__ */ jsx12("span", { className: "text-[11px] font-medium text-(--fi-text-muted)", children: sel.label }),
+          /* @__PURE__ */ jsx12(
             "select",
             {
               id: sel.id,
               value: sel.value,
               onChange: (e) => sel.onChange(e.target.value),
-              className: "rounded-md border border-(--ui-border) bg-transparent px-2.5 py-1 text-xs text-(--ui-text-primary) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--ui-text-primary)",
-              children: sel.options.map((opt) => /* @__PURE__ */ jsx8("option", { value: opt.value, children: opt.label }, opt.value))
+              className: "fi-control",
+              children: sel.options.map((opt) => /* @__PURE__ */ jsx12("option", { value: opt.value, children: opt.label }, opt.value))
             }
           )
         ] }, sel.id)),
-        onSearchChange !== void 0 ? /* @__PURE__ */ jsxs8("label", { htmlFor: `${ariaLabel}-search`, className: "flex min-w-[180px] flex-1 flex-col gap-1 text-xs", children: [
-          /* @__PURE__ */ jsx8("span", { className: "text-(--ui-text-tertiary)", children: "Search" }),
-          /* @__PURE__ */ jsx8(
-            "input",
-            {
-              id: `${ariaLabel}-search`,
-              type: "search",
-              value: searchValue ?? "",
-              placeholder: searchPlaceholder,
-              onChange: (e) => onSearchChange(e.target.value),
-              className: "rounded-md border border-(--ui-border) bg-transparent px-2.5 py-1 text-xs text-(--ui-text-primary) placeholder:text-(--ui-text-tertiary) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--ui-text-primary)"
-            }
-          )
-        ] }) : null,
-        hasActiveFilters && onReset ? /* @__PURE__ */ jsx8(Button3, { variant: "default", onClick: onReset, children: "Reset Filters" }) : null,
+        onSearchChange !== void 0 ? /* @__PURE__ */ jsxs10(
+          "label",
+          {
+            htmlFor: `${ariaLabel}-search`,
+            className: "flex min-w-[180px] flex-1 flex-col gap-1 text-xs",
+            children: [
+              /* @__PURE__ */ jsx12("span", { className: "text-[11px] font-medium text-(--fi-text-muted)", children: "Search" }),
+              /* @__PURE__ */ jsx12(
+                "input",
+                {
+                  id: `${ariaLabel}-search`,
+                  type: "search",
+                  value: searchValue ?? "",
+                  placeholder: searchPlaceholder,
+                  onChange: (e) => onSearchChange(e.target.value),
+                  className: "fi-control w-full"
+                }
+              )
+            ]
+          }
+        ) : null,
+        hasActiveFilters && onReset ? /* @__PURE__ */ jsx12(ActionButton, { intent: "quiet", onClick: onReset, children: "Reset Filters" }) : null,
         trailing
       ]
     }
@@ -1821,8 +2825,8 @@ function FilterBar({
 }
 
 // src/components/StateBanner.tsx
-import { Button as Button4, StatusDot as StatusDot6 } from "@hermes/plugin-sdk";
-import { jsx as jsx9, jsxs as jsxs9 } from "react/jsx-runtime";
+import { StatusDot as StatusDot6 } from "@hermes/plugin-sdk";
+import { jsx as jsx13, jsxs as jsxs11 } from "react/jsx-runtime";
 var BANNER_META = {
   loading: {
     tone: "muted",
@@ -1865,27 +2869,36 @@ function StateBanner({
 }) {
   const meta = BANNER_META[kind];
   const heading = title ?? meta.defaultTitle;
-  return /* @__PURE__ */ jsxs9(
+  return /* @__PURE__ */ jsxs11(
     "div",
     {
       role: meta.role,
-      className: `flex items-start justify-between gap-4 rounded-lg border border-(--ui-border) p-4 ${className}`.trim(),
+      "data-fi-banner": kind,
+      className: `fi-banner fi-banner-${kind} ${className}`.trim(),
       children: [
-        /* @__PURE__ */ jsxs9("div", { className: "flex flex-col gap-1", children: [
-          /* @__PURE__ */ jsxs9("div", { className: "flex items-center gap-2 text-xs font-medium text-(--ui-text-primary)", children: [
-            /* @__PURE__ */ jsx9(StatusDot6, { tone: meta.tone }),
-            /* @__PURE__ */ jsx9("span", { children: heading })
+        /* @__PURE__ */ jsxs11("div", { className: "flex min-w-0 flex-col gap-1", children: [
+          /* @__PURE__ */ jsxs11("div", { className: "flex items-center gap-2 text-xs font-semibold text-(--fi-text-primary)", children: [
+            kind === "permission_limited" ? /* @__PURE__ */ jsx13(UiIcon, { name: "lock", size: 13, className: "text-(--fi-text-muted)" }) : /* @__PURE__ */ jsx13(StatusDot6, { tone: meta.tone }),
+            /* @__PURE__ */ jsx13("span", { className: "fi-break", children: heading })
           ] }),
-          message ? /* @__PURE__ */ jsx9("p", { className: "text-xs text-(--ui-text-secondary)", children: message }) : null
+          message ? /* @__PURE__ */ jsx13("p", { className: "fi-break text-xs leading-relaxed text-(--fi-text-secondary)", children: message }) : null
         ] }),
-        actionLabel && onAction ? /* @__PURE__ */ jsx9(Button4, { variant: "default", onClick: onAction, children: actionLabel }) : null
+        actionLabel && onAction ? /* @__PURE__ */ jsx13(
+          ActionButton,
+          {
+            intent: kind === "error" || kind === "daemon_offline" ? "alert" : "primary",
+            size: "sm",
+            onClick: onAction,
+            children: actionLabel
+          }
+        ) : null
       ]
     }
   );
 }
 
 // src/views/CollectorsView.tsx
-import { jsx as jsx10, jsxs as jsxs10 } from "react/jsx-runtime";
+import { jsx as jsx14, jsxs as jsxs12 } from "react/jsx-runtime";
 function filterCollectors(collectors, statusFilter, freshnessFilter, searchText) {
   const q = searchText.trim().toLowerCase();
   return collectors.filter((item) => {
@@ -1978,29 +2991,29 @@ function CollectorsView({
     setFreshnessFilter("all");
     setSearchText("");
   };
-  return /* @__PURE__ */ jsxs10("div", { className: "flex flex-col gap-4", children: [
-    /* @__PURE__ */ jsxs10(
+  return /* @__PURE__ */ jsxs12("div", { className: "flex flex-col gap-4", children: [
+    /* @__PURE__ */ jsxs12(
       "section",
       {
         "aria-label": "Collectors and freshness overview",
-        className: "flex flex-col gap-3 rounded-lg border border-(--ui-border) p-4",
+        className: "fi-card flex flex-col gap-3.5 p-5",
         children: [
-          /* @__PURE__ */ jsxs10("div", { className: "flex flex-wrap items-center justify-between gap-2", children: [
-            /* @__PURE__ */ jsxs10("div", { className: "flex flex-col gap-0.5", children: [
-              /* @__PURE__ */ jsx10("h2", { className: "text-sm font-semibold text-(--ui-text-primary)", children: "Collectors & Freshness" }),
-              /* @__PURE__ */ jsx10("p", { className: "text-xs text-(--ui-text-secondary)", children: "Capability availability and observation freshness are tracked independently. A permission-limited feature is not a collector failure." })
+          /* @__PURE__ */ jsxs12("div", { className: "flex flex-wrap items-center justify-between gap-2", children: [
+            /* @__PURE__ */ jsxs12("div", { className: "flex flex-col gap-0.5", children: [
+              /* @__PURE__ */ jsx14("h2", { className: "text-sm font-semibold text-(--fi-text-primary)", children: "Collectors & Freshness" }),
+              /* @__PURE__ */ jsx14("p", { className: "text-xs text-(--fi-text-secondary)", children: "Capability availability and observation freshness are tracked independently. A permission-limited feature is not a collector failure." })
             ] }),
-            /* @__PURE__ */ jsx10(Button5, { variant: "default", onClick: onRefresh, children: "Refresh Inventory" })
+            /* @__PURE__ */ jsx14(ActionButton, { intent: "secondary", size: "sm", onClick: onRefresh, children: "Refresh Inventory" })
           ] }),
-          /* @__PURE__ */ jsxs10("div", { className: "grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-6", children: [
-            /* @__PURE__ */ jsx10(MetricCard, { label: "Known Collectors", value: String(totalCount) }),
-            /* @__PURE__ */ jsx10(MetricCard, { label: "Available", value: String(availableCount) }),
-            /* @__PURE__ */ jsx10(MetricCard, { label: "Degraded", value: String(degradedCount) }),
-            /* @__PURE__ */ jsx10(MetricCard, { label: "Unavailable", value: String(unavailableCount) }),
-            /* @__PURE__ */ jsx10(MetricCard, { label: "Consecutive Failures", value: String(failingCount) }),
-            /* @__PURE__ */ jsx10(MetricCard, { label: "Stale", value: String(staleCount) })
+          /* @__PURE__ */ jsxs12("div", { className: "grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-6", children: [
+            /* @__PURE__ */ jsx14(MetricCard, { label: "Known Collectors", value: String(totalCount) }),
+            /* @__PURE__ */ jsx14(MetricCard, { label: "Available", value: String(availableCount) }),
+            /* @__PURE__ */ jsx14(MetricCard, { label: "Degraded", value: String(degradedCount) }),
+            /* @__PURE__ */ jsx14(MetricCard, { label: "Unavailable", value: String(unavailableCount) }),
+            /* @__PURE__ */ jsx14(MetricCard, { label: "Consecutive Failures", value: String(failingCount) }),
+            /* @__PURE__ */ jsx14(MetricCard, { label: "Stale", value: String(staleCount) })
           ] }),
-          availableButStaleCount > 0 ? /* @__PURE__ */ jsx10(
+          availableButStaleCount > 0 ? /* @__PURE__ */ jsx14(
             StateBanner,
             {
               kind: "stale",
@@ -2011,25 +3024,25 @@ function CollectorsView({
         ]
       }
     ),
-    journalQuery.data?.probe ? /* @__PURE__ */ jsxs10(
+    journalQuery.data?.probe ? /* @__PURE__ */ jsxs12(
       "section",
       {
         "aria-label": "Journal probe security policy",
-        className: "flex flex-wrap items-center justify-between gap-2 rounded-lg border border-(--ui-border) px-4 py-2.5 text-xs",
+        className: "fi-card-inset flex flex-wrap items-center justify-between gap-2 px-4 py-3 text-xs",
         children: [
-          /* @__PURE__ */ jsxs10("div", { className: "flex flex-wrap items-center gap-2", children: [
-            /* @__PURE__ */ jsx10("span", { className: "font-medium text-(--ui-text-primary)", children: "Journal Scope Policy:" }),
-            /* @__PURE__ */ jsxs10(Badge3, { variant: "default", children: [
+          /* @__PURE__ */ jsxs12("div", { className: "flex flex-wrap items-center gap-2", children: [
+            /* @__PURE__ */ jsx14("span", { className: "font-medium text-(--ui-text-primary)", children: "Journal Scope Policy:" }),
+            /* @__PURE__ */ jsxs12(Badge2, { variant: "default", children: [
               "FI_JOURNAL_SCOPE=",
               journalQuery.data.probe.journal_scope
             ] }),
-            /* @__PURE__ */ jsxs10("span", { className: "text-(--ui-text-secondary)", children: [
+            /* @__PURE__ */ jsxs12("span", { className: "text-(--ui-text-secondary)", children: [
               "System journal:",
               " ",
               journalQuery.data.probe.system_journal_policy_disabled ? "Disabled by policy" : journalQuery.data.probe.system_journal_readable ? "Readable" : "Unavailable"
             ] })
           ] }),
-          /* @__PURE__ */ jsxs10("span", { className: "font-mono text-(--ui-text-tertiary)", children: [
+          /* @__PURE__ */ jsxs12("span", { className: "font-mono text-(--ui-text-tertiary)", children: [
             "Payload cap:",
             " ",
             journalQuery.data.probe.data_threshold_bytes !== null ? `${journalQuery.data.probe.data_threshold_bytes} bytes` : "Unavailable",
@@ -2040,7 +3053,7 @@ function CollectorsView({
         ]
       }
     ) : null,
-    /* @__PURE__ */ jsx10(
+    /* @__PURE__ */ jsx14(
       FilterBar,
       {
         ariaLabel: "Filter collectors",
@@ -2052,7 +3065,7 @@ function CollectorsView({
         onReset: handleReset
       }
     ),
-    error ? /* @__PURE__ */ jsx10(
+    error ? /* @__PURE__ */ jsx14(
       StateBanner,
       {
         kind: error instanceof ApiClientError && error.kind === "daemon_offline" ? "daemon_offline" : "error",
@@ -2062,27 +3075,27 @@ function CollectorsView({
         onAction: onRefresh
       }
     ) : null,
-    /* @__PURE__ */ jsxs10("div", { className: "grid grid-cols-1 gap-4 lg:grid-cols-12", children: [
-      /* @__PURE__ */ jsx10(
+    /* @__PURE__ */ jsxs12("div", { className: "grid grid-cols-1 gap-4 lg:grid-cols-12", children: [
+      /* @__PURE__ */ jsx14(
         "section",
         {
           "aria-label": "Collector inventory",
           className: `flex flex-col gap-2.5 ${selectedItem ? "lg:col-span-7" : "lg:col-span-12"}`,
-          children: isLoading && collectors.length === 0 ? /* @__PURE__ */ jsx10(
+          children: isLoading && collectors.length === 0 ? /* @__PURE__ */ jsx14(
             StateBanner,
             {
               kind: "loading",
               title: "Loading collector inventory...",
               message: "Fetching capability and freshness telemetry from fi-daemon."
             }
-          ) : filteredCollectors.length === 0 ? /* @__PURE__ */ jsx10(
+          ) : filteredCollectors.length === 0 ? /* @__PURE__ */ jsx14(
             StateBanner,
             {
               kind: "empty",
               title: "No collectors match current filters",
               message: collectors.length === 0 ? "No collectors were reported by /daemon/capabilities/freshness." : "Clear or adjust capability and freshness filters to see other collectors."
             }
-          ) : filteredCollectors.map((item) => /* @__PURE__ */ jsx10(
+          ) : filteredCollectors.map((item) => /* @__PURE__ */ jsx14(
             CollectorCard,
             {
               item,
@@ -2093,7 +3106,7 @@ function CollectorsView({
           ))
         }
       ),
-      selectedItem ? /* @__PURE__ */ jsx10("div", { className: "lg:col-span-5", children: /* @__PURE__ */ jsx10(
+      selectedItem ? /* @__PURE__ */ jsx14("div", { className: "lg:col-span-5", children: /* @__PURE__ */ jsx14(
         CollectorDetail,
         {
           item: selectedItem,
@@ -2111,8 +3124,8 @@ function CollectorsView({
 import { StatusDot as StatusDot7 } from "@hermes/plugin-sdk";
 
 // src/components/DomainHeader.tsx
-import { Badge as Badge4, Button as Button6 } from "@hermes/plugin-sdk";
-import { Fragment as Fragment2, jsx as jsx11, jsxs as jsxs11 } from "react/jsx-runtime";
+import { Badge as Badge3 } from "@hermes/plugin-sdk";
+import { Fragment as Fragment2, jsx as jsx15, jsxs as jsxs13 } from "react/jsx-runtime";
 function DomainHeader({
   domain,
   assessment,
@@ -2121,143 +3134,147 @@ function DomainHeader({
 }) {
   const meta = DOMAIN_META[domain];
   const severity = assessment?.severity ?? "unknown";
-  const isStale = Boolean(assessment?.stale || collectorInfo?.freshness?.stale);
-  const ageSeconds = collectorInfo?.freshness?.age_seconds ?? null;
-  const timestamp = assessment?.evaluated_at ?? collectorInfo?.freshness?.last_success_at ?? null;
-  const notes = assessment?.data_quality_notes ?? [];
-  const findings = assessment?.findings ?? [];
-  return /* @__PURE__ */ jsxs11("div", { className: "flex flex-col gap-3", children: [
-    /* @__PURE__ */ jsxs11(
+  const sevVars = SEVERITY_CSS_VARS[severity];
+  const collectorStatus = collectorInfo?.capability.status ?? "unknown";
+  const isStale = assessment?.stale === true || collectorInfo?.freshness?.stale === true ? true : assessment || collectorInfo?.freshness ? false : null;
+  return /* @__PURE__ */ jsxs13("div", { className: "flex flex-col gap-3", children: [
+    /* @__PURE__ */ jsxs13(
       "section",
       {
-        "aria-label": `${meta.label} domain summary`,
-        className: "flex flex-col gap-3 rounded-lg border border-(--ui-border) p-4",
+        "aria-label": `${meta.label} domain health header`,
+        className: "fi-card flex flex-col gap-3.5 p-4",
+        style: { borderTop: `2px solid ${sevVars.color}` },
         children: [
-          /* @__PURE__ */ jsxs11("div", { className: "flex flex-wrap items-start justify-between gap-3", children: [
-            /* @__PURE__ */ jsxs11("div", { className: "flex flex-col gap-1", children: [
-              /* @__PURE__ */ jsxs11("div", { className: "flex flex-wrap items-center gap-2", children: [
-                /* @__PURE__ */ jsx11("span", { "aria-hidden": "true", className: "text-sm text-(--ui-text-secondary)", children: meta.glyph }),
-                /* @__PURE__ */ jsxs11("h2", { className: "text-sm font-semibold text-(--ui-text-primary)", children: [
-                  meta.label,
-                  " Intelligence"
+          /* @__PURE__ */ jsxs13("div", { className: "flex flex-wrap items-start justify-between gap-3", children: [
+            /* @__PURE__ */ jsxs13("div", { className: "flex items-start gap-3", children: [
+              /* @__PURE__ */ jsx15(
+                "span",
+                {
+                  className: "fi-icon-badge",
+                  style: {
+                    background: sevVars.soft,
+                    borderColor: sevVars.border,
+                    color: sevVars.text
+                  },
+                  children: /* @__PURE__ */ jsx15(DomainIcon, { domain, size: 16 })
+                }
+              ),
+              /* @__PURE__ */ jsxs13("div", { className: "flex flex-col gap-1", children: [
+                /* @__PURE__ */ jsxs13("div", { className: "flex flex-wrap items-center gap-2", children: [
+                  /* @__PURE__ */ jsxs13("h2", { className: "text-sm font-semibold text-(--fi-text-primary)", children: [
+                    meta.label,
+                    " Intelligence"
+                  ] }),
+                  /* @__PURE__ */ jsx15(SeverityBadge, { severity }),
+                  /* @__PURE__ */ jsx15(
+                    AvailabilityBadge,
+                    {
+                      availability: collectorStatus,
+                      reason: collectorInfo?.capability.reason
+                    }
+                  ),
+                  /* @__PURE__ */ jsx15("span", { className: "fi-pill", children: meta.cadenceLabel })
                 ] }),
-                /* @__PURE__ */ jsx11(SeverityBadge, { severity }),
-                collectorInfo ? /* @__PURE__ */ jsx11(
-                  AvailabilityBadge,
-                  {
-                    availability: collectorInfo.capability.status,
-                    reason: collectorInfo.capability.reason
-                  }
-                ) : null,
-                /* @__PURE__ */ jsx11(Badge4, { variant: "default", children: meta.cadenceLabel })
-              ] }),
-              /* @__PURE__ */ jsx11("p", { className: "text-xs text-(--ui-text-tertiary)", children: meta.subtitle })
+                /* @__PURE__ */ jsx15("p", { className: "text-xs text-(--fi-text-secondary)", children: meta.subtitle })
+              ] })
             ] }),
-            /* @__PURE__ */ jsxs11("div", { className: "flex flex-wrap items-center gap-3", children: [
-              /* @__PURE__ */ jsx11(FreshnessBadge, { stale: assessment ? isStale : null, ageSeconds, timestamp }),
-              /* @__PURE__ */ jsx11(Button6, { variant: "default", onClick: onBackToOverview, children: "Back to Overview" })
+            /* @__PURE__ */ jsxs13("div", { className: "flex items-center gap-2.5", children: [
+              /* @__PURE__ */ jsx15(
+                FreshnessBadge,
+                {
+                  stale: isStale,
+                  ageSeconds: collectorInfo?.freshness?.age_seconds ?? null,
+                  timestamp: assessment?.evaluated_at ?? collectorInfo?.freshness?.last_success_at
+                }
+              ),
+              /* @__PURE__ */ jsxs13(ActionButton, { intent: "quiet", size: "sm", onClick: onBackToOverview, children: [
+                /* @__PURE__ */ jsx15(UiIcon, { name: "chevron-left", size: 12 }),
+                /* @__PURE__ */ jsx15("span", { children: "Overview" })
+              ] })
             ] })
           ] }),
-          /* @__PURE__ */ jsx11("p", { className: "text-xs text-(--ui-text-primary)", children: assessment?.summary ?? `Waiting for ${meta.label.toLowerCase()} domain health assessment.` }),
-          assessment ? /* @__PURE__ */ jsxs11("div", { className: "flex flex-wrap items-center gap-3 text-xs text-(--ui-text-tertiary)", children: [
-            /* @__PURE__ */ jsxs11("span", { children: [
+          /* @__PURE__ */ jsx15("p", { className: "text-xs leading-relaxed text-(--fi-text-primary)", children: assessment?.summary ?? `Waiting for ${meta.label.toLowerCase()} domain health assessment.` }),
+          /* @__PURE__ */ jsxs13("div", { className: "flex flex-wrap items-center gap-3 text-xs text-(--fi-text-muted)", children: [
+            /* @__PURE__ */ jsxs13("span", { children: [
               "Confidence: ",
-              assessment.confidence
+              assessment?.confidence ?? "unknown"
             ] }),
-            /* @__PURE__ */ jsx11("span", { children: "\xB7" }),
-            /* @__PURE__ */ jsxs11("span", { className: "tabular-nums", children: [
+            /* @__PURE__ */ jsx15("span", { children: "\xB7" }),
+            /* @__PURE__ */ jsxs13("span", { className: "tabular-nums", children: [
               "Observations: ",
-              assessment.observation_count
+              assessment?.observation_count ?? 0
             ] }),
-            collectorInfo?.freshness?.last_duration_ms !== null && collectorInfo?.freshness?.last_duration_ms !== void 0 ? /* @__PURE__ */ jsxs11(Fragment2, { children: [
-              /* @__PURE__ */ jsx11("span", { children: "\xB7" }),
-              /* @__PURE__ */ jsxs11("span", { className: "font-mono tabular-nums", children: [
+            collectorInfo?.freshness?.last_duration_ms !== null && collectorInfo?.freshness?.last_duration_ms !== void 0 ? /* @__PURE__ */ jsxs13(Fragment2, { children: [
+              /* @__PURE__ */ jsx15("span", { children: "\xB7" }),
+              /* @__PURE__ */ jsxs13("span", { className: "font-mono tabular-nums", children: [
                 "Last collect: ",
-                collectorInfo.freshness.last_duration_ms.toFixed(0),
-                "ms"
+                collectorInfo.freshness.last_duration_ms.toFixed(1),
+                " ms"
               ] })
             ] }) : null
-          ] }) : null
+          ] })
         ]
       }
     ),
-    notes.length > 0 ? /* @__PURE__ */ jsxs11(
-      "div",
+    assessment && assessment.data_quality_notes.length > 0 ? /* @__PURE__ */ jsxs13(
+      "section",
       {
-        role: "status",
-        "aria-label": "Data quality and visibility notes",
-        className: "flex flex-col gap-1 rounded-lg border border-(--ui-border) px-3.5 py-2.5 text-xs text-(--ui-text-secondary)",
+        "aria-label": "Data quality and permission notes",
+        className: "fi-card-inset flex flex-col gap-1.5 px-4 py-3",
         children: [
-          /* @__PURE__ */ jsx11("span", { className: "font-medium text-(--ui-text-primary)", children: "Data Quality & Visibility Notes" }),
-          /* @__PURE__ */ jsx11("ul", { className: "flex flex-col gap-0.5 pl-4 list-disc", children: notes.map((note, idx) => /* @__PURE__ */ jsx11("li", { children: note }, idx)) })
+          /* @__PURE__ */ jsx15("span", { className: "fi-section-title", children: "Data Quality & Capability Notes" }),
+          /* @__PURE__ */ jsx15("ul", { className: "list-disc space-y-1 pl-4 text-xs text-(--fi-text-secondary)", children: assessment.data_quality_notes.map((note) => /* @__PURE__ */ jsx15("li", { children: note }, note)) })
         ]
       }
     ) : null,
-    findings.length > 0 ? /* @__PURE__ */ jsxs11(
-      "section",
-      {
-        "aria-label": `${meta.label} health findings`,
-        className: "flex flex-col gap-2",
-        children: [
-          /* @__PURE__ */ jsxs11("h3", { className: "text-xs font-medium uppercase tracking-wide text-(--ui-text-tertiary)", children: [
-            "Evaluated Findings (",
-            findings.length,
-            ")"
-          ] }),
-          /* @__PURE__ */ jsx11("div", { className: "flex flex-col gap-2", children: findings.map((f) => /* @__PURE__ */ jsxs11(
-            "div",
-            {
-              className: "flex flex-col gap-1 rounded-lg border border-(--ui-border) p-3",
-              children: [
-                /* @__PURE__ */ jsxs11("div", { className: "flex flex-wrap items-center justify-between gap-2", children: [
-                  /* @__PURE__ */ jsxs11("div", { className: "flex flex-wrap items-center gap-2", children: [
-                    /* @__PURE__ */ jsx11(SeverityBadge, { severity: f.severity }),
-                    /* @__PURE__ */ jsx11("span", { className: "text-xs font-medium text-(--ui-text-primary)", children: f.title })
-                  ] }),
-                  /* @__PURE__ */ jsx11(Badge4, { variant: "default", children: f.is_incident_candidate ? "Incident candidate" : "Informational context" })
-                ] }),
-                /* @__PURE__ */ jsx11("p", { className: "text-xs text-(--ui-text-secondary)", children: f.explanation }),
-                /* @__PURE__ */ jsxs11("div", { className: "flex flex-wrap items-center gap-2 font-mono text-xs text-(--ui-text-tertiary)", children: [
-                  /* @__PURE__ */ jsxs11("span", { children: [
-                    "rule=",
-                    f.rule_id
-                  ] }),
-                  /* @__PURE__ */ jsx11("span", { children: "\xB7" }),
-                  /* @__PURE__ */ jsxs11("span", { children: [
-                    "source=",
-                    f.provenance
-                  ] }),
-                  /* @__PURE__ */ jsx11("span", { children: "\xB7" }),
-                  /* @__PURE__ */ jsxs11("span", { children: [
-                    "confidence=",
-                    f.confidence
-                  ] })
-                ] })
-              ]
-            },
-            `${f.rule_id}-${f.fingerprint}`
-          )) })
-        ]
-      }
-    ) : null
+    assessment && assessment.findings.length > 0 ? /* @__PURE__ */ jsxs13("section", { "aria-label": "Evaluated health findings", className: "flex flex-col gap-2", children: [
+      /* @__PURE__ */ jsxs13("span", { className: "fi-section-title", children: [
+        "Evaluated Findings (",
+        assessment.findings.length,
+        ")"
+      ] }),
+      /* @__PURE__ */ jsx15("div", { className: "flex flex-col gap-2", children: assessment.findings.map((finding) => /* @__PURE__ */ jsxs13(
+        "div",
+        {
+          className: "fi-card flex flex-col gap-1.5 p-3.5",
+          style: { borderLeft: `3px solid ${SEVERITY_CSS_VARS[finding.severity].color}` },
+          children: [
+            /* @__PURE__ */ jsxs13("div", { className: "flex flex-wrap items-center justify-between gap-2", children: [
+              /* @__PURE__ */ jsxs13("div", { className: "flex flex-wrap items-center gap-2", children: [
+                /* @__PURE__ */ jsx15(SeverityBadge, { severity: finding.severity }),
+                /* @__PURE__ */ jsx15("span", { className: "text-xs font-semibold text-(--fi-text-primary)", children: finding.title })
+              ] }),
+              /* @__PURE__ */ jsx15(Badge3, { variant: "default", children: finding.is_incident_candidate ? "Incident candidate" : "Informational context" })
+            ] }),
+            /* @__PURE__ */ jsx15("p", { className: "text-xs leading-relaxed text-(--fi-text-secondary)", children: finding.explanation }),
+            /* @__PURE__ */ jsxs13("span", { className: "font-mono text-[11px] text-(--fi-text-muted)", children: [
+              finding.rule_id,
+              " \xB7 ",
+              finding.provenance
+            ] })
+          ]
+        },
+        `${finding.rule_id}-${finding.fingerprint}`
+      )) })
+    ] }) : null
   ] });
 }
 
 // src/components/ObservationCard.tsx
-import { jsx as jsx12, jsxs as jsxs12 } from "react/jsx-runtime";
+import { jsx as jsx16, jsxs as jsxs14 } from "react/jsx-runtime";
 function ObservationCard({ observation }) {
-  return /* @__PURE__ */ jsxs12("div", { className: "flex flex-col gap-1.5 rounded-lg border border-(--ui-border) p-3", children: [
-    /* @__PURE__ */ jsxs12("div", { className: "flex flex-wrap items-center justify-between gap-2", children: [
-      /* @__PURE__ */ jsx12("span", { className: "text-xs font-medium text-(--ui-text-primary)", children: formatFeatureName(observation.feature) }),
-      /* @__PURE__ */ jsxs12("div", { className: "flex flex-wrap items-center gap-2", children: [
-        /* @__PURE__ */ jsx12(
+  return /* @__PURE__ */ jsxs14("div", { className: "fi-card-inset flex flex-col gap-1.5 p-3", children: [
+    /* @__PURE__ */ jsxs14("div", { className: "flex flex-wrap items-center justify-between gap-2", children: [
+      /* @__PURE__ */ jsx16("span", { className: "text-xs font-medium text-(--fi-text-primary)", children: formatFeatureName(observation.feature) }),
+      /* @__PURE__ */ jsxs14("div", { className: "flex flex-wrap items-center gap-2", children: [
+        /* @__PURE__ */ jsx16(
           AvailabilityBadge,
           {
             availability: observation.availability,
             reason: observation.availability_reason
           }
         ),
-        /* @__PURE__ */ jsx12(
+        /* @__PURE__ */ jsx16(
           FreshnessBadge,
           {
             stale: observation.freshness.stale,
@@ -2267,20 +3284,17 @@ function ObservationCard({ observation }) {
         )
       ] })
     ] }),
-    /* @__PURE__ */ jsx12("div", { className: "text-xs text-(--ui-text-secondary)", children: summarizeObservationValue(observation) }),
-    observation.availability_reason ? /* @__PURE__ */ jsxs12("div", { className: "text-xs text-(--ui-text-tertiary)", children: [
-      "Note: ",
-      observation.availability_reason
-    ] }) : null,
-    /* @__PURE__ */ jsxs12("div", { className: "flex flex-wrap items-center gap-2 font-mono text-xs text-(--ui-text-tertiary)", children: [
-      /* @__PURE__ */ jsx12("span", { children: observation.provenance }),
-      /* @__PURE__ */ jsx12("span", { children: "\xB7" }),
-      /* @__PURE__ */ jsxs12("span", { children: [
+    /* @__PURE__ */ jsx16("div", { className: "fi-break text-xs text-(--fi-text-secondary)", children: summarizeObservationValue(observation) }),
+    observation.availability_reason ? /* @__PURE__ */ jsx16("div", { className: "fi-break text-xs text-(--fi-text-muted)", children: observation.availability_reason }) : null,
+    /* @__PURE__ */ jsxs14("div", { className: "flex flex-wrap items-center gap-2 font-mono text-[11px] text-(--fi-text-muted)", children: [
+      /* @__PURE__ */ jsx16("span", { children: observation.provenance }),
+      /* @__PURE__ */ jsx16("span", { children: "\xB7" }),
+      /* @__PURE__ */ jsxs14("span", { children: [
         "confidence=",
         observation.confidence
       ] }),
-      /* @__PURE__ */ jsx12("span", { children: "\xB7" }),
-      /* @__PURE__ */ jsxs12("span", { children: [
+      /* @__PURE__ */ jsx16("span", { children: "\xB7" }),
+      /* @__PURE__ */ jsxs14("span", { children: [
         "collector=",
         observation.source_collector
       ] })
@@ -2289,29 +3303,37 @@ function ObservationCard({ observation }) {
 }
 
 // src/components/ProgressBar.tsx
-import { jsx as jsx13, jsxs as jsxs13 } from "react/jsx-runtime";
+import { jsx as jsx17, jsxs as jsxs15 } from "react/jsx-runtime";
 function clampPercent(value) {
   if (!Number.isFinite(value)) return 0;
   return Math.max(0, Math.min(100, value));
 }
+var TONE_FILL = {
+  accent: "var(--fi-accent)",
+  healthy: "var(--fi-healthy)",
+  attention: "var(--fi-attention)",
+  warning: "var(--fi-warning)",
+  critical: "var(--fi-critical)"
+};
 function ProgressBar({
   value,
   label,
   valueText,
   thresholdStart,
   thresholdEnd,
+  tone = "accent",
   className = ""
 }) {
   const pct = clampPercent(value);
   const hasRange = typeof thresholdStart === "number" && typeof thresholdEnd === "number" && thresholdEnd >= thresholdStart;
   const rangeStart = hasRange ? clampPercent(thresholdStart) : 0;
   const rangeWidth = hasRange ? clampPercent(thresholdEnd) - rangeStart : 0;
-  return /* @__PURE__ */ jsxs13("div", { className: `flex flex-col gap-1 ${className}`.trim(), children: [
-    /* @__PURE__ */ jsxs13("div", { className: "flex items-center justify-between gap-2 text-xs", children: [
-      /* @__PURE__ */ jsx13("span", { className: "text-(--ui-text-secondary)", children: label }),
-      /* @__PURE__ */ jsx13("span", { className: "font-mono tabular-nums text-(--ui-text-primary)", children: valueText ?? `${pct.toFixed(1)}%` })
+  return /* @__PURE__ */ jsxs15("div", { className: `flex flex-col gap-1.5 ${className}`.trim(), children: [
+    /* @__PURE__ */ jsxs15("div", { className: "flex items-center justify-between gap-2 text-xs", children: [
+      /* @__PURE__ */ jsx17("span", { className: "font-medium text-(--fi-text-secondary)", children: label }),
+      /* @__PURE__ */ jsx17("span", { className: "font-mono tabular-nums text-(--fi-text-primary)", children: valueText ?? `${pct.toFixed(1)}%` })
     ] }),
-    /* @__PURE__ */ jsxs13(
+    /* @__PURE__ */ jsxs15(
       "div",
       {
         role: "progressbar",
@@ -2319,21 +3341,27 @@ function ProgressBar({
         "aria-valuemin": 0,
         "aria-valuemax": 100,
         "aria-valuenow": Math.round(pct),
-        className: "relative h-2 w-full overflow-hidden rounded-full border border-(--ui-border)",
+        className: "fi-progress-track",
         children: [
-          hasRange ? /* @__PURE__ */ jsx13(
+          hasRange ? /* @__PURE__ */ jsx17(
             "div",
             {
               "aria-hidden": "true",
-              className: "absolute inset-y-0 opacity-25 bg-(--ui-text-secondary)",
-              style: { left: `${rangeStart}%`, width: `${rangeWidth}%` }
+              className: "absolute inset-y-0",
+              style: {
+                left: `${rangeStart}%`,
+                width: `${rangeWidth}%`,
+                background: "var(--fi-healthy-soft)",
+                borderLeft: "1.5px solid var(--fi-healthy)",
+                borderRight: "1.5px solid var(--fi-healthy)"
+              }
             }
           ) : null,
-          /* @__PURE__ */ jsx13(
+          /* @__PURE__ */ jsx17(
             "div",
             {
-              className: "h-full rounded-full bg-(--ui-text-primary) opacity-75",
-              style: { width: `${pct}%` }
+              className: "fi-progress-fill",
+              style: { width: `${pct}%`, background: TONE_FILL[tone] }
             }
           )
         ]
@@ -2343,7 +3371,7 @@ function ProgressBar({
 }
 
 // src/views/domains/HardwareView.tsx
-import { Fragment as Fragment3, jsx as jsx14, jsxs as jsxs14 } from "react/jsx-runtime";
+import { Fragment as Fragment3, jsx as jsx18, jsxs as jsxs16 } from "react/jsx-runtime";
 function HardwareView({ observations, hostMetrics }) {
   const cpuObs = findObservation(observations, "cpu_scaling");
   const pkgTempObs = findObservation(observations, "cpu_package_temp");
@@ -2359,7 +3387,7 @@ function HardwareView({ observations, hostMetrics }) {
   const maxMhz = asNum(cpu?.max_freq_mhz);
   const freqPct = curMhz !== null && maxMhz !== null && maxMhz > 0 ? Math.min(100, curMhz / maxMhz * 100) : null;
   if (observations.length === 0 && !hostMetrics) {
-    return /* @__PURE__ */ jsx14(
+    return /* @__PURE__ */ jsx18(
       StateBanner,
       {
         kind: "empty",
@@ -2368,14 +3396,14 @@ function HardwareView({ observations, hostMetrics }) {
       }
     );
   }
-  return /* @__PURE__ */ jsxs14("div", { className: "flex flex-col gap-4", children: [
-    /* @__PURE__ */ jsxs14("section", { "aria-label": "Processor and frequency scaling", className: "flex flex-col gap-2.5", children: [
-      /* @__PURE__ */ jsx14("h3", { className: "text-xs font-medium uppercase tracking-wide text-(--ui-text-tertiary)", children: "Processor & Scaling" }),
-      cpu ? /* @__PURE__ */ jsxs14("div", { className: "flex flex-col gap-3 rounded-lg border border-(--ui-border) p-4", children: [
-        /* @__PURE__ */ jsxs14("div", { className: "flex flex-wrap items-center justify-between gap-2", children: [
-          /* @__PURE__ */ jsxs14("div", { className: "flex flex-col gap-0.5", children: [
-            /* @__PURE__ */ jsx14("span", { className: "text-sm font-medium text-(--ui-text-primary)", children: asStr(cpu.model_name) ?? "Processor identity unavailable" }),
-            /* @__PURE__ */ jsxs14("span", { className: "text-xs text-(--ui-text-secondary)", children: [
+  return /* @__PURE__ */ jsxs16("div", { className: "flex flex-col gap-4", children: [
+    /* @__PURE__ */ jsxs16("section", { "aria-label": "Processor and frequency scaling", className: "flex flex-col gap-2.5", children: [
+      /* @__PURE__ */ jsx18("h3", { className: "fi-section-title", children: "Processor & Scaling" }),
+      cpu ? /* @__PURE__ */ jsxs16("div", { className: "fi-card flex flex-col gap-3.5 p-4", children: [
+        /* @__PURE__ */ jsxs16("div", { className: "flex flex-wrap items-center justify-between gap-2", children: [
+          /* @__PURE__ */ jsxs16("div", { className: "flex flex-col gap-0.5", children: [
+            /* @__PURE__ */ jsx18("span", { className: "text-sm font-medium text-(--ui-text-primary)", children: asStr(cpu.model_name) ?? "Processor identity unavailable" }),
+            /* @__PURE__ */ jsxs16("span", { className: "text-xs text-(--ui-text-secondary)", children: [
               asStr(cpu.vendor_id) ?? "Unknown vendor",
               " \xB7 ",
               asStr(cpu.architecture) ?? "Unknown arch",
@@ -2387,12 +3415,12 @@ function HardwareView({ observations, hostMetrics }) {
               " threads"
             ] })
           ] }),
-          cpuObs ? /* @__PURE__ */ jsx14(AvailabilityBadge, { availability: cpuObs.availability }) : null
+          cpuObs ? /* @__PURE__ */ jsx18(AvailabilityBadge, { availability: cpuObs.availability }) : null
         ] }),
-        /* @__PURE__ */ jsxs14("div", { className: "grid grid-cols-1 gap-2.5 sm:grid-cols-3", children: [
-          /* @__PURE__ */ jsx14(MetricCard, { label: "Scaling Driver", value: asStr(cpu.scaling_driver) ?? "Unavailable", mono: true }),
-          /* @__PURE__ */ jsx14(MetricCard, { label: "Governor", value: asStr(cpu.scaling_governor) ?? "Unavailable", mono: true }),
-          /* @__PURE__ */ jsx14(
+        /* @__PURE__ */ jsxs16("div", { className: "grid grid-cols-1 gap-2.5 sm:grid-cols-3", children: [
+          /* @__PURE__ */ jsx18(MetricCard, { label: "Scaling Driver", value: asStr(cpu.scaling_driver) ?? "Unavailable", mono: true }),
+          /* @__PURE__ */ jsx18(MetricCard, { label: "Governor", value: asStr(cpu.scaling_governor) ?? "Unavailable", mono: true }),
+          /* @__PURE__ */ jsx18(
             MetricCard,
             {
               label: "Energy Preference",
@@ -2401,7 +3429,7 @@ function HardwareView({ observations, hostMetrics }) {
             }
           )
         ] }),
-        freqPct !== null ? /* @__PURE__ */ jsx14(
+        freqPct !== null ? /* @__PURE__ */ jsx18(
           ProgressBar,
           {
             label: "Current Frequency",
@@ -2409,7 +3437,7 @@ function HardwareView({ observations, hostMetrics }) {
             valueText: `${formatMhz(curMhz)} (range ${formatMhz(minMhz)} \u2013 ${formatMhz(maxMhz)})`
           }
         ) : null
-      ] }) : /* @__PURE__ */ jsx14(
+      ] }) : /* @__PURE__ */ jsx18(
         StateBanner,
         {
           kind: "empty",
@@ -2418,19 +3446,19 @@ function HardwareView({ observations, hostMetrics }) {
         }
       )
     ] }),
-    /* @__PURE__ */ jsxs14("section", { "aria-label": "Thermal sensors and cooling", className: "flex flex-col gap-2.5", children: [
-      /* @__PURE__ */ jsx14("h3", { className: "text-xs font-medium uppercase tracking-wide text-(--ui-text-tertiary)", children: "Thermals & Cooling" }),
-      /* @__PURE__ */ jsxs14("div", { className: "grid grid-cols-1 gap-3 sm:grid-cols-3", children: [
-        /* @__PURE__ */ jsx14(
+    /* @__PURE__ */ jsxs16("section", { "aria-label": "Thermal sensors and cooling", className: "flex flex-col gap-2.5", children: [
+      /* @__PURE__ */ jsx18("h3", { className: "fi-section-title", children: "Thermals & Cooling" }),
+      /* @__PURE__ */ jsxs16("div", { className: "grid grid-cols-1 gap-3 sm:grid-cols-3", children: [
+        /* @__PURE__ */ jsx18(
           MetricCard,
           {
             label: "CPU Package Temp",
             value: pkgTempObs?.availability === "available" ? formatTempC(pkgTempObs.value) : "Unavailable",
             subtext: pkgTempObs?.availability_reason ?? (pkgTempObs ? `Source: ${pkgTempObs.provenance}` : null),
-            badge: pkgTempObs ? /* @__PURE__ */ jsx14(AvailabilityBadge, { availability: pkgTempObs.availability }) : null
+            badge: pkgTempObs ? /* @__PURE__ */ jsx18(AvailabilityBadge, { availability: pkgTempObs.availability }) : null
           }
         ),
-        /* @__PURE__ */ jsx14(
+        /* @__PURE__ */ jsx18(
           MetricCard,
           {
             label: "Peak Hardware Sensor",
@@ -2438,84 +3466,70 @@ function HardwareView({ observations, hostMetrics }) {
             subtext: maxSensor ? `${asStr(maxSensor.label) ?? asStr(maxSensor.driver) ?? "Sensor"} \xB7 ${asNum(maxSensor.sensor_count) ?? "?"} active, ${asNum(maxSensor.filtered_count) ?? 0} invalid/inactive filtered` : "No hwmon peak sensor reported"
           }
         ),
-        /* @__PURE__ */ jsx14(
+        /* @__PURE__ */ jsx18(
           MetricCard,
           {
             label: "Cooling Fan",
             value: fans.length > 0 && asNum(fans[0]?.rpm) !== null ? `${asNum(fans[0]?.rpm)} RPM` : fanObs?.availability === "not_detected" ? "Not detected" : "Unavailable",
             subtext: fans.length > 0 ? `${asStr(fans[0]?.driver) ?? "fan"} \xB7 level=${asStr(fans[0]?.level) ?? "unknown"}${asNum(fans[0]?.rpm) === 0 && asStr(fans[0]?.level) === "auto" ? " (0 RPM idle under auto control is normal)" : ""}` : fanObs?.availability_reason,
-            badge: fanObs ? /* @__PURE__ */ jsx14(AvailabilityBadge, { availability: fanObs.availability }) : null
+            badge: fanObs ? /* @__PURE__ */ jsx18(AvailabilityBadge, { availability: fanObs.availability }) : null
           }
         )
       ] })
     ] }),
-    /* @__PURE__ */ jsxs14("div", { className: "grid grid-cols-1 gap-3 sm:grid-cols-2", children: [
-      /* @__PURE__ */ jsxs14(
-        "section",
-        {
-          "aria-label": "System memory",
-          className: "flex flex-col gap-2.5 rounded-lg border border-(--ui-border) p-4",
-          children: [
-            /* @__PURE__ */ jsx14("span", { className: "text-xs font-medium uppercase tracking-wide text-(--ui-text-tertiary)", children: "System Memory" }),
-            hostMetrics && hostMetrics.mem_used_percent !== null ? /* @__PURE__ */ jsxs14(Fragment3, { children: [
-              /* @__PURE__ */ jsx14(
-                ProgressBar,
-                {
-                  label: "Memory Utilization",
-                  value: hostMetrics.mem_used_percent,
-                  valueText: `${hostMetrics.mem_used_percent.toFixed(1)}%`
-                }
-              ),
-              /* @__PURE__ */ jsxs14("div", { className: "flex flex-wrap items-center justify-between gap-2 text-xs text-(--ui-text-secondary)", children: [
-                /* @__PURE__ */ jsxs14("span", { children: [
-                  "Total: ",
-                  formatBytes(hostMetrics.mem_total_bytes)
-                ] }),
-                /* @__PURE__ */ jsxs14("span", { children: [
-                  "Available: ",
-                  formatBytes(hostMetrics.mem_available_bytes)
-                ] })
-              ] })
-            ] }) : /* @__PURE__ */ jsx14("span", { className: "text-xs text-(--ui-text-tertiary)", children: "Memory telemetry unavailable." })
-          ]
-        }
-      ),
-      /* @__PURE__ */ jsxs14(
-        "section",
-        {
-          "aria-label": "Graphics devices",
-          className: "flex flex-col gap-2.5 rounded-lg border border-(--ui-border) p-4",
-          children: [
-            /* @__PURE__ */ jsxs14("div", { className: "flex items-center justify-between gap-2", children: [
-              /* @__PURE__ */ jsx14("span", { className: "text-xs font-medium uppercase tracking-wide text-(--ui-text-tertiary)", children: "Graphics & Discrete GPU" }),
-              gpuObs ? /* @__PURE__ */ jsx14(
-                AvailabilityBadge,
-                {
-                  availability: gpuObs.availability,
-                  reason: gpuObs.availability_reason
-                }
-              ) : null
+    /* @__PURE__ */ jsxs16("div", { className: "grid grid-cols-1 gap-3 sm:grid-cols-2", children: [
+      /* @__PURE__ */ jsxs16("section", { "aria-label": "System memory", className: "fi-card flex flex-col gap-2.5 p-4", children: [
+        /* @__PURE__ */ jsx18("span", { className: "fi-section-title", children: "System Memory" }),
+        hostMetrics && hostMetrics.mem_used_percent !== null ? /* @__PURE__ */ jsxs16(Fragment3, { children: [
+          /* @__PURE__ */ jsx18(
+            ProgressBar,
+            {
+              label: "Memory Utilization",
+              value: hostMetrics.mem_used_percent,
+              valueText: `${hostMetrics.mem_used_percent.toFixed(1)}%`
+            }
+          ),
+          /* @__PURE__ */ jsxs16("div", { className: "flex flex-wrap items-center justify-between gap-2 text-xs text-(--ui-text-secondary)", children: [
+            /* @__PURE__ */ jsxs16("span", { children: [
+              "Total: ",
+              formatBytes(hostMetrics.mem_total_bytes)
             ] }),
-            gpu ? /* @__PURE__ */ jsxs14(Fragment3, { children: [
-              /* @__PURE__ */ jsx14("div", { className: "text-xs text-(--ui-text-primary)", children: asBoolVal(gpu.detected) === true ? "Discrete GPU detected" : "Integrated graphics only (no discrete GPU present \u2014 normal)" }),
-              /* @__PURE__ */ jsxs14("div", { className: "font-mono text-xs text-(--ui-text-secondary)", children: [
-                "DRM devices: ",
-                asStrList(gpu.drm_cards).join(", ") || "None",
-                " \xB7 Drivers:",
-                " ",
-                asStrList(gpu.drivers).join(", ") || "None"
-              ] })
-            ] }) : /* @__PURE__ */ jsx14("span", { className: "text-xs text-(--ui-text-tertiary)", children: "Graphics telemetry unavailable." })
-          ]
-        }
-      )
+            /* @__PURE__ */ jsxs16("span", { children: [
+              "Available: ",
+              formatBytes(hostMetrics.mem_available_bytes)
+            ] })
+          ] })
+        ] }) : /* @__PURE__ */ jsx18("span", { className: "text-xs text-(--ui-text-tertiary)", children: "Memory telemetry unavailable." })
+      ] }),
+      /* @__PURE__ */ jsxs16("section", { "aria-label": "Graphics devices", className: "fi-card flex flex-col gap-2.5 p-4", children: [
+        /* @__PURE__ */ jsxs16("div", { className: "flex items-center justify-between gap-2", children: [
+          /* @__PURE__ */ jsx18("span", { className: "fi-section-title", children: "Graphics & Discrete GPU" }),
+          gpuObs ? /* @__PURE__ */ jsx18(
+            AvailabilityBadge,
+            {
+              availability: gpuObs.availability,
+              reason: gpuObs.availability_reason
+            }
+          ) : null
+        ] }),
+        gpu ? /* @__PURE__ */ jsxs16(Fragment3, { children: [
+          /* @__PURE__ */ jsx18("div", { className: "text-xs text-(--ui-text-primary)", children: asBoolVal(gpu.detected) === true ? "Discrete GPU detected" : "Integrated graphics only (no discrete GPU present \u2014 normal)" }),
+          /* @__PURE__ */ jsxs16("div", { className: "font-mono text-xs text-(--ui-text-secondary)", children: [
+            "DRM devices: ",
+            asStrList(gpu.drm_cards).join(", ") || "None",
+            " \xB7 Drivers:",
+            " ",
+            asStrList(gpu.drivers).join(", ") || "None"
+          ] })
+        ] }) : /* @__PURE__ */ jsx18("span", { className: "text-xs text-(--ui-text-tertiary)", children: "Graphics telemetry unavailable." })
+      ] })
     ] })
   ] });
 }
 
 // src/views/domains/NetworkView.tsx
-import { Badge as Badge5 } from "@hermes/plugin-sdk";
-import { jsx as jsx15, jsxs as jsxs15 } from "react/jsx-runtime";
+import { Badge as Badge4 } from "@hermes/plugin-sdk";
+import { jsx as jsx19, jsxs as jsxs17 } from "react/jsx-runtime";
 function classificationLabel(cls) {
   switch (cls) {
     case "known_expected_application":
@@ -2545,7 +3559,7 @@ function NetworkView({ observations }) {
   const dns = asObj(dnsObs?.value);
   const fw = asObj(fwObs?.value);
   if (observations.length === 0) {
-    return /* @__PURE__ */ jsx15(
+    return /* @__PURE__ */ jsx19(
       StateBanner,
       {
         kind: "empty",
@@ -2561,56 +3575,56 @@ function NetworkView({ observations }) {
     if (rDiff !== 0) return rDiff;
     return (asNum(ao?.port) ?? 0) - (asNum(bo?.port) ?? 0);
   });
-  return /* @__PURE__ */ jsxs15("div", { className: "flex flex-col gap-4", children: [
-    /* @__PURE__ */ jsxs15("section", { "aria-label": "Connectivity, DNS, and Firewall posture", className: "flex flex-col gap-2.5", children: [
-      /* @__PURE__ */ jsx15("h3", { className: "text-xs font-medium uppercase tracking-wide text-(--ui-text-tertiary)", children: "Connectivity, DNS & Firewall" }),
-      /* @__PURE__ */ jsxs15("div", { className: "grid grid-cols-1 gap-3 sm:grid-cols-3", children: [
-        /* @__PURE__ */ jsx15(
+  return /* @__PURE__ */ jsxs17("div", { className: "flex flex-col gap-4", children: [
+    /* @__PURE__ */ jsxs17("section", { "aria-label": "Connectivity, DNS, and Firewall posture", className: "flex flex-col gap-2.5", children: [
+      /* @__PURE__ */ jsx19("h3", { className: "fi-section-title", children: "Connectivity, DNS & Firewall" }),
+      /* @__PURE__ */ jsxs17("div", { className: "grid grid-cols-1 gap-3 sm:grid-cols-3", children: [
+        /* @__PURE__ */ jsx19(
           MetricCard,
           {
             label: "NetworkManager",
             value: asStr(nm?.state) ?? "Unavailable",
             subtext: nm ? `Connectivity: ${asStr(nm.connectivity) ?? "unknown"} \xB7 Active connections: ${asNum(nm.active_connection_count) ?? "?"}${asBoolVal(nm.tailscale_present) ? " \xB7 Tailscale active" : ""}` : nmObs?.availability_reason,
-            badge: nmObs ? /* @__PURE__ */ jsx15(AvailabilityBadge, { availability: nmObs.availability }) : null
+            badge: nmObs ? /* @__PURE__ */ jsx19(AvailabilityBadge, { availability: nmObs.availability }) : null
           }
         ),
-        /* @__PURE__ */ jsx15(
+        /* @__PURE__ */ jsx19(
           MetricCard,
           {
             label: "DNS (systemd-resolved)",
             value: asBoolVal(dns?.service_available) === true ? `${asNum(dns?.server_count) ?? "?"} resolver(s)` : "Unavailable",
             subtext: dns ? `Search: ${asStrList(dns.search_domains).join(", ") || "none"} \xB7 Stub: ${asStr(dns.stub_listener) ?? "?"} \xB7 DNSSEC: ${asStr(dns.dnssec) ?? "?"}` : dnsObs?.availability_reason,
-            badge: dnsObs ? /* @__PURE__ */ jsx15(AvailabilityBadge, { availability: dnsObs.availability }) : null
+            badge: dnsObs ? /* @__PURE__ */ jsx19(AvailabilityBadge, { availability: dnsObs.availability }) : null
           }
         ),
-        /* @__PURE__ */ jsx15(
+        /* @__PURE__ */ jsx19(
           MetricCard,
           {
             label: "FirewallD",
             value: fwObs?.availability === "permission_limited" ? "Permission-Limited" : asBoolVal(fw?.running) === true ? `Active (${asStr(fw?.default_zone) ?? "default"})` : asBoolVal(fw?.running) === false ? "Inactive" : "Unavailable",
             subtext: fw ? `Active zones: ${asStrList(fw.active_zones).join(", ") || "none"}` : fwObs?.availability_reason,
-            badge: fwObs ? /* @__PURE__ */ jsx15(AvailabilityBadge, { availability: fwObs.availability }) : null
+            badge: fwObs ? /* @__PURE__ */ jsx19(AvailabilityBadge, { availability: fwObs.availability }) : null
           }
         )
       ] })
     ] }),
-    /* @__PURE__ */ jsxs15("section", { "aria-label": "Listening sockets and exposure context", className: "flex flex-col gap-2.5", children: [
-      /* @__PURE__ */ jsxs15("div", { className: "flex flex-wrap items-center justify-between gap-2", children: [
-        /* @__PURE__ */ jsxs15("h3", { className: "text-xs font-medium uppercase tracking-wide text-(--ui-text-tertiary)", children: [
+    /* @__PURE__ */ jsxs17("section", { "aria-label": "Listening sockets and exposure context", className: "flex flex-col gap-2.5", children: [
+      /* @__PURE__ */ jsxs17("div", { className: "flex flex-wrap items-center justify-between gap-2", children: [
+        /* @__PURE__ */ jsxs17("h3", { className: "fi-section-title", children: [
           "Non-Loopback Listening Sockets (",
           sortedListeners.length,
           ")"
         ] }),
-        /* @__PURE__ */ jsx15("span", { className: "text-xs text-(--ui-text-tertiary)", children: "External reachability is never verified by active scanning in M1" })
+        /* @__PURE__ */ jsx19("span", { className: "text-xs text-(--fi-text-muted)", children: "External reachability is never verified by active scanning in M1" })
       ] }),
-      sortedListeners.length === 0 ? /* @__PURE__ */ jsx15(
+      sortedListeners.length === 0 ? /* @__PURE__ */ jsx19(
         StateBanner,
         {
           kind: "empty",
           title: "No non-loopback listeners reported",
           message: "No non-loopback TCP/UDP listening sockets were found in current observations."
         }
-      ) : /* @__PURE__ */ jsx15("div", { className: "flex flex-col gap-2", children: sortedListeners.map((obs) => {
+      ) : /* @__PURE__ */ jsx19("div", { className: "flex flex-col gap-2", children: sortedListeners.map((obs) => {
         const s = asObj(obs.value);
         if (!s) return null;
         const proto = asStr(s.protocol) ?? "?";
@@ -2626,54 +3640,47 @@ function NetworkView({ observations }) {
         const fwZones = asStrList(s.firewall_permitted_zones);
         const ifaces = asStrList(s.potential_interfaces);
         const notes = asStrList(s.notes);
-        return /* @__PURE__ */ jsxs15(
-          "div",
-          {
-            className: "flex flex-col gap-1.5 rounded-lg border border-(--ui-border) p-3",
-            children: [
-              /* @__PURE__ */ jsxs15("div", { className: "flex flex-wrap items-center justify-between gap-2", children: [
-                /* @__PURE__ */ jsxs15("div", { className: "flex flex-wrap items-center gap-2", children: [
-                  /* @__PURE__ */ jsxs15("span", { className: "font-mono text-xs font-semibold text-(--ui-text-primary)", children: [
-                    proto,
-                    " ",
-                    bind,
-                    ":",
-                    port ?? "?"
-                  ] }),
-                  /* @__PURE__ */ jsx15(Badge5, { variant: "default", children: classificationLabel(cls) }),
-                  appLabel ? /* @__PURE__ */ jsx15(Badge5, { variant: "default", children: appLabel }) : null
-                ] }),
-                /* @__PURE__ */ jsx15("span", { className: "text-xs text-(--ui-text-tertiary)", children: "External reachability: Not verified" })
+        return /* @__PURE__ */ jsxs17("div", { className: "fi-card flex flex-col gap-2 p-3.5", children: [
+          /* @__PURE__ */ jsxs17("div", { className: "flex flex-wrap items-center justify-between gap-2", children: [
+            /* @__PURE__ */ jsxs17("div", { className: "flex flex-wrap items-center gap-2", children: [
+              /* @__PURE__ */ jsxs17("span", { className: "font-mono text-xs font-semibold text-(--ui-text-primary)", children: [
+                proto,
+                " ",
+                bind,
+                ":",
+                port ?? "?"
               ] }),
-              /* @__PURE__ */ jsxs15("div", { className: "grid grid-cols-1 gap-1 text-xs text-(--ui-text-secondary) sm:grid-cols-3", children: [
-                /* @__PURE__ */ jsxs15("span", { children: [
-                  "Process:",
-                  " ",
-                  attrAvail === "available" ? `${proc ?? "unknown"}${unit ? ` (${unit})` : ""}` : attrAvail === "permission_limited" ? `Permission-limited (UID ${uid ?? "?"})` : "Unattributed"
-                ] }),
-                /* @__PURE__ */ jsxs15("span", { children: [
-                  "Local Firewall:",
-                  " ",
-                  fwPermits === true ? `Permitted (${fwZones.join(", ") || "zone"})` : fwPermits === false ? "Not permitted by active zones" : "Unknown"
-                ] }),
-                /* @__PURE__ */ jsxs15("span", { children: [
-                  "Potential Interfaces: ",
-                  ifaces.length > 0 ? ifaces.join(", ") : "None matched"
-                ] })
-              ] }),
-              notes.length > 0 ? /* @__PURE__ */ jsx15("p", { className: "text-xs text-(--ui-text-tertiary)", children: notes.join(" ") }) : null
-            ]
-          },
-          obs.observation_id
-        );
+              /* @__PURE__ */ jsx19(Badge4, { variant: "default", children: classificationLabel(cls) }),
+              appLabel ? /* @__PURE__ */ jsx19(Badge4, { variant: "default", children: appLabel }) : null
+            ] }),
+            /* @__PURE__ */ jsx19("span", { className: "text-xs text-(--ui-text-tertiary)", children: "External reachability: Not verified" })
+          ] }),
+          /* @__PURE__ */ jsxs17("div", { className: "grid grid-cols-1 gap-1 text-xs text-(--ui-text-secondary) sm:grid-cols-3", children: [
+            /* @__PURE__ */ jsxs17("span", { children: [
+              "Process:",
+              " ",
+              attrAvail === "available" ? `${proc ?? "unknown"}${unit ? ` (${unit})` : ""}` : attrAvail === "permission_limited" ? `Permission-limited (UID ${uid ?? "?"})` : "Unattributed"
+            ] }),
+            /* @__PURE__ */ jsxs17("span", { children: [
+              "Local Firewall:",
+              " ",
+              fwPermits === true ? `Permitted (${fwZones.join(", ") || "zone"})` : fwPermits === false ? "Not permitted by active zones" : "Unknown"
+            ] }),
+            /* @__PURE__ */ jsxs17("span", { children: [
+              "Potential Interfaces: ",
+              ifaces.length > 0 ? ifaces.join(", ") : "None matched"
+            ] })
+          ] }),
+          notes.length > 0 ? /* @__PURE__ */ jsx19("p", { className: "text-xs text-(--ui-text-tertiary)", children: notes.join(" ") }) : null
+        ] }, obs.observation_id);
       }) })
     ] })
   ] });
 }
 
 // src/views/domains/PowerView.tsx
-import { Badge as Badge6 } from "@hermes/plugin-sdk";
-import { Fragment as Fragment4, jsx as jsx16, jsxs as jsxs16 } from "react/jsx-runtime";
+import { Badge as Badge5 } from "@hermes/plugin-sdk";
+import { Fragment as Fragment4, jsx as jsx20, jsxs as jsxs18 } from "react/jsx-runtime";
 function formatChargeStateLabel(chargeState, thresholdPause) {
   if (thresholdPause || chargeState === "threshold_controlled") {
     return "Threshold-Controlled Pause";
@@ -2700,7 +3707,7 @@ function PowerView({ observations }) {
   const health = asObj(healthObs?.value);
   const profile = asObj(profileObs?.value);
   if (observations.length === 0) {
-    return /* @__PURE__ */ jsx16(
+    return /* @__PURE__ */ jsx20(
       StateBanner,
       {
         kind: "empty",
@@ -2723,11 +3730,11 @@ function PowerView({ observations }) {
   const activeProfile = asStr(profile?.active_profile);
   const availableProfiles = asStrList(profile?.available_profiles);
   const profileDriver = asStr(profile?.driver);
-  return /* @__PURE__ */ jsxs16("div", { className: "flex flex-col gap-4", children: [
-    /* @__PURE__ */ jsxs16("section", { "aria-label": "Battery charge and thresholds", className: "flex flex-col gap-2.5", children: [
-      /* @__PURE__ */ jsxs16("div", { className: "flex items-center justify-between gap-2", children: [
-        /* @__PURE__ */ jsx16("h3", { className: "text-xs font-medium uppercase tracking-wide text-(--ui-text-tertiary)", children: "Charge Level & Thresholds" }),
-        chargeObs ? /* @__PURE__ */ jsx16(
+  return /* @__PURE__ */ jsxs18("div", { className: "flex flex-col gap-4", children: [
+    /* @__PURE__ */ jsxs18("section", { "aria-label": "Battery charge and thresholds", className: "flex flex-col gap-2.5", children: [
+      /* @__PURE__ */ jsxs18("div", { className: "flex items-center justify-between gap-2", children: [
+        /* @__PURE__ */ jsx20("h3", { className: "fi-section-title", children: "Charge Level & Thresholds" }),
+        chargeObs ? /* @__PURE__ */ jsx20(
           AvailabilityBadge,
           {
             availability: chargeObs.availability,
@@ -2735,21 +3742,21 @@ function PowerView({ observations }) {
           }
         ) : null
       ] }),
-      chargeObs?.availability === "not_detected" ? /* @__PURE__ */ jsx16(
+      chargeObs?.availability === "not_detected" ? /* @__PURE__ */ jsx20(
         StateBanner,
         {
           kind: "empty",
           title: "No battery detected",
           message: "No battery was reported via sysfs or UPower on this host."
         }
-      ) : charge ? /* @__PURE__ */ jsxs16("div", { className: "flex flex-col gap-3 rounded-lg border border-(--ui-border) p-4", children: [
-        /* @__PURE__ */ jsxs16("div", { className: "flex flex-wrap items-center justify-between gap-2", children: [
-          /* @__PURE__ */ jsxs16("div", { className: "flex flex-wrap items-center gap-2", children: [
-            /* @__PURE__ */ jsx16("span", { className: "text-sm font-semibold tabular-nums text-(--ui-text-primary)", children: formatPercent(pct, 0) }),
-            /* @__PURE__ */ jsx16(Badge6, { variant: "default", children: formatChargeStateLabel(chargeState, thresholdPause) }),
-            /* @__PURE__ */ jsx16(Badge6, { variant: "default", children: onAc === true ? "AC Connected" : onAc === false ? "On Battery" : "AC Unknown" })
+      ) : charge ? /* @__PURE__ */ jsxs18("div", { className: "fi-card flex flex-col gap-3.5 p-4", children: [
+        /* @__PURE__ */ jsxs18("div", { className: "flex flex-wrap items-center justify-between gap-2", children: [
+          /* @__PURE__ */ jsxs18("div", { className: "flex flex-wrap items-center gap-2", children: [
+            /* @__PURE__ */ jsx20("span", { className: "text-sm font-semibold tabular-nums text-(--ui-text-primary)", children: formatPercent(pct, 0) }),
+            /* @__PURE__ */ jsx20(Badge5, { variant: "default", children: formatChargeStateLabel(chargeState, thresholdPause) }),
+            /* @__PURE__ */ jsx20(Badge5, { variant: "default", children: onAc === true ? "AC Connected" : onAc === false ? "On Battery" : "AC Unknown" })
           ] }),
-          startThreshold !== null && endThreshold !== null ? /* @__PURE__ */ jsxs16("span", { className: "font-mono text-xs tabular-nums text-(--ui-text-secondary)", children: [
+          startThreshold !== null && endThreshold !== null ? /* @__PURE__ */ jsxs18("span", { className: "font-mono text-xs tabular-nums text-(--ui-text-secondary)", children: [
             "Thresholds: ",
             startThreshold,
             "% \u2013 ",
@@ -2757,7 +3764,7 @@ function PowerView({ observations }) {
             "%"
           ] }) : null
         ] }),
-        pct !== null ? /* @__PURE__ */ jsx16(
+        pct !== null ? /* @__PURE__ */ jsx20(
           ProgressBar,
           {
             label: "Current Charge",
@@ -2767,7 +3774,7 @@ function PowerView({ observations }) {
             thresholdEnd: endThreshold
           }
         ) : null,
-        thresholdPause ? /* @__PURE__ */ jsxs16("p", { className: "text-xs text-(--ui-text-secondary)", children: [
+        thresholdPause ? /* @__PURE__ */ jsxs18("p", { className: "text-xs text-(--ui-text-secondary)", children: [
           "Charging is intentionally paused within the configured ",
           startThreshold ?? "?",
           "%\u2013",
@@ -2776,11 +3783,11 @@ function PowerView({ observations }) {
           " ",
           rawStatus ?? "Not charging",
           "). This is expected protective behavior, not a fault."
-        ] }) : rawStatus ? /* @__PURE__ */ jsxs16("p", { className: "text-xs text-(--ui-text-tertiary)", children: [
+        ] }) : rawStatus ? /* @__PURE__ */ jsxs18("p", { className: "text-xs text-(--ui-text-tertiary)", children: [
           "Hardware status: ",
           rawStatus
         ] }) : null
-      ] }) : /* @__PURE__ */ jsx16(
+      ] }) : /* @__PURE__ */ jsx20(
         StateBanner,
         {
           kind: "empty",
@@ -2789,10 +3796,10 @@ function PowerView({ observations }) {
         }
       )
     ] }),
-    /* @__PURE__ */ jsxs16("section", { "aria-label": "Battery health and long-term wear", className: "flex flex-col gap-2.5", children: [
-      /* @__PURE__ */ jsx16("h3", { className: "text-xs font-medium uppercase tracking-wide text-(--ui-text-tertiary)", children: "Battery Health & Wear (Independent of Charge Level)" }),
-      health ? /* @__PURE__ */ jsxs16("div", { className: "flex flex-col gap-3 rounded-lg border border-(--ui-border) p-4", children: [
-        healthPct !== null ? /* @__PURE__ */ jsx16(
+    /* @__PURE__ */ jsxs18("section", { "aria-label": "Battery health and long-term wear", className: "flex flex-col gap-2.5", children: [
+      /* @__PURE__ */ jsx20("h3", { className: "fi-section-title", children: "Battery Health & Wear (Independent of Charge Level)" }),
+      health ? /* @__PURE__ */ jsxs18("div", { className: "fi-card flex flex-col gap-3.5 p-4", children: [
+        healthPct !== null ? /* @__PURE__ */ jsx20(
           ProgressBar,
           {
             label: "Retained Design Capacity",
@@ -2800,16 +3807,16 @@ function PowerView({ observations }) {
             valueText: formatPercent(healthPct, 2)
           }
         ) : null,
-        /* @__PURE__ */ jsxs16("div", { className: "grid grid-cols-1 gap-2.5 sm:grid-cols-3", children: [
-          /* @__PURE__ */ jsx16(MetricCard, { label: "Battery Health", value: formatPercent(healthPct, 2) }),
-          /* @__PURE__ */ jsx16(
+        /* @__PURE__ */ jsxs18("div", { className: "grid grid-cols-1 gap-2.5 sm:grid-cols-3", children: [
+          /* @__PURE__ */ jsx20(MetricCard, { label: "Battery Health", value: formatPercent(healthPct, 2) }),
+          /* @__PURE__ */ jsx20(
             MetricCard,
             {
               label: "Cycle Count",
               value: cycles !== null ? `${cycles} cycles` : "Unavailable"
             }
           ),
-          /* @__PURE__ */ jsx16(
+          /* @__PURE__ */ jsx20(
             MetricCard,
             {
               label: "Full vs Design Capacity",
@@ -2817,7 +3824,7 @@ function PowerView({ observations }) {
             }
           )
         ] })
-      ] }) : /* @__PURE__ */ jsx16(
+      ] }) : /* @__PURE__ */ jsx20(
         StateBanner,
         {
           kind: "empty",
@@ -2826,45 +3833,38 @@ function PowerView({ observations }) {
         }
       )
     ] }),
-    /* @__PURE__ */ jsxs16(
-      "section",
-      {
-        "aria-label": "Power profile (read-only)",
-        className: "flex flex-col gap-2.5 rounded-lg border border-(--ui-border) p-4",
-        children: [
-          /* @__PURE__ */ jsxs16("div", { className: "flex flex-wrap items-center justify-between gap-2", children: [
-            /* @__PURE__ */ jsx16("span", { className: "text-xs font-medium uppercase tracking-wide text-(--ui-text-tertiary)", children: "System Power Profile (Read-Only)" }),
-            profileObs ? /* @__PURE__ */ jsx16(
-              AvailabilityBadge,
-              {
-                availability: profileObs.availability,
-                reason: profileObs.availability_reason
-              }
-            ) : null
-          ] }),
-          profile ? /* @__PURE__ */ jsxs16(Fragment4, { children: [
-            /* @__PURE__ */ jsxs16("div", { className: "flex flex-wrap items-center gap-2", children: [
-              /* @__PURE__ */ jsx16("span", { className: "text-sm font-semibold text-(--ui-text-primary)", children: activeProfile ?? "Unavailable" }),
-              profileDriver ? /* @__PURE__ */ jsxs16("span", { className: "font-mono text-xs text-(--ui-text-tertiary)", children: [
-                "driver=",
-                profileDriver
-              ] }) : null
-            ] }),
-            availableProfiles.length > 0 ? /* @__PURE__ */ jsxs16("div", { className: "flex flex-wrap items-center gap-1.5 text-xs text-(--ui-text-secondary)", children: [
-              /* @__PURE__ */ jsx16("span", { children: "Available profiles:" }),
-              availableProfiles.map((p) => /* @__PURE__ */ jsx16(Badge6, { variant: "default", children: p === activeProfile ? `${p} (active)` : p }, p))
-            ] }) : null,
-            /* @__PURE__ */ jsx16("p", { className: "text-xs text-(--ui-text-tertiary)", children: "Read-only observation via UPower.PowerProfiles. Profile and threshold changes are disabled in M1." })
-          ] }) : /* @__PURE__ */ jsx16("span", { className: "text-xs text-(--ui-text-tertiary)", children: "Power profile telemetry unavailable." })
-        ]
-      }
-    )
+    /* @__PURE__ */ jsxs18("section", { "aria-label": "Power profile (read-only)", className: "fi-card flex flex-col gap-2.5 p-4", children: [
+      /* @__PURE__ */ jsxs18("div", { className: "flex flex-wrap items-center justify-between gap-2", children: [
+        /* @__PURE__ */ jsx20("span", { className: "fi-section-title", children: "System Power Profile (Read-Only)" }),
+        profileObs ? /* @__PURE__ */ jsx20(
+          AvailabilityBadge,
+          {
+            availability: profileObs.availability,
+            reason: profileObs.availability_reason
+          }
+        ) : null
+      ] }),
+      profile ? /* @__PURE__ */ jsxs18(Fragment4, { children: [
+        /* @__PURE__ */ jsxs18("div", { className: "flex flex-wrap items-center gap-2", children: [
+          /* @__PURE__ */ jsx20("span", { className: "text-sm font-semibold text-(--ui-text-primary)", children: activeProfile ?? "Unavailable" }),
+          profileDriver ? /* @__PURE__ */ jsxs18("span", { className: "font-mono text-xs text-(--ui-text-tertiary)", children: [
+            "driver=",
+            profileDriver
+          ] }) : null
+        ] }),
+        availableProfiles.length > 0 ? /* @__PURE__ */ jsxs18("div", { className: "flex flex-wrap items-center gap-1.5 text-xs text-(--ui-text-secondary)", children: [
+          /* @__PURE__ */ jsx20("span", { children: "Available profiles:" }),
+          availableProfiles.map((p) => /* @__PURE__ */ jsx20(Badge5, { variant: "default", children: p === activeProfile ? `${p} (active)` : p }, p))
+        ] }) : null,
+        /* @__PURE__ */ jsx20("p", { className: "text-xs text-(--ui-text-tertiary)", children: "Read-only observation via UPower.PowerProfiles. Profile and threshold changes are disabled in M1." })
+      ] }) : /* @__PURE__ */ jsx20("span", { className: "text-xs text-(--ui-text-tertiary)", children: "Power profile telemetry unavailable." })
+    ] })
   ] });
 }
 
 // src/views/domains/SecurityView.tsx
-import { Badge as Badge7, Button as Button7 } from "@hermes/plugin-sdk";
-import { jsx as jsx17, jsxs as jsxs17 } from "react/jsx-runtime";
+import { Badge as Badge6 } from "@hermes/plugin-sdk";
+import { jsx as jsx21, jsxs as jsxs19 } from "react/jsx-runtime";
 function SecurityView({ observations, journalProbe, onOpenNetwork }) {
   const seObs = findObservation(observations, "selinux_status");
   const auditObs = findObservation(observations, "audit_avc_visibility");
@@ -2875,7 +3875,7 @@ function SecurityView({ observations, journalProbe, onOpenNetwork }) {
   const kernel = asObj(kernelObs?.value);
   const lsum = asObj(listenerSumObs?.value);
   if (observations.length === 0 && !journalProbe) {
-    return /* @__PURE__ */ jsx17(
+    return /* @__PURE__ */ jsx21(
       StateBanner,
       {
         kind: "empty",
@@ -2887,14 +3887,14 @@ function SecurityView({ observations, journalProbe, onOpenNetwork }) {
   const avcCount = asNum(audit?.avc_record_count);
   const journalScope = journalProbe?.probe?.journal_scope ?? asStr(audit?.journal_scope) ?? "user_only";
   const dataThreshold = journalProbe?.probe?.data_threshold_bytes ?? null;
-  return /* @__PURE__ */ jsxs17("div", { className: "flex flex-col gap-4", children: [
-    /* @__PURE__ */ jsxs17("section", { "aria-label": "SELinux enforcement posture", className: "flex flex-col gap-2.5", children: [
-      /* @__PURE__ */ jsxs17("div", { className: "flex items-center justify-between gap-2", children: [
-        /* @__PURE__ */ jsx17("h3", { className: "text-xs font-medium uppercase tracking-wide text-(--ui-text-tertiary)", children: "SELinux Posture" }),
-        seObs ? /* @__PURE__ */ jsx17(AvailabilityBadge, { availability: seObs.availability, reason: seObs.availability_reason }) : null
+  return /* @__PURE__ */ jsxs19("div", { className: "flex flex-col gap-4", children: [
+    /* @__PURE__ */ jsxs19("section", { "aria-label": "SELinux enforcement posture", className: "flex flex-col gap-2.5", children: [
+      /* @__PURE__ */ jsxs19("div", { className: "flex items-center justify-between gap-2", children: [
+        /* @__PURE__ */ jsx21("h3", { className: "fi-section-title", children: "SELinux Posture" }),
+        seObs ? /* @__PURE__ */ jsx21(AvailabilityBadge, { availability: seObs.availability, reason: seObs.availability_reason }) : null
       ] }),
-      se ? /* @__PURE__ */ jsxs17("div", { className: "grid grid-cols-1 gap-2.5 sm:grid-cols-4", children: [
-        /* @__PURE__ */ jsx17(
+      se ? /* @__PURE__ */ jsxs19("div", { className: "grid grid-cols-1 gap-2.5 sm:grid-cols-4", children: [
+        /* @__PURE__ */ jsx21(
           MetricCard,
           {
             label: "Observed Mode",
@@ -2902,7 +3902,7 @@ function SecurityView({ observations, journalProbe, onOpenNetwork }) {
             subtext: asBoolVal(se.enabled) === true ? "SELinux enabled" : "Not enabled"
           }
         ),
-        /* @__PURE__ */ jsx17(
+        /* @__PURE__ */ jsx21(
           MetricCard,
           {
             label: "Configured Mode",
@@ -2910,7 +3910,7 @@ function SecurityView({ observations, journalProbe, onOpenNetwork }) {
             subtext: "/etc/selinux/config"
           }
         ),
-        /* @__PURE__ */ jsx17(
+        /* @__PURE__ */ jsx21(
           MetricCard,
           {
             label: "Policy Type",
@@ -2918,14 +3918,14 @@ function SecurityView({ observations, journalProbe, onOpenNetwork }) {
             subtext: asNum(se.policy_version) !== null ? `Policy v${asNum(se.policy_version)}` : null
           }
         ),
-        /* @__PURE__ */ jsx17(
+        /* @__PURE__ */ jsx21(
           MetricCard,
           {
             label: "selinuxfs",
             value: asBoolVal(se.selinuxfs_mounted) === true ? "Mounted" : "Not mounted"
           }
         )
-      ] }) : /* @__PURE__ */ jsx17(
+      ] }) : /* @__PURE__ */ jsx21(
         StateBanner,
         {
           kind: "empty",
@@ -2934,13 +3934,13 @@ function SecurityView({ observations, journalProbe, onOpenNetwork }) {
         }
       )
     ] }),
-    /* @__PURE__ */ jsxs17("section", { "aria-label": "Audit and journal visibility boundaries", className: "flex flex-col gap-2.5", children: [
-      /* @__PURE__ */ jsx17("h3", { className: "text-xs font-medium uppercase tracking-wide text-(--ui-text-tertiary)", children: "Audit & Journal Visibility Boundaries" }),
-      /* @__PURE__ */ jsxs17("div", { className: "grid grid-cols-1 gap-3 sm:grid-cols-2", children: [
-        /* @__PURE__ */ jsxs17("div", { className: "flex flex-col gap-2 rounded-lg border border-(--ui-border) p-4", children: [
-          /* @__PURE__ */ jsxs17("div", { className: "flex items-center justify-between gap-2", children: [
-            /* @__PURE__ */ jsx17("span", { className: "text-xs font-medium text-(--ui-text-primary)", children: "Audit Service & AVC Visibility" }),
-            auditObs ? /* @__PURE__ */ jsx17(
+    /* @__PURE__ */ jsxs19("section", { "aria-label": "Audit and journal visibility boundaries", className: "flex flex-col gap-2.5", children: [
+      /* @__PURE__ */ jsx21("h3", { className: "fi-section-title", children: "Audit & Journal Visibility Boundaries" }),
+      /* @__PURE__ */ jsxs19("div", { className: "grid grid-cols-1 gap-3 sm:grid-cols-2", children: [
+        /* @__PURE__ */ jsxs19("div", { className: "fi-card flex flex-col gap-2 p-4", children: [
+          /* @__PURE__ */ jsxs19("div", { className: "flex items-center justify-between gap-2", children: [
+            /* @__PURE__ */ jsx21("span", { className: "text-xs font-medium text-(--ui-text-primary)", children: "Audit Service & AVC Visibility" }),
+            auditObs ? /* @__PURE__ */ jsx21(
               AvailabilityBadge,
               {
                 availability: auditObs.availability,
@@ -2948,120 +3948,106 @@ function SecurityView({ observations, journalProbe, onOpenNetwork }) {
               }
             ) : null
           ] }),
-          /* @__PURE__ */ jsxs17("div", { className: "text-xs text-(--ui-text-secondary)", children: [
+          /* @__PURE__ */ jsxs19("div", { className: "text-xs text-(--ui-text-secondary)", children: [
             "auditd.service:",
             " ",
-            /* @__PURE__ */ jsx17("span", { className: "font-mono", children: asStr(audit?.audit_service_active_state) ?? "unknown" }),
+            /* @__PURE__ */ jsx21("span", { className: "font-mono", children: asStr(audit?.audit_service_active_state) ?? "unknown" }),
             " ",
             "(",
             asStr(audit?.audit_service_availability) ?? "unknown",
             ")"
           ] }),
-          /* @__PURE__ */ jsxs17("div", { className: "text-xs text-(--ui-text-secondary)", children: [
+          /* @__PURE__ */ jsxs19("div", { className: "text-xs text-(--ui-text-secondary)", children: [
             "AVC Record Count:",
             " ",
-            /* @__PURE__ */ jsx17("span", { className: "font-mono", children: avcCount !== null ? String(avcCount) : "Unavailable (permission-limited \u2014 not zero)" })
+            /* @__PURE__ */ jsx21("span", { className: "font-mono", children: avcCount !== null ? String(avcCount) : "Unavailable (permission-limited \u2014 not zero)" })
           ] }),
-          /* @__PURE__ */ jsx17("p", { className: "text-xs text-(--ui-text-tertiary)", children: auditObs?.availability_reason ?? "Audit logs require privileged access; unprivileged mode never infers zero AVC events." })
+          /* @__PURE__ */ jsx21("p", { className: "text-xs text-(--ui-text-tertiary)", children: auditObs?.availability_reason ?? "Audit logs require privileged access; unprivileged mode never infers zero AVC events." })
         ] }),
-        /* @__PURE__ */ jsxs17("div", { className: "flex flex-col gap-2 rounded-lg border border-(--ui-border) p-4", children: [
-          /* @__PURE__ */ jsxs17("div", { className: "flex items-center justify-between gap-2", children: [
-            /* @__PURE__ */ jsx17("span", { className: "text-xs font-medium text-(--ui-text-primary)", children: "Journal Scope Policy" }),
-            /* @__PURE__ */ jsxs17(Badge7, { variant: "default", children: [
+        /* @__PURE__ */ jsxs19("div", { className: "fi-card flex flex-col gap-2 p-4", children: [
+          /* @__PURE__ */ jsxs19("div", { className: "flex items-center justify-between gap-2", children: [
+            /* @__PURE__ */ jsx21("span", { className: "text-xs font-medium text-(--fi-text-primary)", children: "Journal Scope Policy" }),
+            /* @__PURE__ */ jsxs19(Badge6, { variant: "default", children: [
               "FI_JOURNAL_SCOPE=",
               journalScope
             ] })
           ] }),
-          /* @__PURE__ */ jsxs17("div", { className: "text-xs text-(--ui-text-secondary)", children: [
+          /* @__PURE__ */ jsxs19("div", { className: "text-xs text-(--ui-text-secondary)", children: [
             "System journal:",
             " ",
             journalProbe?.probe?.system_journal_policy_disabled !== false ? "Disabled by policy (user_only)" : journalProbe?.probe?.system_journal_readable ? "Readable" : "Unavailable"
           ] }),
-          /* @__PURE__ */ jsxs17("div", { className: "text-xs text-(--ui-text-secondary)", children: [
+          /* @__PURE__ */ jsxs19("div", { className: "text-xs text-(--ui-text-secondary)", children: [
             "User journal:",
             " ",
             journalProbe?.probe?.user_journal_readable === true ? "Readable" : journalProbe?.probe?.user_journal_readable === false ? "Unavailable" : "Not probed yet",
             dataThreshold !== null ? ` \xB7 Payload cap: ${dataThreshold} bytes` : ""
           ] }),
-          /* @__PURE__ */ jsx17("p", { className: "text-xs text-(--ui-text-tertiary)", children: "Strict least-privilege policy enforced inside fi-daemon; no privileged log escalation." })
+          /* @__PURE__ */ jsx21("p", { className: "text-xs text-(--ui-text-tertiary)", children: "Strict least-privilege policy enforced inside fi-daemon; no privileged log escalation." })
         ] })
       ] })
     ] }),
-    /* @__PURE__ */ jsxs17("div", { className: "grid grid-cols-1 gap-3 sm:grid-cols-2", children: [
-      /* @__PURE__ */ jsxs17(
-        "section",
-        {
-          "aria-label": "Kernel security posture",
-          className: "flex flex-col gap-2 rounded-lg border border-(--ui-border) p-4",
-          children: [
-            /* @__PURE__ */ jsxs17("div", { className: "flex items-center justify-between gap-2", children: [
-              /* @__PURE__ */ jsx17("span", { className: "text-xs font-medium uppercase tracking-wide text-(--ui-text-tertiary)", children: "Kernel Security Posture" }),
-              kernelObs ? /* @__PURE__ */ jsx17(AvailabilityBadge, { availability: kernelObs.availability }) : null
-            ] }),
-            kernel ? /* @__PURE__ */ jsxs17("div", { className: "flex flex-col gap-1 text-xs text-(--ui-text-secondary)", children: [
-              /* @__PURE__ */ jsxs17("span", { children: [
-                "Lockdown mode: ",
-                asStr(kernel.lockdown_mode) ?? "Unavailable"
-              ] }),
-              /* @__PURE__ */ jsxs17("span", { className: "font-mono", children: [
-                "kptr_restrict=",
-                asNum(kernel.kptr_restrict) ?? "?",
-                " \xB7 yama.ptrace_scope=",
-                asNum(kernel.yama_ptrace_scope) ?? "?",
-                " \xB7 unprivileged_bpf_disabled=",
-                asNum(kernel.unprivileged_bpf_disabled) ?? "?"
-              ] }),
-              /* @__PURE__ */ jsxs17("span", { children: [
-                "Security mounts: ",
-                asStrList(kernel.security_mounts).join(", ") || "None detected"
-              ] })
-            ] }) : /* @__PURE__ */ jsx17("span", { className: "text-xs text-(--ui-text-tertiary)", children: "Kernel security posture unavailable." })
-          ]
-        }
-      ),
-      /* @__PURE__ */ jsxs17(
-        "section",
-        {
-          "aria-label": "Listener exposure summary",
-          className: "flex flex-col gap-2 rounded-lg border border-(--ui-border) p-4",
-          children: [
-            /* @__PURE__ */ jsxs17("div", { className: "flex items-center justify-between gap-2", children: [
-              /* @__PURE__ */ jsx17("span", { className: "text-xs font-medium uppercase tracking-wide text-(--ui-text-tertiary)", children: "Listening Socket Summary" }),
-              /* @__PURE__ */ jsx17(Button7, { variant: "default", onClick: onOpenNetwork, children: "Inspect in Network" })
-            ] }),
-            lsum ? /* @__PURE__ */ jsxs17("div", { className: "grid grid-cols-2 gap-1.5 text-xs tabular-nums text-(--ui-text-secondary)", children: [
-              /* @__PURE__ */ jsxs17("span", { children: [
-                "Total listeners: ",
-                asNum(lsum.total_listeners) ?? "?"
-              ] }),
-              /* @__PURE__ */ jsxs17("span", { children: [
-                "Known expected: ",
-                asNum(lsum.known_expected_count) ?? "?"
-              ] }),
-              /* @__PURE__ */ jsxs17("span", { children: [
-                "Loopback only: ",
-                asNum(lsum.loopback_only_count) ?? "?"
-              ] }),
-              /* @__PURE__ */ jsxs17("span", { children: [
-                "Unidentified wildcard: ",
-                asNum(lsum.unidentified_wildcard_count) ?? "?"
-              ] }),
-              /* @__PURE__ */ jsxs17("span", { className: "col-span-2 text-(--ui-text-tertiary)", children: [
-                "Permission-limited attribution (other UIDs):",
-                " ",
-                asNum(lsum.permission_limited_attribution_count) ?? "?"
-              ] })
-            ] }) : /* @__PURE__ */ jsx17("span", { className: "text-xs text-(--ui-text-tertiary)", children: "Listener exposure summary unavailable." })
-          ]
-        }
-      )
+    /* @__PURE__ */ jsxs19("div", { className: "grid grid-cols-1 gap-3 sm:grid-cols-2", children: [
+      /* @__PURE__ */ jsxs19("section", { "aria-label": "Kernel security posture", className: "fi-card flex flex-col gap-2 p-4", children: [
+        /* @__PURE__ */ jsxs19("div", { className: "flex items-center justify-between gap-2", children: [
+          /* @__PURE__ */ jsx21("span", { className: "fi-section-title", children: "Kernel Security Posture" }),
+          kernelObs ? /* @__PURE__ */ jsx21(AvailabilityBadge, { availability: kernelObs.availability }) : null
+        ] }),
+        kernel ? /* @__PURE__ */ jsxs19("div", { className: "flex flex-col gap-1 text-xs text-(--ui-text-secondary)", children: [
+          /* @__PURE__ */ jsxs19("span", { children: [
+            "Lockdown mode: ",
+            asStr(kernel.lockdown_mode) ?? "Unavailable"
+          ] }),
+          /* @__PURE__ */ jsxs19("span", { className: "font-mono", children: [
+            "kptr_restrict=",
+            asNum(kernel.kptr_restrict) ?? "?",
+            " \xB7 yama.ptrace_scope=",
+            asNum(kernel.yama_ptrace_scope) ?? "?",
+            " \xB7 unprivileged_bpf_disabled=",
+            asNum(kernel.unprivileged_bpf_disabled) ?? "?"
+          ] }),
+          /* @__PURE__ */ jsxs19("span", { children: [
+            "Security mounts: ",
+            asStrList(kernel.security_mounts).join(", ") || "None detected"
+          ] })
+        ] }) : /* @__PURE__ */ jsx21("span", { className: "text-xs text-(--ui-text-tertiary)", children: "Kernel security posture unavailable." })
+      ] }),
+      /* @__PURE__ */ jsxs19("section", { "aria-label": "Listener exposure summary", className: "fi-card flex flex-col gap-2 p-4", children: [
+        /* @__PURE__ */ jsxs19("div", { className: "flex items-center justify-between gap-2", children: [
+          /* @__PURE__ */ jsx21("span", { className: "fi-section-title", children: "Listening Socket Summary" }),
+          /* @__PURE__ */ jsx21(ActionButton, { intent: "secondary", size: "sm", onClick: onOpenNetwork, children: "Inspect in Network" })
+        ] }),
+        lsum ? /* @__PURE__ */ jsxs19("div", { className: "grid grid-cols-2 gap-1.5 text-xs tabular-nums text-(--ui-text-secondary)", children: [
+          /* @__PURE__ */ jsxs19("span", { children: [
+            "Total listeners: ",
+            asNum(lsum.total_listeners) ?? "?"
+          ] }),
+          /* @__PURE__ */ jsxs19("span", { children: [
+            "Known expected: ",
+            asNum(lsum.known_expected_count) ?? "?"
+          ] }),
+          /* @__PURE__ */ jsxs19("span", { children: [
+            "Loopback only: ",
+            asNum(lsum.loopback_only_count) ?? "?"
+          ] }),
+          /* @__PURE__ */ jsxs19("span", { children: [
+            "Unidentified wildcard: ",
+            asNum(lsum.unidentified_wildcard_count) ?? "?"
+          ] }),
+          /* @__PURE__ */ jsxs19("span", { className: "col-span-2 text-(--ui-text-tertiary)", children: [
+            "Permission-limited attribution (other UIDs):",
+            " ",
+            asNum(lsum.permission_limited_attribution_count) ?? "?"
+          ] })
+        ] }) : /* @__PURE__ */ jsx21("span", { className: "text-xs text-(--ui-text-tertiary)", children: "Listener exposure summary unavailable." })
+      ] })
     ] })
   ] });
 }
 
 // src/views/domains/ServicesView.tsx
-import { Badge as Badge8 } from "@hermes/plugin-sdk";
-import { Fragment as Fragment5, jsx as jsx18, jsxs as jsxs18 } from "react/jsx-runtime";
+import { Badge as Badge7 } from "@hermes/plugin-sdk";
+import { Fragment as Fragment5, jsx as jsx22, jsxs as jsxs20 } from "react/jsx-runtime";
 function ManagerCard({
   title,
   subtitle,
@@ -3070,63 +4056,56 @@ function ManagerCard({
 }) {
   const val = asObj(obs?.value);
   const failedCount = asNum(val?.failed_count);
-  return /* @__PURE__ */ jsxs18(
-    "section",
-    {
-      "aria-label": title,
-      className: "flex flex-col gap-3 rounded-lg border border-(--ui-border) p-4",
-      children: [
-        /* @__PURE__ */ jsxs18("div", { className: "flex flex-wrap items-center justify-between gap-2", children: [
-          /* @__PURE__ */ jsxs18("div", { className: "flex flex-col gap-0.5", children: [
-            /* @__PURE__ */ jsx18("span", { className: "text-sm font-medium text-(--ui-text-primary)", children: title }),
-            /* @__PURE__ */ jsx18("span", { className: "text-xs text-(--ui-text-tertiary)", children: subtitle })
-          ] }),
-          obs ? /* @__PURE__ */ jsx18(AvailabilityBadge, { availability: obs.availability, reason: obs.availability_reason }) : /* @__PURE__ */ jsx18(AvailabilityBadge, { availability: "unknown" })
-        ] }),
-        val ? /* @__PURE__ */ jsxs18(Fragment5, { children: [
-          /* @__PURE__ */ jsxs18("div", { className: "grid grid-cols-2 gap-2 sm:grid-cols-3", children: [
-            /* @__PURE__ */ jsx18(MetricCard, { label: "Manager State", value: asStr(val.manager_state) ?? "unknown", mono: true }),
-            /* @__PURE__ */ jsx18(
-              MetricCard,
-              {
-                label: "Running Units",
-                value: asNum(val.running_count) !== null ? String(asNum(val.running_count)) : "Unavailable"
-              }
-            ),
-            /* @__PURE__ */ jsx18(
-              MetricCard,
-              {
-                label: "Failed Units",
-                value: failedCount !== null ? String(failedCount) : "Unavailable"
-              }
-            ),
-            /* @__PURE__ */ jsx18(
-              MetricCard,
-              {
-                label: "Loaded Units",
-                value: asNum(val.loaded_count) !== null ? String(asNum(val.loaded_count)) : "Unavailable"
-              }
-            ),
-            /* @__PURE__ */ jsx18(
-              MetricCard,
-              {
-                label: "Active Units",
-                value: asNum(val.active_count) !== null ? String(asNum(val.active_count)) : "Unavailable"
-              }
-            ),
-            /* @__PURE__ */ jsx18(
-              MetricCard,
-              {
-                label: "Service Units",
-                value: asNum(val.service_count) !== null ? String(asNum(val.service_count)) : "Unavailable"
-              }
-            )
-          ] }),
-          extraLine ? /* @__PURE__ */ jsx18("div", { className: "text-xs text-(--ui-text-secondary)", children: extraLine }) : null
-        ] }) : /* @__PURE__ */ jsx18("span", { className: "text-xs text-(--ui-text-tertiary)", children: obs?.availability_reason ?? "Manager summary unavailable." })
-      ]
-    }
-  );
+  return /* @__PURE__ */ jsxs20("section", { "aria-label": title, className: "fi-card flex flex-col gap-3 p-4", children: [
+    /* @__PURE__ */ jsxs20("div", { className: "flex flex-wrap items-center justify-between gap-2", children: [
+      /* @__PURE__ */ jsxs20("div", { className: "flex flex-col gap-0.5", children: [
+        /* @__PURE__ */ jsx22("span", { className: "text-sm font-medium text-(--ui-text-primary)", children: title }),
+        /* @__PURE__ */ jsx22("span", { className: "text-xs text-(--ui-text-tertiary)", children: subtitle })
+      ] }),
+      obs ? /* @__PURE__ */ jsx22(AvailabilityBadge, { availability: obs.availability, reason: obs.availability_reason }) : /* @__PURE__ */ jsx22(AvailabilityBadge, { availability: "unknown" })
+    ] }),
+    val ? /* @__PURE__ */ jsxs20(Fragment5, { children: [
+      /* @__PURE__ */ jsxs20("div", { className: "grid grid-cols-2 gap-2 sm:grid-cols-3", children: [
+        /* @__PURE__ */ jsx22(MetricCard, { label: "Manager State", value: asStr(val.manager_state) ?? "unknown", mono: true }),
+        /* @__PURE__ */ jsx22(
+          MetricCard,
+          {
+            label: "Running Units",
+            value: asNum(val.running_count) !== null ? String(asNum(val.running_count)) : "Unavailable"
+          }
+        ),
+        /* @__PURE__ */ jsx22(
+          MetricCard,
+          {
+            label: "Failed Units",
+            value: failedCount !== null ? String(failedCount) : "Unavailable"
+          }
+        ),
+        /* @__PURE__ */ jsx22(
+          MetricCard,
+          {
+            label: "Loaded Units",
+            value: asNum(val.loaded_count) !== null ? String(asNum(val.loaded_count)) : "Unavailable"
+          }
+        ),
+        /* @__PURE__ */ jsx22(
+          MetricCard,
+          {
+            label: "Active Units",
+            value: asNum(val.active_count) !== null ? String(asNum(val.active_count)) : "Unavailable"
+          }
+        ),
+        /* @__PURE__ */ jsx22(
+          MetricCard,
+          {
+            label: "Service Units",
+            value: asNum(val.service_count) !== null ? String(asNum(val.service_count)) : "Unavailable"
+          }
+        )
+      ] }),
+      extraLine ? /* @__PURE__ */ jsx22("div", { className: "text-xs text-(--ui-text-secondary)", children: extraLine }) : null
+    ] }) : /* @__PURE__ */ jsx22("span", { className: "text-xs text-(--ui-text-tertiary)", children: obs?.availability_reason ?? "Manager summary unavailable." })
+  ] });
 }
 function ServicesView({ observations, systemdProbe }) {
   const sysObs = findObservation(observations, "systemd_manager:system");
@@ -3134,7 +4113,7 @@ function ServicesView({ observations, systemdProbe }) {
   const attrObs = findObservation(observations, "process_attribution");
   const failedUnitObs = filterObservationsByPrefix(observations, "systemd_failed_unit:");
   if (observations.length === 0 && !systemdProbe) {
-    return /* @__PURE__ */ jsx18(
+    return /* @__PURE__ */ jsx22(
       StateBanner,
       {
         kind: "empty",
@@ -3144,9 +4123,9 @@ function ServicesView({ observations, systemdProbe }) {
     );
   }
   const hermesSummary = systemdProbe?.hermes_gateway_active_state ? `hermes-gateway.service: ${systemdProbe.hermes_gateway_active_state} (${systemdProbe.hermes_gateway_sub_state ?? "unknown"})` : null;
-  return /* @__PURE__ */ jsxs18("div", { className: "flex flex-col gap-4", children: [
-    /* @__PURE__ */ jsxs18("div", { className: "grid grid-cols-1 gap-3 lg:grid-cols-2", children: [
-      /* @__PURE__ */ jsx18(
+  return /* @__PURE__ */ jsxs20("div", { className: "flex flex-col gap-4", children: [
+    /* @__PURE__ */ jsxs20("div", { className: "grid grid-cols-1 gap-3 lg:grid-cols-2", children: [
+      /* @__PURE__ */ jsx22(
         ManagerCard,
         {
           title: "System Service Manager",
@@ -3154,7 +4133,7 @@ function ServicesView({ observations, systemdProbe }) {
           obs: sysObs
         }
       ),
-      /* @__PURE__ */ jsx18(
+      /* @__PURE__ */ jsx22(
         ManagerCard,
         {
           title: "Current User Service Manager",
@@ -3164,48 +4143,48 @@ function ServicesView({ observations, systemdProbe }) {
         }
       )
     ] }),
-    /* @__PURE__ */ jsxs18("section", { "aria-label": "Failed systemd units", className: "flex flex-col gap-2.5", children: [
-      /* @__PURE__ */ jsxs18("h3", { className: "text-xs font-medium uppercase tracking-wide text-(--ui-text-tertiary)", children: [
+    /* @__PURE__ */ jsxs20("section", { "aria-label": "Failed systemd units", className: "flex flex-col gap-2.5", children: [
+      /* @__PURE__ */ jsxs20("h3", { className: "fi-section-title", children: [
         "Failed Units (",
         failedUnitObs.length,
         ")"
       ] }),
-      failedUnitObs.length === 0 ? /* @__PURE__ */ jsx18(
+      failedUnitObs.length === 0 ? /* @__PURE__ */ jsx22(
         StateBanner,
         {
           kind: "empty",
           title: "No failed system or user units",
           message: "Both system and current-user systemd managers report zero failed units. Service controls are disabled in strictly read-only M1."
         }
-      ) : /* @__PURE__ */ jsx18("div", { className: "flex flex-col gap-2", children: failedUnitObs.map((obs) => {
+      ) : /* @__PURE__ */ jsx22("div", { className: "flex flex-col gap-2", children: failedUnitObs.map((obs) => {
         const u = asObj(obs.value);
         const name = asStr(u?.name) ?? obs.feature;
         const scope = asStr(u?.scope) ?? "unknown";
-        return /* @__PURE__ */ jsxs18(
+        return /* @__PURE__ */ jsxs20(
           "div",
           {
-            className: "flex flex-wrap items-center justify-between gap-2 rounded-lg border border-(--ui-border) p-3",
+            className: "fi-card flex flex-wrap items-center justify-between gap-2 p-3.5",
             children: [
-              /* @__PURE__ */ jsxs18("div", { className: "flex flex-col gap-0.5", children: [
-                /* @__PURE__ */ jsxs18("div", { className: "flex items-center gap-2", children: [
-                  /* @__PURE__ */ jsx18("span", { className: "font-mono text-xs font-semibold text-(--ui-text-primary)", children: name }),
-                  /* @__PURE__ */ jsx18(Badge8, { variant: "default", children: scope }),
-                  /* @__PURE__ */ jsxs18(Badge8, { variant: "default", children: [
+              /* @__PURE__ */ jsxs20("div", { className: "flex flex-col gap-0.5", children: [
+                /* @__PURE__ */ jsxs20("div", { className: "flex items-center gap-2", children: [
+                  /* @__PURE__ */ jsx22("span", { className: "font-mono text-xs font-semibold text-(--ui-text-primary)", children: name }),
+                  /* @__PURE__ */ jsx22(Badge7, { variant: "default", children: scope }),
+                  /* @__PURE__ */ jsxs20(Badge7, { variant: "default", children: [
                     asStr(u?.active_state) ?? "failed",
                     "/",
                     asStr(u?.sub_state) ?? "failed"
                   ] })
                 ] }),
-                asStr(u?.description) ? /* @__PURE__ */ jsx18("span", { className: "text-xs text-(--ui-text-secondary)", children: asStr(u?.description) }) : null
+                asStr(u?.description) ? /* @__PURE__ */ jsx22("span", { className: "text-xs text-(--ui-text-secondary)", children: asStr(u?.description) }) : null
               ] }),
-              /* @__PURE__ */ jsx18("span", { className: "font-mono text-xs text-(--ui-text-tertiary)", children: obs.provenance })
+              /* @__PURE__ */ jsx22("span", { className: "font-mono text-xs text-(--ui-text-tertiary)", children: obs.provenance })
             ]
           },
           obs.observation_id
         );
       }) })
     ] }),
-    attrObs && attrObs.availability === "permission_limited" ? /* @__PURE__ */ jsx18(
+    attrObs && attrObs.availability === "permission_limited" ? /* @__PURE__ */ jsx22(
       StateBanner,
       {
         kind: "permission_limited",
@@ -3217,8 +4196,8 @@ function ServicesView({ observations, systemdProbe }) {
 }
 
 // src/views/domains/StorageView.tsx
-import { Badge as Badge9 } from "@hermes/plugin-sdk";
-import { jsx as jsx19, jsxs as jsxs19 } from "react/jsx-runtime";
+import { Badge as Badge8 } from "@hermes/plugin-sdk";
+import { jsx as jsx23, jsxs as jsxs21 } from "react/jsx-runtime";
 function toNvmeSeverity(classification) {
   if (classification === "healthy" || classification === "attention" || classification === "warning" || classification === "critical") {
     return classification;
@@ -3232,7 +4211,7 @@ function StorageView({ observations }) {
   const snapperObs = findObservation(observations, "snapper_snapshots");
   const btrfsObs = findObservation(observations, "btrfs_chunk_detail");
   if (observations.length === 0) {
-    return /* @__PURE__ */ jsx19(
+    return /* @__PURE__ */ jsx23(
       StateBanner,
       {
         kind: "empty",
@@ -3243,10 +4222,10 @@ function StorageView({ observations }) {
   }
   const snapperVal = asObj(snapperObs?.value);
   const snapperConfigs = asArr(snapperVal?.configs).map(asObj).filter((c) => c !== null);
-  return /* @__PURE__ */ jsxs19("div", { className: "flex flex-col gap-4", children: [
-    /* @__PURE__ */ jsxs19("section", { "aria-label": "Physical NVMe drive health", className: "flex flex-col gap-2.5", children: [
-      /* @__PURE__ */ jsx19("h3", { className: "text-xs font-medium uppercase tracking-wide text-(--ui-text-tertiary)", children: "Physical NVMe Health (UDisks2 Read-Only SMART)" }),
-      nvmeObsList.length > 0 ? /* @__PURE__ */ jsx19("div", { className: "flex flex-col gap-3", children: nvmeObsList.map((obs) => {
+  return /* @__PURE__ */ jsxs21("div", { className: "flex flex-col gap-4", children: [
+    /* @__PURE__ */ jsxs21("section", { "aria-label": "Physical NVMe drive health", className: "flex flex-col gap-2.5", children: [
+      /* @__PURE__ */ jsx23("h3", { className: "fi-section-title", children: "Physical NVMe Health (UDisks2 Read-Only SMART)" }),
+      nvmeObsList.length > 0 ? /* @__PURE__ */ jsx23("div", { className: "flex flex-col gap-3", children: nvmeObsList.map((obs) => {
         const val = asObj(obs.value);
         const smart = asObj(val?.smart);
         const health = asObj(val?.health);
@@ -3255,80 +4234,73 @@ function StorageView({ observations }) {
         const warnings = asStrList(smart?.critical_warnings);
         const mediaErrors = asNum(smart?.media_errors);
         const healthNotes = asStrList(health?.notes);
-        return /* @__PURE__ */ jsxs19(
-          "div",
-          {
-            className: "flex flex-col gap-3 rounded-lg border border-(--ui-border) p-4",
-            children: [
-              /* @__PURE__ */ jsxs19("div", { className: "flex flex-wrap items-center justify-between gap-2", children: [
-                /* @__PURE__ */ jsxs19("div", { className: "flex flex-wrap items-center gap-2", children: [
-                  /* @__PURE__ */ jsx19("span", { className: "text-sm font-medium text-(--ui-text-primary)", children: model }),
-                  /* @__PURE__ */ jsx19(SeverityBadge, { severity: toNvmeSeverity(cls) })
-                ] }),
-                /* @__PURE__ */ jsx19(
-                  AvailabilityBadge,
-                  {
-                    availability: obs.availability,
-                    reason: obs.availability_reason
-                  }
-                )
-              ] }),
-              /* @__PURE__ */ jsxs19("div", { className: "grid grid-cols-2 gap-2.5 sm:grid-cols-4", children: [
-                /* @__PURE__ */ jsx19(
-                  MetricCard,
-                  {
-                    label: "Temperature",
-                    value: formatTempC(smart?.temperature_c),
-                    subtext: asNum(smart?.warning_temp_c) !== null ? `Warn >= ${formatTempC(smart?.warning_temp_c)}` : null
-                  }
-                ),
-                /* @__PURE__ */ jsx19(
-                  MetricCard,
-                  {
-                    label: "Estimated Wear",
-                    value: asNum(smart?.percent_used) !== null ? `${asNum(smart?.percent_used)}% used` : "Unavailable"
-                  }
-                ),
-                /* @__PURE__ */ jsx19(
-                  MetricCard,
-                  {
-                    label: "Available Spare",
-                    value: asNum(smart?.available_spare_percent) !== null ? `${asNum(smart?.available_spare_percent)}%` : "Unavailable",
-                    subtext: asNum(smart?.spare_threshold_percent) !== null ? `Threshold: ${asNum(smart?.spare_threshold_percent)}%` : null
-                  }
-                ),
-                /* @__PURE__ */ jsx19(
-                  MetricCard,
-                  {
-                    label: "Media Errors",
-                    value: mediaErrors !== null ? String(mediaErrors) : "Unavailable",
-                    subtext: mediaErrors !== null && mediaErrors > 0 && cls === "attention" ? "Historical counter only (not critical alone)" : `Critical flags: ${warnings.length === 0 ? "None" : warnings.join(", ")}`
-                  }
-                )
-              ] }),
-              /* @__PURE__ */ jsxs19("div", { className: "flex flex-wrap items-center gap-3 font-mono text-xs text-(--ui-text-tertiary)", children: [
-                /* @__PURE__ */ jsxs19("span", { children: [
-                  "Power-on hours:",
-                  " ",
-                  asNum(smart?.power_on_hours) !== null ? asNum(smart?.power_on_hours) : "Unavailable"
-                ] }),
-                /* @__PURE__ */ jsx19("span", { children: "\xB7" }),
-                /* @__PURE__ */ jsxs19("span", { children: [
-                  "Read: ",
-                  formatBytes(asNum(smart?.total_data_read_bytes))
-                ] }),
-                /* @__PURE__ */ jsx19("span", { children: "\xB7" }),
-                /* @__PURE__ */ jsxs19("span", { children: [
-                  "Written: ",
-                  formatBytes(asNum(smart?.total_data_written_bytes))
-                ] })
-              ] }),
-              healthNotes.length > 0 ? /* @__PURE__ */ jsx19("p", { className: "text-xs text-(--ui-text-secondary)", children: healthNotes.join(" \xB7 ") }) : null
-            ]
-          },
-          obs.observation_id
-        );
-      }) }) : /* @__PURE__ */ jsx19(
+        return /* @__PURE__ */ jsxs21("div", { className: "fi-card flex flex-col gap-3.5 p-4", children: [
+          /* @__PURE__ */ jsxs21("div", { className: "flex flex-wrap items-center justify-between gap-2", children: [
+            /* @__PURE__ */ jsxs21("div", { className: "flex flex-wrap items-center gap-2", children: [
+              /* @__PURE__ */ jsx23("span", { className: "text-sm font-medium text-(--ui-text-primary)", children: model }),
+              /* @__PURE__ */ jsx23(SeverityBadge, { severity: toNvmeSeverity(cls) })
+            ] }),
+            /* @__PURE__ */ jsx23(
+              AvailabilityBadge,
+              {
+                availability: obs.availability,
+                reason: obs.availability_reason
+              }
+            )
+          ] }),
+          /* @__PURE__ */ jsxs21("div", { className: "grid grid-cols-2 gap-2.5 sm:grid-cols-4", children: [
+            /* @__PURE__ */ jsx23(
+              MetricCard,
+              {
+                label: "Temperature",
+                value: formatTempC(smart?.temperature_c),
+                subtext: asNum(smart?.warning_temp_c) !== null ? `Warn >= ${formatTempC(smart?.warning_temp_c)}` : null
+              }
+            ),
+            /* @__PURE__ */ jsx23(
+              MetricCard,
+              {
+                label: "Estimated Wear",
+                value: asNum(smart?.percent_used) !== null ? `${asNum(smart?.percent_used)}% used` : "Unavailable"
+              }
+            ),
+            /* @__PURE__ */ jsx23(
+              MetricCard,
+              {
+                label: "Available Spare",
+                value: asNum(smart?.available_spare_percent) !== null ? `${asNum(smart?.available_spare_percent)}%` : "Unavailable",
+                subtext: asNum(smart?.spare_threshold_percent) !== null ? `Threshold: ${asNum(smart?.spare_threshold_percent)}%` : null
+              }
+            ),
+            /* @__PURE__ */ jsx23(
+              MetricCard,
+              {
+                label: "Media Errors",
+                value: mediaErrors !== null ? String(mediaErrors) : "Unavailable",
+                subtext: mediaErrors !== null && mediaErrors > 0 && cls === "attention" ? "Historical counter only (not critical alone)" : `Critical flags: ${warnings.length === 0 ? "None" : warnings.join(", ")}`
+              }
+            )
+          ] }),
+          /* @__PURE__ */ jsxs21("div", { className: "flex flex-wrap items-center gap-3 font-mono text-xs text-(--ui-text-tertiary)", children: [
+            /* @__PURE__ */ jsxs21("span", { children: [
+              "Power-on hours:",
+              " ",
+              asNum(smart?.power_on_hours) !== null ? asNum(smart?.power_on_hours) : "Unavailable"
+            ] }),
+            /* @__PURE__ */ jsx23("span", { children: "\xB7" }),
+            /* @__PURE__ */ jsxs21("span", { children: [
+              "Read: ",
+              formatBytes(asNum(smart?.total_data_read_bytes))
+            ] }),
+            /* @__PURE__ */ jsx23("span", { children: "\xB7" }),
+            /* @__PURE__ */ jsxs21("span", { children: [
+              "Written: ",
+              formatBytes(asNum(smart?.total_data_written_bytes))
+            ] })
+          ] }),
+          healthNotes.length > 0 ? /* @__PURE__ */ jsx23("p", { className: "text-xs text-(--ui-text-secondary)", children: healthNotes.join(" \xB7 ") }) : null
+        ] }, obs.observation_id);
+      }) }) : /* @__PURE__ */ jsx23(
         StateBanner,
         {
           kind: "empty",
@@ -3337,13 +4309,13 @@ function StorageView({ observations }) {
         }
       )
     ] }),
-    /* @__PURE__ */ jsxs19("section", { "aria-label": "Filesystem capacity and mounts", className: "flex flex-col gap-2.5", children: [
-      /* @__PURE__ */ jsxs19("h3", { className: "text-xs font-medium uppercase tracking-wide text-(--ui-text-tertiary)", children: [
+    /* @__PURE__ */ jsxs21("section", { "aria-label": "Filesystem capacity and mounts", className: "flex flex-col gap-2.5", children: [
+      /* @__PURE__ */ jsxs21("h3", { className: "fi-section-title", children: [
         "Filesystem Mounts (",
         mountObsList.length,
         ")"
       ] }),
-      mountObsList.length > 0 ? /* @__PURE__ */ jsx19("div", { className: "flex flex-col gap-2.5", children: mountObsList.map((obs) => {
+      mountObsList.length > 0 ? /* @__PURE__ */ jsx23("div", { className: "flex flex-col gap-2.5", children: mountObsList.map((obs) => {
         const m = asObj(obs.value);
         const mp = asStr(m?.mountpoint) ?? obs.feature.slice("mount_usage:".length);
         const fstype = asStr(m?.fstype) ?? "unknown";
@@ -3352,31 +4324,24 @@ function StorageView({ observations }) {
         const usedBytes = asNum(m?.used_bytes);
         const totalBytes = asNum(m?.total_bytes);
         const availBytes = asNum(m?.available_bytes);
-        return /* @__PURE__ */ jsxs19(
-          "div",
-          {
-            className: "flex flex-col gap-2 rounded-lg border border-(--ui-border) p-3.5",
-            children: [
-              /* @__PURE__ */ jsxs19("div", { className: "flex flex-wrap items-center justify-between gap-2", children: [
-                /* @__PURE__ */ jsxs19("div", { className: "flex items-center gap-2", children: [
-                  /* @__PURE__ */ jsx19("span", { className: "font-mono text-xs font-semibold text-(--ui-text-primary)", children: mp }),
-                  /* @__PURE__ */ jsx19(Badge9, { variant: "default", children: fstype })
-                ] }),
-                /* @__PURE__ */ jsx19("span", { className: "font-mono text-xs text-(--ui-text-tertiary)", children: device })
-              ] }),
-              usedPct !== null ? /* @__PURE__ */ jsx19(
-                ProgressBar,
-                {
-                  label: `${formatBytes(usedBytes)} used of ${formatBytes(totalBytes)}`,
-                  value: usedPct,
-                  valueText: `${usedPct.toFixed(1)}% (${formatBytes(availBytes)} free)`
-                }
-              ) : /* @__PURE__ */ jsx19("span", { className: "text-xs text-(--ui-text-tertiary)", children: "Capacity unavailable" })
-            ]
-          },
-          obs.observation_id
-        );
-      }) }) : /* @__PURE__ */ jsx19(
+        return /* @__PURE__ */ jsxs21("div", { className: "fi-card flex flex-col gap-2 p-4", children: [
+          /* @__PURE__ */ jsxs21("div", { className: "flex flex-wrap items-center justify-between gap-2", children: [
+            /* @__PURE__ */ jsxs21("div", { className: "flex items-center gap-2", children: [
+              /* @__PURE__ */ jsx23("span", { className: "font-mono text-xs font-semibold text-(--ui-text-primary)", children: mp }),
+              /* @__PURE__ */ jsx23(Badge8, { variant: "default", children: fstype })
+            ] }),
+            /* @__PURE__ */ jsx23("span", { className: "font-mono text-xs text-(--ui-text-tertiary)", children: device })
+          ] }),
+          usedPct !== null ? /* @__PURE__ */ jsx23(
+            ProgressBar,
+            {
+              label: `${formatBytes(usedBytes)} used of ${formatBytes(totalBytes)}`,
+              value: usedPct,
+              valueText: `${usedPct.toFixed(1)}% (${formatBytes(availBytes)} free)`
+            }
+          ) : /* @__PURE__ */ jsx23("span", { className: "text-xs text-(--ui-text-tertiary)", children: "Capacity unavailable" })
+        ] }, obs.observation_id);
+      }) }) : /* @__PURE__ */ jsx23(
         StateBanner,
         {
           kind: "empty",
@@ -3385,13 +4350,13 @@ function StorageView({ observations }) {
         }
       )
     ] }),
-    /* @__PURE__ */ jsxs19("section", { "aria-label": "Snapshot and Btrfs visibility", className: "flex flex-col gap-2.5", children: [
-      /* @__PURE__ */ jsx19("h3", { className: "text-xs font-medium uppercase tracking-wide text-(--ui-text-tertiary)", children: "Snapshot & Btrfs Visibility" }),
-      /* @__PURE__ */ jsxs19("div", { className: "grid grid-cols-1 gap-3 sm:grid-cols-2", children: [
-        /* @__PURE__ */ jsxs19("div", { className: "flex flex-col gap-2 rounded-lg border border-(--ui-border) p-3.5", children: [
-          /* @__PURE__ */ jsxs19("div", { className: "flex items-center justify-between gap-2", children: [
-            /* @__PURE__ */ jsx19("span", { className: "text-xs font-medium text-(--ui-text-primary)", children: "Snapper Snapshots" }),
-            snapperObs ? /* @__PURE__ */ jsx19(
+    /* @__PURE__ */ jsxs21("section", { "aria-label": "Snapshot and Btrfs visibility", className: "flex flex-col gap-2.5", children: [
+      /* @__PURE__ */ jsx23("h3", { className: "fi-section-title", children: "Snapshot & Btrfs Visibility" }),
+      /* @__PURE__ */ jsxs21("div", { className: "grid grid-cols-1 gap-3 sm:grid-cols-2", children: [
+        /* @__PURE__ */ jsxs21("div", { className: "fi-card flex flex-col gap-2 p-4", children: [
+          /* @__PURE__ */ jsxs21("div", { className: "flex items-center justify-between gap-2", children: [
+            /* @__PURE__ */ jsx23("span", { className: "text-xs font-medium text-(--ui-text-primary)", children: "Snapper Snapshots" }),
+            snapperObs ? /* @__PURE__ */ jsx23(
               AvailabilityBadge,
               {
                 availability: snapperObs.availability,
@@ -3399,17 +4364,17 @@ function StorageView({ observations }) {
               }
             ) : null
           ] }),
-          snapperConfigs.length > 0 ? /* @__PURE__ */ jsxs19("div", { className: "text-xs text-(--ui-text-secondary)", children: [
+          snapperConfigs.length > 0 ? /* @__PURE__ */ jsxs21("div", { className: "text-xs text-(--ui-text-secondary)", children: [
             "Configs:",
             " ",
             snapperConfigs.map((c) => `${asStr(c.config_name) ?? "?"} -> ${asStr(c.subvolume) ?? "?"}`).join(", ")
           ] }) : null,
-          /* @__PURE__ */ jsx19("div", { className: "text-xs text-(--ui-text-tertiary)", children: snapperObs?.availability === "permission_limited" ? "Snapshot count: Unavailable (permission-limited \u2014 not zero)." : snapperObs?.availability_reason ?? "Snapshot status reported by org.opensuse.Snapper." })
+          /* @__PURE__ */ jsx23("div", { className: "text-xs text-(--ui-text-tertiary)", children: snapperObs?.availability === "permission_limited" ? "Snapshot count: Unavailable (permission-limited \u2014 not zero)." : snapperObs?.availability_reason ?? "Snapshot status reported by org.opensuse.Snapper." })
         ] }),
-        btrfsObs ? /* @__PURE__ */ jsxs19("div", { className: "flex flex-col gap-2 rounded-lg border border-(--ui-border) p-3.5", children: [
-          /* @__PURE__ */ jsxs19("div", { className: "flex items-center justify-between gap-2", children: [
-            /* @__PURE__ */ jsx19("span", { className: "text-xs font-medium text-(--ui-text-primary)", children: "Btrfs Chunk Allocation" }),
-            /* @__PURE__ */ jsx19(
+        btrfsObs ? /* @__PURE__ */ jsxs21("div", { className: "fi-card flex flex-col gap-2 p-4", children: [
+          /* @__PURE__ */ jsxs21("div", { className: "flex items-center justify-between gap-2", children: [
+            /* @__PURE__ */ jsx23("span", { className: "text-xs font-medium text-(--ui-text-primary)", children: "Btrfs Chunk Allocation" }),
+            /* @__PURE__ */ jsx23(
               AvailabilityBadge,
               {
                 availability: btrfsObs.availability,
@@ -3417,7 +4382,7 @@ function StorageView({ observations }) {
               }
             )
           ] }),
-          /* @__PURE__ */ jsx19("div", { className: "text-xs text-(--ui-text-tertiary)", children: btrfsObs.availability_reason ?? "Detailed Btrfs chunk allocation requires privileged root ioctl." })
+          /* @__PURE__ */ jsx23("div", { className: "text-xs text-(--ui-text-tertiary)", children: btrfsObs.availability_reason ?? "Detailed Btrfs chunk allocation requires privileged root ioctl." })
         ] }) : null
       ] })
     ] })
@@ -3425,10 +4390,10 @@ function StorageView({ observations }) {
 }
 
 // src/views/DomainsView.tsx
-import { Fragment as Fragment6, jsx as jsx20, jsxs as jsxs20 } from "react/jsx-runtime";
+import { Fragment as Fragment6, jsx as jsx24, jsxs as jsxs22 } from "react/jsx-runtime";
 function renderDomainError(error, onRetry) {
   if (error instanceof ApiClientError && error.kind === "daemon_offline") {
-    return /* @__PURE__ */ jsx20(
+    return /* @__PURE__ */ jsx24(
       StateBanner,
       {
         kind: "daemon_offline",
@@ -3439,7 +4404,7 @@ function renderDomainError(error, onRetry) {
       }
     );
   }
-  return /* @__PURE__ */ jsx20(
+  return /* @__PURE__ */ jsx24(
     StateBanner,
     {
       kind: "error",
@@ -3474,13 +4439,13 @@ function DomainsView({
       void journalProbeQuery.refetch();
     }
   };
-  return /* @__PURE__ */ jsxs20("div", { className: "flex flex-col gap-4", children: [
-    /* @__PURE__ */ jsx20("nav", { "aria-label": "Select intelligence domain", children: /* @__PURE__ */ jsx20("div", { role: "tablist", "aria-label": "Intelligence domains", className: "flex flex-wrap items-center gap-1.5", children: ALL_DOMAINS.map((dom) => {
+  return /* @__PURE__ */ jsxs22("div", { className: "flex flex-col gap-4", children: [
+    /* @__PURE__ */ jsx24("nav", { "aria-label": "Select intelligence domain", children: /* @__PURE__ */ jsx24("div", { role: "tablist", "aria-label": "Intelligence domains", className: "fi-tabbar", children: ALL_DOMAINS.map((dom) => {
       const meta = DOMAIN_META[dom];
       const active = selectedDomain === dom;
       const domSeverity = systemHealth?.domains[dom]?.severity ?? "unknown";
       const sevMeta = getSeverityMeta(domSeverity);
-      return /* @__PURE__ */ jsxs20(
+      return /* @__PURE__ */ jsxs22(
         "button",
         {
           type: "button",
@@ -3489,16 +4454,17 @@ function DomainsView({
           "aria-selected": active,
           "aria-controls": `fi-domain-panel-${dom}`,
           onClick: () => onSelectDomain(dom),
-          className: `inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1 text-xs font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--ui-text-primary) ${active ? "border-(--ui-text-primary) text-(--ui-text-primary)" : "border-(--ui-border) text-(--ui-text-secondary) hover:text-(--ui-text-primary)"}`,
+          className: "fi-tab",
           children: [
-            /* @__PURE__ */ jsx20(StatusDot7, { tone: sevMeta.tone }),
-            /* @__PURE__ */ jsx20("span", { children: meta.label })
+            /* @__PURE__ */ jsx24(StatusDot7, { tone: sevMeta.tone }),
+            /* @__PURE__ */ jsx24(DomainIcon, { domain: dom, size: 13 }),
+            /* @__PURE__ */ jsx24("span", { children: meta.label })
           ]
         },
         dom
       );
     }) }) }),
-    /* @__PURE__ */ jsxs20(
+    /* @__PURE__ */ jsxs22(
       "div",
       {
         role: "tabpanel",
@@ -3507,15 +4473,15 @@ function DomainsView({
         className: "flex flex-col gap-4",
         children: [
           error ? renderDomainError(error, handleRetry) : null,
-          isInitialLoading ? /* @__PURE__ */ jsx20(
+          isInitialLoading ? /* @__PURE__ */ jsx24(
             StateBanner,
             {
               kind: "loading",
               title: `Loading ${DOMAIN_META[selectedDomain].label} intelligence...`,
               message: "Fetching cached domain health assessment and normalized observations."
             }
-          ) : /* @__PURE__ */ jsxs20(Fragment6, { children: [
-            /* @__PURE__ */ jsx20(
+          ) : /* @__PURE__ */ jsxs22(Fragment6, { children: [
+            /* @__PURE__ */ jsx24(
               DomainHeader,
               {
                 domain: selectedDomain,
@@ -3524,7 +4490,7 @@ function DomainsView({
                 onBackToOverview
               }
             ),
-            assessment?.stale || collectorInfo?.freshness?.stale ? /* @__PURE__ */ jsx20(
+            assessment?.stale || collectorInfo?.freshness?.stale ? /* @__PURE__ */ jsx24(
               StateBanner,
               {
                 kind: "stale",
@@ -3532,27 +4498,27 @@ function DomainsView({
                 message: "Last successful collection exceeded the configured freshness window."
               }
             ) : null,
-            selectedDomain === "hardware" ? /* @__PURE__ */ jsx20(HardwareView, { observations, hostMetrics: overview?.host_metrics ?? null }) : selectedDomain === "power" ? /* @__PURE__ */ jsx20(PowerView, { observations }) : selectedDomain === "storage" ? /* @__PURE__ */ jsx20(StorageView, { observations }) : selectedDomain === "network" ? /* @__PURE__ */ jsx20(NetworkView, { observations }) : selectedDomain === "security" ? /* @__PURE__ */ jsx20(
+            selectedDomain === "hardware" ? /* @__PURE__ */ jsx24(HardwareView, { observations, hostMetrics: overview?.host_metrics ?? null }) : selectedDomain === "power" ? /* @__PURE__ */ jsx24(PowerView, { observations }) : selectedDomain === "storage" ? /* @__PURE__ */ jsx24(StorageView, { observations }) : selectedDomain === "network" ? /* @__PURE__ */ jsx24(NetworkView, { observations }) : selectedDomain === "security" ? /* @__PURE__ */ jsx24(
               SecurityView,
               {
                 observations,
                 journalProbe: journalProbeQuery.data,
                 onOpenNetwork: () => onSelectDomain("network")
               }
-            ) : /* @__PURE__ */ jsx20(
+            ) : /* @__PURE__ */ jsx24(
               ServicesView,
               {
                 observations,
                 systemdProbe: overview?.systemd_probe ?? null
               }
             ),
-            observations.length > 0 ? /* @__PURE__ */ jsxs20("details", { className: "rounded-lg border border-(--ui-border) p-3.5", children: [
-              /* @__PURE__ */ jsxs20("summary", { className: "cursor-pointer text-xs font-medium text-(--ui-text-secondary) hover:text-(--ui-text-primary)", children: [
+            observations.length > 0 ? /* @__PURE__ */ jsxs22("details", { className: "fi-card p-4", children: [
+              /* @__PURE__ */ jsxs22("summary", { className: "cursor-pointer text-xs font-medium text-(--fi-text-secondary) hover:text-(--fi-text-primary)", children: [
                 "Underlying Normalized Observations (",
                 observations.length,
                 ")"
               ] }),
-              /* @__PURE__ */ jsx20("div", { className: "mt-3 flex flex-col gap-2", children: observations.map((obs) => /* @__PURE__ */ jsx20(ObservationCard, { observation: obs }, obs.observation_id)) })
+              /* @__PURE__ */ jsx24("div", { className: "mt-3 flex flex-col gap-2", children: observations.map((obs) => /* @__PURE__ */ jsx24(ObservationCard, { observation: obs }, obs.observation_id)) })
             ] }) : null
           ] })
         ]
@@ -3562,12 +4528,12 @@ function DomainsView({
 }
 
 // src/views/IncidentsView.tsx
-import { Badge as Badge12, Button as Button9 } from "@hermes/plugin-sdk";
+import { Badge as Badge11 } from "@hermes/plugin-sdk";
 import { useMemo as useMemo3, useState as useState2 } from "react";
 
 // src/components/IncidentCard.tsx
-import { Badge as Badge10 } from "@hermes/plugin-sdk";
-import { jsx as jsx21, jsxs as jsxs21 } from "react/jsx-runtime";
+import { Badge as Badge9 } from "@hermes/plugin-sdk";
+import { jsx as jsx25, jsxs as jsxs23 } from "react/jsx-runtime";
 function formatIncidentStatusLabel(status) {
   switch (status) {
     case "active":
@@ -3580,25 +4546,28 @@ function formatIncidentStatusLabel(status) {
 }
 function IncidentCard({ incident, selected, onSelect }) {
   const domainMeta = DOMAIN_META[incident.domain];
-  return /* @__PURE__ */ jsxs21(
+  const sevVars = SEVERITY_CSS_VARS[incident.severity];
+  return /* @__PURE__ */ jsxs23(
     "button",
     {
       type: "button",
       "aria-pressed": selected,
       onClick: () => onSelect(incident.incident_id),
-      className: `flex w-full flex-col gap-2 rounded-lg border p-3.5 text-left transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--ui-text-primary) ${selected ? "border-(--ui-text-primary)" : "border-(--ui-border) hover:border-(--ui-text-secondary)"}`,
+      className: "fi-row-item",
+      style: {
+        borderLeftColor: selected ? "var(--fi-accent)" : sevVars.color
+      },
       children: [
-        /* @__PURE__ */ jsxs21("div", { className: "flex flex-wrap items-start justify-between gap-2", children: [
-          /* @__PURE__ */ jsxs21("div", { className: "flex flex-wrap items-center gap-2", children: [
-            /* @__PURE__ */ jsx21(SeverityBadge, { severity: incident.severity }),
-            /* @__PURE__ */ jsx21(Badge10, { variant: "default", children: formatIncidentStatusLabel(incident.status) }),
-            /* @__PURE__ */ jsxs21(Badge10, { variant: "default", children: [
-              domainMeta.glyph,
-              " ",
-              domainMeta.label
+        /* @__PURE__ */ jsxs23("div", { className: "flex flex-wrap items-start justify-between gap-2", children: [
+          /* @__PURE__ */ jsxs23("div", { className: "flex flex-wrap items-center gap-2", children: [
+            /* @__PURE__ */ jsx25(SeverityBadge, { severity: incident.severity }),
+            /* @__PURE__ */ jsx25(Badge9, { variant: "default", children: formatIncidentStatusLabel(incident.status) }),
+            /* @__PURE__ */ jsxs23("span", { className: "fi-pill", children: [
+              /* @__PURE__ */ jsx25(DomainIcon, { domain: incident.domain, size: 11 }),
+              /* @__PURE__ */ jsx25("span", { children: domainMeta.label })
             ] })
           ] }),
-          /* @__PURE__ */ jsxs21("span", { className: "font-mono text-xs tabular-nums text-(--ui-text-tertiary)", children: [
+          /* @__PURE__ */ jsxs23("span", { className: "font-mono text-[11px] tabular-nums text-(--fi-text-muted)", children: [
             "Seen ",
             incident.occurrence_count,
             "x \xB7 ",
@@ -3606,17 +4575,17 @@ function IncidentCard({ incident, selected, onSelect }) {
             " obs"
           ] })
         ] }),
-        /* @__PURE__ */ jsx21("div", { className: "text-xs font-semibold text-(--ui-text-primary)", children: incident.title }),
-        /* @__PURE__ */ jsx21("p", { className: "text-xs text-(--ui-text-secondary)", children: incident.explanation }),
-        /* @__PURE__ */ jsxs21("div", { className: "flex flex-wrap items-center justify-between gap-2 font-mono text-xs text-(--ui-text-tertiary)", children: [
-          /* @__PURE__ */ jsxs21("span", { children: [
+        /* @__PURE__ */ jsx25("div", { className: "fi-break text-xs font-semibold text-(--fi-text-primary)", children: incident.title }),
+        /* @__PURE__ */ jsx25("p", { className: "fi-break text-xs leading-relaxed text-(--fi-text-secondary)", children: incident.explanation }),
+        /* @__PURE__ */ jsxs23("div", { className: "flex flex-wrap items-center justify-between gap-2 font-mono text-[11px] text-(--fi-text-muted)", children: [
+          /* @__PURE__ */ jsxs23("span", { children: [
             "First: ",
             formatTimestampShort(incident.first_seen_at),
             " \xB7 Last:",
             " ",
             formatTimestampShort(incident.last_seen_at)
           ] }),
-          /* @__PURE__ */ jsx21("span", { children: incident.correlation_key ? `corr=${incident.correlation_key}` : `fp=${incident.fingerprint.slice(0, 12)}` })
+          /* @__PURE__ */ jsx25("span", { className: "fi-break", children: incident.correlation_key ? `corr=${incident.correlation_key}` : `fp=${incident.fingerprint.slice(0, 12)}` })
         ] })
       ]
     }
@@ -3624,8 +4593,8 @@ function IncidentCard({ incident, selected, onSelect }) {
 }
 
 // src/components/IncidentDetail.tsx
-import { Badge as Badge11, Button as Button8 } from "@hermes/plugin-sdk";
-import { Fragment as Fragment7, jsx as jsx22, jsxs as jsxs22 } from "react/jsx-runtime";
+import { Badge as Badge10 } from "@hermes/plugin-sdk";
+import { Fragment as Fragment7, jsx as jsx26, jsxs as jsxs24 } from "react/jsx-runtime";
 function IncidentDetail({
   incidentId,
   incident,
@@ -3637,7 +4606,7 @@ function IncidentDetail({
   onOpenObservation
 }) {
   if (error instanceof ApiClientError && error.kind === "not_found") {
-    return /* @__PURE__ */ jsx22(DetailDrawer, { title: "Incident Not Found", subtitle: incidentId, onClose, children: /* @__PURE__ */ jsx22(
+    return /* @__PURE__ */ jsx26(DetailDrawer, { title: "Incident Not Found", subtitle: incidentId, onClose, children: /* @__PURE__ */ jsx26(
       StateBanner,
       {
         kind: "empty",
@@ -3648,7 +4617,7 @@ function IncidentDetail({
   }
   if (error && !incident) {
     const isOffline = error instanceof ApiClientError && error.kind === "daemon_offline";
-    return /* @__PURE__ */ jsx22(DetailDrawer, { title: "Incident Unavailable", subtitle: incidentId, onClose, children: /* @__PURE__ */ jsx22(
+    return /* @__PURE__ */ jsx26(DetailDrawer, { title: "Incident Unavailable", subtitle: incidentId, onClose, children: /* @__PURE__ */ jsx26(
       StateBanner,
       {
         kind: isOffline ? "daemon_offline" : "error",
@@ -3658,7 +4627,7 @@ function IncidentDetail({
     ) });
   }
   if (isLoading && !incident) {
-    return /* @__PURE__ */ jsx22(DetailDrawer, { title: "Loading incident...", subtitle: incidentId, onClose, children: /* @__PURE__ */ jsx22(
+    return /* @__PURE__ */ jsx26(DetailDrawer, { title: "Loading incident...", subtitle: incidentId, onClose, children: /* @__PURE__ */ jsx26(
       StateBanner,
       {
         kind: "loading",
@@ -3668,7 +4637,7 @@ function IncidentDetail({
     ) });
   }
   if (!incident) {
-    return /* @__PURE__ */ jsx22(DetailDrawer, { title: "Incident Not Found", subtitle: incidentId, onClose, children: /* @__PURE__ */ jsx22(
+    return /* @__PURE__ */ jsx26(DetailDrawer, { title: "Incident Not Found", subtitle: incidentId, onClose, children: /* @__PURE__ */ jsx26(
       StateBanner,
       {
         kind: "empty",
@@ -3678,15 +4647,15 @@ function IncidentDetail({
     ) });
   }
   const domainMeta = DOMAIN_META[incident.domain];
-  return /* @__PURE__ */ jsxs22(
+  return /* @__PURE__ */ jsxs24(
     DetailDrawer,
     {
       title: incident.title,
       subtitle: `ID: ${incident.incident_id} \xB7 Rule: ${incident.rule_id}`,
-      badges: /* @__PURE__ */ jsxs22(Fragment7, { children: [
-        /* @__PURE__ */ jsx22(SeverityBadge, { severity: incident.severity }),
-        /* @__PURE__ */ jsx22(Badge11, { variant: "default", children: formatIncidentStatusLabel(incident.status) }),
-        /* @__PURE__ */ jsxs22(Badge11, { variant: "default", children: [
+      badges: /* @__PURE__ */ jsxs24(Fragment7, { children: [
+        /* @__PURE__ */ jsx26(SeverityBadge, { severity: incident.severity }),
+        /* @__PURE__ */ jsx26(Badge10, { variant: "default", children: formatIncidentStatusLabel(incident.status) }),
+        /* @__PURE__ */ jsxs24(Badge10, { variant: "default", children: [
           domainMeta.glyph,
           " ",
           domainMeta.label
@@ -3694,74 +4663,74 @@ function IncidentDetail({
       ] }),
       onClose,
       children: [
-        /* @__PURE__ */ jsx22("p", { className: "text-xs text-(--ui-text-primary)", children: incident.explanation }),
-        /* @__PURE__ */ jsxs22("div", { className: "grid grid-cols-2 gap-2.5 sm:grid-cols-4", children: [
-          /* @__PURE__ */ jsx22(MetricCard, { label: "Lifecycle Status", value: formatIncidentStatusLabel(incident.status) }),
-          /* @__PURE__ */ jsx22(MetricCard, { label: "Occurrences", value: `${incident.occurrence_count}x` }),
-          /* @__PURE__ */ jsx22(MetricCard, { label: "Healthy Streak", value: String(incident.healthy_streak) }),
-          /* @__PURE__ */ jsx22(MetricCard, { label: "Confidence", value: incident.confidence, mono: true })
+        /* @__PURE__ */ jsx26("p", { className: "text-xs text-(--ui-text-primary)", children: incident.explanation }),
+        /* @__PURE__ */ jsxs24("div", { className: "grid grid-cols-2 gap-2.5 sm:grid-cols-4", children: [
+          /* @__PURE__ */ jsx26(MetricCard, { label: "Lifecycle Status", value: formatIncidentStatusLabel(incident.status) }),
+          /* @__PURE__ */ jsx26(MetricCard, { label: "Occurrences", value: `${incident.occurrence_count}x` }),
+          /* @__PURE__ */ jsx26(MetricCard, { label: "Healthy Streak", value: String(incident.healthy_streak) }),
+          /* @__PURE__ */ jsx26(MetricCard, { label: "Confidence", value: incident.confidence, mono: true })
         ] }),
-        /* @__PURE__ */ jsxs22("div", { className: "grid grid-cols-1 gap-2 rounded-lg border border-(--ui-border) p-3 text-xs sm:grid-cols-2", children: [
-          /* @__PURE__ */ jsxs22("div", { className: "flex flex-col gap-1", children: [
-            /* @__PURE__ */ jsx22("span", { className: "text-(--ui-text-tertiary)", children: "Lifecycle Timestamps" }),
-            /* @__PURE__ */ jsxs22("span", { className: "font-mono text-(--ui-text-secondary)", children: [
+        /* @__PURE__ */ jsxs24("div", { className: "fi-card-inset grid grid-cols-1 gap-3 p-3 text-xs sm:grid-cols-2", children: [
+          /* @__PURE__ */ jsxs24("div", { className: "flex flex-col gap-1", children: [
+            /* @__PURE__ */ jsx26("span", { className: "fi-section-title", children: "Lifecycle Timestamps" }),
+            /* @__PURE__ */ jsxs24("span", { className: "font-mono text-(--fi-text-secondary)", children: [
               "First seen: ",
               formatTimestampShort(incident.first_seen_at)
             ] }),
-            /* @__PURE__ */ jsxs22("span", { className: "font-mono text-(--ui-text-secondary)", children: [
+            /* @__PURE__ */ jsxs24("span", { className: "font-mono text-(--fi-text-secondary)", children: [
               "Last seen: ",
               formatTimestampShort(incident.last_seen_at)
             ] }),
-            /* @__PURE__ */ jsxs22("span", { className: "font-mono text-(--ui-text-secondary)", children: [
+            /* @__PURE__ */ jsxs24("span", { className: "font-mono text-(--fi-text-secondary)", children: [
               "Last evaluated: ",
               formatTimestampShort(incident.last_evaluated_at)
             ] }),
-            incident.resolved_at ? /* @__PURE__ */ jsxs22("span", { className: "font-mono text-(--ui-text-secondary)", children: [
+            incident.resolved_at ? /* @__PURE__ */ jsxs24("span", { className: "font-mono text-(--fi-text-secondary)", children: [
               "Resolved: ",
               formatTimestampShort(incident.resolved_at)
             ] }) : null
           ] }),
-          /* @__PURE__ */ jsxs22("div", { className: "flex flex-col gap-1", children: [
-            /* @__PURE__ */ jsx22("span", { className: "text-(--ui-text-tertiary)", children: "Correlation & Provenance" }),
-            /* @__PURE__ */ jsxs22("span", { className: "font-mono text-(--ui-text-secondary)", children: [
+          /* @__PURE__ */ jsxs24("div", { className: "flex flex-col gap-1", children: [
+            /* @__PURE__ */ jsx26("span", { className: "fi-section-title", children: "Correlation & Provenance" }),
+            /* @__PURE__ */ jsxs24("span", { className: "fi-break font-mono text-(--fi-text-secondary)", children: [
               "Fingerprint: ",
               incident.fingerprint
             ] }),
-            /* @__PURE__ */ jsxs22("span", { className: "font-mono text-(--ui-text-secondary)", children: [
+            /* @__PURE__ */ jsxs24("span", { className: "fi-break font-mono text-(--fi-text-secondary)", children: [
               "Correlation: ",
               incident.correlation_key ?? "None"
             ] }),
-            /* @__PURE__ */ jsxs22("span", { className: "font-mono text-(--ui-text-secondary)", children: [
+            /* @__PURE__ */ jsxs24("span", { className: "fi-break font-mono text-(--fi-text-secondary)", children: [
               "Provenance: ",
               incident.provenance
             ] })
           ] })
         ] }),
-        domainAssessment ? /* @__PURE__ */ jsxs22("div", { className: "flex flex-col gap-1.5 rounded-lg border border-(--ui-border) p-3 text-xs", children: [
-          /* @__PURE__ */ jsxs22("div", { className: "flex flex-wrap items-center justify-between gap-2", children: [
-            /* @__PURE__ */ jsxs22("div", { className: "flex items-center gap-2", children: [
-              /* @__PURE__ */ jsxs22("span", { className: "font-medium text-(--ui-text-primary)", children: [
+        domainAssessment ? /* @__PURE__ */ jsxs24("div", { className: "flex flex-col gap-1.5 rounded-lg border border-(--ui-border) p-3 text-xs", children: [
+          /* @__PURE__ */ jsxs24("div", { className: "flex flex-wrap items-center justify-between gap-2", children: [
+            /* @__PURE__ */ jsxs24("div", { className: "flex items-center gap-2", children: [
+              /* @__PURE__ */ jsxs24("span", { className: "font-medium text-(--ui-text-primary)", children: [
                 domainMeta.label,
                 " Domain Context"
               ] }),
-              /* @__PURE__ */ jsx22(SeverityBadge, { severity: domainAssessment.severity })
+              /* @__PURE__ */ jsx26(SeverityBadge, { severity: domainAssessment.severity })
             ] }),
-            /* @__PURE__ */ jsxs22(Button8, { variant: "default", onClick: () => onOpenDomain(incident.domain), children: [
+            /* @__PURE__ */ jsxs24(ActionButton, { intent: "secondary", size: "sm", onClick: () => onOpenDomain(incident.domain), children: [
               "Open ",
               domainMeta.label,
               " Domain"
             ] })
           ] }),
-          /* @__PURE__ */ jsx22("p", { className: "text-(--ui-text-secondary)", children: domainAssessment.summary }),
-          domainAssessment.data_quality_notes.length > 0 ? /* @__PURE__ */ jsx22("ul", { className: "list-disc pl-4 text-(--ui-text-tertiary)", children: domainAssessment.data_quality_notes.map((note) => /* @__PURE__ */ jsx22("li", { children: note }, note)) }) : null
+          /* @__PURE__ */ jsx26("p", { className: "text-(--ui-text-secondary)", children: domainAssessment.summary }),
+          domainAssessment.data_quality_notes.length > 0 ? /* @__PURE__ */ jsx26("ul", { className: "list-disc pl-4 text-(--ui-text-tertiary)", children: domainAssessment.data_quality_notes.map((note) => /* @__PURE__ */ jsx26("li", { children: note }, note)) }) : null
         ] }) : null,
-        /* @__PURE__ */ jsxs22("div", { className: "flex flex-col gap-2", children: [
-          /* @__PURE__ */ jsxs22("span", { className: "text-xs font-medium uppercase tracking-wide text-(--ui-text-tertiary)", children: [
+        /* @__PURE__ */ jsxs24("div", { className: "flex flex-col gap-2", children: [
+          /* @__PURE__ */ jsxs24("span", { className: "text-xs font-medium uppercase tracking-wide text-(--ui-text-tertiary)", children: [
             "Linked Observations (",
             incident.observation_ids.length,
             ")"
           ] }),
-          incident.observation_ids.length === 0 ? /* @__PURE__ */ jsx22("span", { className: "text-xs text-(--ui-text-tertiary)", children: "No observation IDs linked to this incident record." }) : /* @__PURE__ */ jsx22("div", { className: "flex flex-wrap gap-1.5", children: incident.observation_ids.map((obsId) => /* @__PURE__ */ jsx22(
+          incident.observation_ids.length === 0 ? /* @__PURE__ */ jsx26("span", { className: "text-xs text-(--ui-text-tertiary)", children: "No observation IDs linked to this incident record." }) : /* @__PURE__ */ jsx26("div", { className: "flex flex-wrap gap-1.5", children: incident.observation_ids.map((obsId) => /* @__PURE__ */ jsx26(
             "button",
             {
               type: "button",
@@ -3772,14 +4741,14 @@ function IncidentDetail({
             obsId
           )) })
         ] }),
-        /* @__PURE__ */ jsx22("p", { className: "text-xs text-(--ui-text-tertiary)", children: "Read-only view: incident lifecycle transitions are managed solely by the deterministic M1-C3 IncidentEngine inside fi-daemon." })
+        /* @__PURE__ */ jsx26("p", { className: "text-xs text-(--ui-text-tertiary)", children: "Read-only view: incident lifecycle transitions are managed solely by the deterministic M1-C3 IncidentEngine inside fi-daemon." })
       ]
     }
   );
 }
 
 // src/components/IncidentFilters.tsx
-import { jsx as jsx23, jsxs as jsxs23 } from "react/jsx-runtime";
+import { jsx as jsx27, jsxs as jsxs25 } from "react/jsx-runtime";
 var INCIDENT_LIMITS = [25, 50, 100, 200];
 function IncidentFilters({
   mode,
@@ -3843,32 +4812,32 @@ function IncidentFilters({
     onChange: (v) => onLimitChange(Number(v) || 50)
   });
   const hasActiveFilters = domain !== "all" || severity !== "all" || mode === "history" && status !== "all" || searchText.trim().length > 0;
-  return /* @__PURE__ */ jsxs23("div", { className: "flex flex-col gap-2.5", children: [
-    /* @__PURE__ */ jsxs23("div", { role: "tablist", "aria-label": "Incident list scope", className: "flex flex-wrap items-center gap-1.5", children: [
-      /* @__PURE__ */ jsx23(
+  return /* @__PURE__ */ jsxs25("div", { className: "flex flex-col gap-2.5", children: [
+    /* @__PURE__ */ jsxs25("div", { role: "tablist", "aria-label": "Incident list scope", className: "fi-tabbar", children: [
+      /* @__PURE__ */ jsx27(
         "button",
         {
           type: "button",
           role: "tab",
           "aria-selected": mode === "active",
           onClick: () => onModeChange("active"),
-          className: `rounded-md border px-3 py-1 text-xs font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--ui-text-primary) ${mode === "active" ? "border-(--ui-text-primary) text-(--ui-text-primary)" : "border-(--ui-border) text-(--ui-text-secondary) hover:text-(--ui-text-primary)"}`,
+          className: "fi-tab",
           children: "Active Incidents"
         }
       ),
-      /* @__PURE__ */ jsx23(
+      /* @__PURE__ */ jsx27(
         "button",
         {
           type: "button",
           role: "tab",
           "aria-selected": mode === "history",
           onClick: () => onModeChange("history"),
-          className: `rounded-md border px-3 py-1 text-xs font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--ui-text-primary) ${mode === "history" ? "border-(--ui-text-primary) text-(--ui-text-primary)" : "border-(--ui-border) text-(--ui-text-secondary) hover:text-(--ui-text-primary)"}`,
+          className: "fi-tab",
           children: "Incident History"
         }
       )
     ] }),
-    /* @__PURE__ */ jsx23(
+    /* @__PURE__ */ jsx27(
       FilterBar,
       {
         ariaLabel: "Filter incidents",
@@ -3884,10 +4853,10 @@ function IncidentFilters({
 }
 
 // src/views/IncidentsView.tsx
-import { jsx as jsx24, jsxs as jsxs24 } from "react/jsx-runtime";
+import { jsx as jsx28, jsxs as jsxs26 } from "react/jsx-runtime";
 function renderIncidentsError(error, onRetry) {
   if (error instanceof ApiClientError && error.kind === "daemon_offline") {
-    return /* @__PURE__ */ jsx24(
+    return /* @__PURE__ */ jsx28(
       StateBanner,
       {
         kind: "daemon_offline",
@@ -3898,7 +4867,7 @@ function renderIncidentsError(error, onRetry) {
       }
     );
   }
-  return /* @__PURE__ */ jsx24(
+  return /* @__PURE__ */ jsx28(
     StateBanner,
     {
       kind: "error",
@@ -4013,23 +4982,23 @@ function IncidentsView({
     setStatus("all");
     setSearchText("");
   };
-  return /* @__PURE__ */ jsxs24("div", { className: "flex flex-col gap-4", children: [
-    /* @__PURE__ */ jsxs24(
+  return /* @__PURE__ */ jsxs26("div", { className: "flex flex-col gap-4", children: [
+    /* @__PURE__ */ jsxs26(
       "section",
       {
         "aria-label": "Incident center overview",
-        className: "flex flex-col gap-3 rounded-lg border border-(--ui-border) p-4",
+        className: "fi-card flex flex-col gap-3.5 p-5",
         children: [
-          /* @__PURE__ */ jsxs24("div", { className: "flex flex-wrap items-center justify-between gap-2", children: [
-            /* @__PURE__ */ jsxs24("div", { className: "flex flex-col gap-0.5", children: [
-              /* @__PURE__ */ jsx24("h2", { className: "text-sm font-semibold text-(--ui-text-primary)", children: "Incident Center" }),
-              /* @__PURE__ */ jsx24("p", { className: "text-xs text-(--ui-text-secondary)", children: "Correlated, deduplicated incidents managed by the deterministic fi-daemon IncidentEngine. Strictly read-only." })
+          /* @__PURE__ */ jsxs26("div", { className: "flex flex-wrap items-center justify-between gap-2", children: [
+            /* @__PURE__ */ jsxs26("div", { className: "flex flex-col gap-0.5", children: [
+              /* @__PURE__ */ jsx28("h2", { className: "text-sm font-semibold text-(--fi-text-primary)", children: "Incident Center" }),
+              /* @__PURE__ */ jsx28("p", { className: "text-xs text-(--fi-text-secondary)", children: "Correlated, deduplicated incidents managed by the deterministic fi-daemon IncidentEngine. Strictly read-only." })
             ] }),
-            /* @__PURE__ */ jsx24(Button9, { variant: "default", onClick: handleRefresh, children: "Refresh Incidents" })
+            /* @__PURE__ */ jsx28(ActionButton, { intent: "secondary", size: "sm", onClick: handleRefresh, children: "Refresh Incidents" })
           ] }),
-          /* @__PURE__ */ jsxs24("div", { className: "grid grid-cols-2 gap-2.5 sm:grid-cols-4", children: [
-            /* @__PURE__ */ jsx24(MetricCard, { label: "Active Incidents", value: String(activeCount) }),
-            /* @__PURE__ */ jsx24(
+          /* @__PURE__ */ jsxs26("div", { className: "grid grid-cols-2 gap-2.5 sm:grid-cols-4", children: [
+            /* @__PURE__ */ jsx28(MetricCard, { label: "Active Incidents", value: String(activeCount) }),
+            /* @__PURE__ */ jsx28(
               MetricCard,
               {
                 label: mode === "history" ? "History Returned" : "Matching View",
@@ -4037,14 +5006,14 @@ function IncidentsView({
                 subtext: `of ${rawItems.length} returned`
               }
             ),
-            /* @__PURE__ */ jsx24(
+            /* @__PURE__ */ jsx28(
               MetricCard,
               {
                 label: "Resolved (History)",
                 value: mode === "history" ? String(resolvedCount) : "Open History tab"
               }
             ),
-            /* @__PURE__ */ jsx24(
+            /* @__PURE__ */ jsx28(
               MetricCard,
               {
                 label: "Recent Activity",
@@ -4053,17 +5022,17 @@ function IncidentsView({
               }
             )
           ] }),
-          severityCounts.length > 0 || domainCounts.length > 0 ? /* @__PURE__ */ jsxs24("div", { className: "flex flex-wrap items-center gap-3 text-xs", children: [
-            severityCounts.length > 0 ? /* @__PURE__ */ jsxs24("div", { className: "flex flex-wrap items-center gap-1.5", children: [
-              /* @__PURE__ */ jsx24("span", { className: "text-(--ui-text-tertiary)", children: "By severity:" }),
-              severityCounts.map(({ severity: sev, count }) => /* @__PURE__ */ jsxs24("span", { className: "inline-flex items-center gap-1", children: [
-                /* @__PURE__ */ jsx24(SeverityBadge, { severity: sev }),
-                /* @__PURE__ */ jsx24("span", { className: "font-mono tabular-nums text-(--ui-text-secondary)", children: count })
+          severityCounts.length > 0 || domainCounts.length > 0 ? /* @__PURE__ */ jsxs26("div", { className: "flex flex-wrap items-center gap-3 text-xs", children: [
+            severityCounts.length > 0 ? /* @__PURE__ */ jsxs26("div", { className: "flex flex-wrap items-center gap-1.5", children: [
+              /* @__PURE__ */ jsx28("span", { className: "text-(--ui-text-tertiary)", children: "By severity:" }),
+              severityCounts.map(({ severity: sev, count }) => /* @__PURE__ */ jsxs26("span", { className: "inline-flex items-center gap-1", children: [
+                /* @__PURE__ */ jsx28(SeverityBadge, { severity: sev }),
+                /* @__PURE__ */ jsx28("span", { className: "font-mono tabular-nums text-(--ui-text-secondary)", children: count })
               ] }, sev))
             ] }) : null,
-            domainCounts.length > 0 ? /* @__PURE__ */ jsxs24("div", { className: "flex flex-wrap items-center gap-1.5", children: [
-              /* @__PURE__ */ jsx24("span", { className: "text-(--ui-text-tertiary)", children: "By domain:" }),
-              domainCounts.map(({ domain: dom, count }) => /* @__PURE__ */ jsxs24(Badge12, { variant: "default", children: [
+            domainCounts.length > 0 ? /* @__PURE__ */ jsxs26("div", { className: "flex flex-wrap items-center gap-1.5", children: [
+              /* @__PURE__ */ jsx28("span", { className: "text-(--ui-text-tertiary)", children: "By domain:" }),
+              domainCounts.map(({ domain: dom, count }) => /* @__PURE__ */ jsxs26(Badge11, { variant: "default", children: [
                 DOMAIN_META[dom].glyph,
                 " ",
                 DOMAIN_META[dom].label,
@@ -4075,7 +5044,7 @@ function IncidentsView({
         ]
       }
     ),
-    /* @__PURE__ */ jsx24(
+    /* @__PURE__ */ jsx28(
       IncidentFilters,
       {
         mode,
@@ -4097,27 +5066,27 @@ function IncidentsView({
       }
     ),
     listError ? renderIncidentsError(listError, handleRefresh) : null,
-    /* @__PURE__ */ jsxs24("div", { className: "grid grid-cols-1 gap-4 lg:grid-cols-12", children: [
-      /* @__PURE__ */ jsx24(
+    /* @__PURE__ */ jsxs26("div", { className: "grid grid-cols-1 gap-4 lg:grid-cols-12", children: [
+      /* @__PURE__ */ jsx28(
         "section",
         {
           "aria-label": mode === "active" ? "Active incidents list" : "Incident history list",
           className: `flex flex-col gap-2.5 ${selectedIncidentId ? "lg:col-span-7" : "lg:col-span-12"}`,
-          children: isListLoading ? /* @__PURE__ */ jsx24(
+          children: isListLoading ? /* @__PURE__ */ jsx28(
             StateBanner,
             {
               kind: "loading",
               title: `Loading ${mode === "active" ? "active incidents" : "incident history"}...`,
               message: "Querying bounded read-only incident records from fi-daemon."
             }
-          ) : filteredItems.length === 0 ? /* @__PURE__ */ jsx24(
+          ) : filteredItems.length === 0 ? /* @__PURE__ */ jsx28(
             StateBanner,
             {
               kind: "empty",
               title: mode === "active" ? "No active incidents match current filters" : "No historical incidents match current filters",
               message: rawItems.length === 0 ? "Informational conditions (such as Hermes Webapp TCP 9120 or threshold-controlled battery pause) are not promoted to incidents." : "Clear or relax the active filter criteria to view other incident records."
             }
-          ) : filteredItems.map((inc) => /* @__PURE__ */ jsx24(
+          ) : filteredItems.map((inc) => /* @__PURE__ */ jsx28(
             IncidentCard,
             {
               incident: inc,
@@ -4128,7 +5097,7 @@ function IncidentsView({
           ))
         }
       ),
-      selectedIncidentId ? /* @__PURE__ */ jsx24("div", { className: "lg:col-span-5", children: /* @__PURE__ */ jsx24(
+      selectedIncidentId ? /* @__PURE__ */ jsx28("div", { className: "lg:col-span-5", children: /* @__PURE__ */ jsx28(
         IncidentDetail,
         {
           incidentId: selectedIncidentId,
@@ -4146,12 +5115,11 @@ function IncidentsView({
 }
 
 // src/views/ObservationsView.tsx
-import { Button as Button11 } from "@hermes/plugin-sdk";
 import { useMemo as useMemo4, useState as useState3 } from "react";
 
 // src/components/ObservationDetail.tsx
-import { Badge as Badge13, Button as Button10, StatusDot as StatusDot8 } from "@hermes/plugin-sdk";
-import { Fragment as Fragment8, jsx as jsx25, jsxs as jsxs25 } from "react/jsx-runtime";
+import { Badge as Badge12, StatusDot as StatusDot8 } from "@hermes/plugin-sdk";
+import { Fragment as Fragment8, jsx as jsx29, jsxs as jsxs27 } from "react/jsx-runtime";
 function ObservationDetail({
   observationId,
   observation,
@@ -4164,7 +5132,7 @@ function ObservationDetail({
   onOpenIncident
 }) {
   if (error instanceof ApiClientError && error.kind === "not_found") {
-    return /* @__PURE__ */ jsx25(DetailDrawer, { title: "Observation Not Found", subtitle: observationId, onClose, children: /* @__PURE__ */ jsx25(
+    return /* @__PURE__ */ jsx29(DetailDrawer, { title: "Observation Not Found", subtitle: observationId, onClose, children: /* @__PURE__ */ jsx29(
       StateBanner,
       {
         kind: "empty",
@@ -4175,7 +5143,7 @@ function ObservationDetail({
   }
   if (error && !observation) {
     const isOffline = error instanceof ApiClientError && error.kind === "daemon_offline";
-    return /* @__PURE__ */ jsx25(DetailDrawer, { title: "Observation Unavailable", subtitle: observationId, onClose, children: /* @__PURE__ */ jsx25(
+    return /* @__PURE__ */ jsx29(DetailDrawer, { title: "Observation Unavailable", subtitle: observationId, onClose, children: /* @__PURE__ */ jsx29(
       StateBanner,
       {
         kind: isOffline ? "daemon_offline" : "error",
@@ -4185,7 +5153,7 @@ function ObservationDetail({
     ) });
   }
   if (isLoading && !observation) {
-    return /* @__PURE__ */ jsx25(DetailDrawer, { title: "Loading observation...", subtitle: observationId, onClose, children: /* @__PURE__ */ jsx25(
+    return /* @__PURE__ */ jsx29(DetailDrawer, { title: "Loading observation...", subtitle: observationId, onClose, children: /* @__PURE__ */ jsx29(
       StateBanner,
       {
         kind: "loading",
@@ -4195,7 +5163,7 @@ function ObservationDetail({
     ) });
   }
   if (!observation) {
-    return /* @__PURE__ */ jsx25(DetailDrawer, { title: "Observation Not Found", subtitle: observationId, onClose, children: /* @__PURE__ */ jsx25(
+    return /* @__PURE__ */ jsx29(DetailDrawer, { title: "Observation Not Found", subtitle: observationId, onClose, children: /* @__PURE__ */ jsx29(
       StateBanner,
       {
         kind: "empty",
@@ -4209,79 +5177,79 @@ function ObservationDetail({
   const objVal = asObj(observation.value);
   const redactedEntries = objVal ? redactSensitiveEntries(objVal) : [];
   const sanitizedJson = JSON.stringify(sanitizeStructuredValue(observation.value), null, 2);
-  return /* @__PURE__ */ jsxs25(
+  return /* @__PURE__ */ jsxs27(
     DetailDrawer,
     {
       title: formatFeatureName(observation.feature),
       subtitle: `ID: ${observation.observation_id} \xB7 Feature: ${observation.feature}`,
-      badges: /* @__PURE__ */ jsxs25(Fragment8, { children: [
-        /* @__PURE__ */ jsxs25(Badge13, { variant: "default", children: [
+      badges: /* @__PURE__ */ jsxs27(Fragment8, { children: [
+        /* @__PURE__ */ jsxs27(Badge12, { variant: "default", children: [
           domainMeta.glyph,
           " ",
           domainMeta.label
         ] }),
-        /* @__PURE__ */ jsx25(
+        /* @__PURE__ */ jsx29(
           AvailabilityBadge,
           {
             availability: observation.availability,
             reason: observation.availability_reason
           }
         ),
-        /* @__PURE__ */ jsxs25(
+        /* @__PURE__ */ jsxs27(
           "span",
           {
             title: fresh.detail,
             className: "inline-flex items-center gap-1.5 rounded-md border border-(--ui-border) px-2 py-0.5 text-xs text-(--ui-text-secondary)",
             children: [
-              /* @__PURE__ */ jsx25(StatusDot8, { tone: fresh.tone }),
-              /* @__PURE__ */ jsx25("span", { children: fresh.label })
+              /* @__PURE__ */ jsx29(StatusDot8, { tone: fresh.tone }),
+              /* @__PURE__ */ jsx29("span", { children: fresh.label })
             ]
           }
         )
       ] }),
       onClose,
       children: [
-        /* @__PURE__ */ jsxs25("div", { className: "flex flex-col gap-1.5 rounded-lg border border-(--ui-border) p-3", children: [
-          /* @__PURE__ */ jsx25("span", { className: "text-xs font-medium uppercase tracking-wide text-(--ui-text-tertiary)", children: "Observed Value" }),
-          /* @__PURE__ */ jsx25("span", { className: "text-sm font-medium text-(--ui-text-primary)", children: summarizeObservationValue(observation) }),
-          observation.availability_reason ? /* @__PURE__ */ jsxs25("p", { className: "text-xs text-(--ui-text-secondary)", children: [
+        /* @__PURE__ */ jsxs27("div", { className: "fi-card-inset flex flex-col gap-1.5 p-3", children: [
+          /* @__PURE__ */ jsx29("span", { className: "fi-section-title", children: "Observed Value" }),
+          /* @__PURE__ */ jsx29("span", { className: "fi-break text-sm font-medium text-(--fi-text-primary)", children: summarizeObservationValue(observation) }),
+          observation.availability_reason ? /* @__PURE__ */ jsxs27("p", { className: "fi-break text-xs text-(--fi-text-secondary)", children: [
             "Availability note: ",
             observation.availability_reason
           ] }) : null,
-          observation.availability === "permission_limited" ? /* @__PURE__ */ jsx25("p", { className: "text-xs text-(--ui-text-tertiary)", children: "Permission-limited telemetry is unavailable under the unprivileged user daemon and is never interpreted as zero or negative." }) : null
+          observation.availability === "permission_limited" ? /* @__PURE__ */ jsx29("p", { className: "text-xs text-(--fi-text-muted)", children: "Permission-limited telemetry is unavailable under the unprivileged user daemon and is never interpreted as zero or negative." }) : null
         ] }),
-        /* @__PURE__ */ jsxs25("div", { className: "grid grid-cols-2 gap-2.5 sm:grid-cols-4", children: [
-          /* @__PURE__ */ jsx25(MetricCard, { label: "Type", value: observation.observation_type, mono: true }),
-          /* @__PURE__ */ jsx25(MetricCard, { label: "Unit", value: observation.unit ?? "None", mono: true }),
-          /* @__PURE__ */ jsx25(MetricCard, { label: "Confidence", value: observation.confidence, mono: true }),
-          /* @__PURE__ */ jsx25(MetricCard, { label: "Collector", value: observation.source_collector, mono: true })
+        /* @__PURE__ */ jsxs27("div", { className: "grid grid-cols-2 gap-2.5 sm:grid-cols-4", children: [
+          /* @__PURE__ */ jsx29(MetricCard, { label: "Type", value: observation.observation_type, mono: true }),
+          /* @__PURE__ */ jsx29(MetricCard, { label: "Unit", value: observation.unit ?? "None", mono: true }),
+          /* @__PURE__ */ jsx29(MetricCard, { label: "Confidence", value: observation.confidence, mono: true }),
+          /* @__PURE__ */ jsx29(MetricCard, { label: "Collector", value: observation.source_collector, mono: true })
         ] }),
-        redactedEntries.length > 0 ? /* @__PURE__ */ jsxs25("div", { className: "flex flex-col gap-1.5 rounded-lg border border-(--ui-border) p-3", children: [
-          /* @__PURE__ */ jsx25("span", { className: "text-xs font-medium uppercase tracking-wide text-(--ui-text-tertiary)", children: "Structured Attributes (Sensitive Keys Redacted)" }),
-          /* @__PURE__ */ jsx25("dl", { className: "grid grid-cols-1 gap-1.5 text-xs sm:grid-cols-2", children: redactedEntries.map(([key, val]) => /* @__PURE__ */ jsxs25("div", { className: "flex flex-col gap-0.5", children: [
-            /* @__PURE__ */ jsx25("dt", { className: "font-mono text-(--ui-text-tertiary)", children: key }),
-            /* @__PURE__ */ jsx25("dd", { className: "text-(--ui-text-primary)", children: val })
+        redactedEntries.length > 0 ? /* @__PURE__ */ jsxs27("div", { className: "flex flex-col gap-1.5 rounded-lg border border-(--ui-border) p-3", children: [
+          /* @__PURE__ */ jsx29("span", { className: "text-xs font-medium uppercase tracking-wide text-(--ui-text-tertiary)", children: "Structured Attributes (Sensitive Keys Redacted)" }),
+          /* @__PURE__ */ jsx29("dl", { className: "grid grid-cols-1 gap-1.5 text-xs sm:grid-cols-2", children: redactedEntries.map(([key, val]) => /* @__PURE__ */ jsxs27("div", { className: "flex flex-col gap-0.5", children: [
+            /* @__PURE__ */ jsx29("dt", { className: "font-mono text-(--ui-text-tertiary)", children: key }),
+            /* @__PURE__ */ jsx29("dd", { className: "text-(--ui-text-primary)", children: val })
           ] }, key)) })
         ] }) : null,
-        /* @__PURE__ */ jsxs25("div", { className: "grid grid-cols-1 gap-2 rounded-lg border border-(--ui-border) p-3 text-xs sm:grid-cols-2", children: [
-          /* @__PURE__ */ jsxs25("div", { className: "flex flex-col gap-1", children: [
-            /* @__PURE__ */ jsx25("span", { className: "text-(--ui-text-tertiary)", children: "Freshness & Timing" }),
-            /* @__PURE__ */ jsxs25("span", { className: "font-mono text-(--ui-text-secondary)", children: [
+        /* @__PURE__ */ jsxs27("div", { className: "grid grid-cols-1 gap-2 rounded-lg border border-(--ui-border) p-3 text-xs sm:grid-cols-2", children: [
+          /* @__PURE__ */ jsxs27("div", { className: "flex flex-col gap-1", children: [
+            /* @__PURE__ */ jsx29("span", { className: "text-(--ui-text-tertiary)", children: "Freshness & Timing" }),
+            /* @__PURE__ */ jsxs27("span", { className: "font-mono text-(--ui-text-secondary)", children: [
               "Collected: ",
               formatTimestampShort(observation.collected_at)
             ] }),
-            /* @__PURE__ */ jsxs25("span", { className: "font-mono text-(--ui-text-secondary)", children: [
+            /* @__PURE__ */ jsxs27("span", { className: "font-mono text-(--ui-text-secondary)", children: [
               "Source time: ",
               formatTimestampShort(observation.source_timestamp)
             ] }),
-            /* @__PURE__ */ jsxs25("span", { className: "font-mono text-(--ui-text-secondary)", children: [
+            /* @__PURE__ */ jsxs27("span", { className: "font-mono text-(--ui-text-secondary)", children: [
               "Age: ",
               formatAgeSeconds(observation.freshness.age_seconds),
               " \xB7 Cadence:",
               " ",
               formatIntervalSeconds(observation.freshness.interval_seconds)
             ] }),
-            /* @__PURE__ */ jsxs25("span", { className: "font-mono text-(--ui-text-secondary)", children: [
+            /* @__PURE__ */ jsxs27("span", { className: "font-mono text-(--ui-text-secondary)", children: [
               "Duration: ",
               formatDurationMs(observation.freshness.last_duration_ms),
               " \xB7 Failures:",
@@ -4289,57 +5257,65 @@ function ObservationDetail({
               observation.freshness.consecutive_failures
             ] })
           ] }),
-          /* @__PURE__ */ jsxs25("div", { className: "flex flex-col gap-1", children: [
-            /* @__PURE__ */ jsx25("span", { className: "text-(--ui-text-tertiary)", children: "Provenance & Identity" }),
-            /* @__PURE__ */ jsxs25("span", { className: "font-mono text-(--ui-text-secondary)", children: [
+          /* @__PURE__ */ jsxs27("div", { className: "flex flex-col gap-1", children: [
+            /* @__PURE__ */ jsx29("span", { className: "text-(--ui-text-tertiary)", children: "Provenance & Identity" }),
+            /* @__PURE__ */ jsxs27("span", { className: "font-mono text-(--ui-text-secondary)", children: [
               "Source: ",
               observation.provenance
             ] }),
-            /* @__PURE__ */ jsxs25("span", { className: "font-mono text-(--ui-text-secondary)", children: [
+            /* @__PURE__ */ jsxs27("span", { className: "font-mono text-(--ui-text-secondary)", children: [
               "Fingerprint: ",
               observation.fingerprint
             ] }),
-            /* @__PURE__ */ jsxs25("span", { className: "font-mono text-(--ui-text-secondary)", children: [
+            /* @__PURE__ */ jsxs27("span", { className: "font-mono text-(--ui-text-secondary)", children: [
               "Correlation: ",
               observation.correlation_key ?? "None"
             ] }),
-            /* @__PURE__ */ jsx25("div", { className: "pt-1", children: /* @__PURE__ */ jsxs25(Button10, { variant: "default", onClick: () => onOpenDomain(observation.domain), children: [
-              "Open ",
-              domainMeta.label,
-              " Domain"
-            ] }) })
+            /* @__PURE__ */ jsx29("div", { className: "pt-1", children: /* @__PURE__ */ jsxs27(
+              ActionButton,
+              {
+                intent: "secondary",
+                size: "sm",
+                onClick: () => onOpenDomain(observation.domain),
+                children: [
+                  "Open ",
+                  domainMeta.label,
+                  " Domain"
+                ]
+              }
+            ) })
           ] })
         ] }),
-        domainAssessment && domainAssessment.data_quality_notes.length > 0 ? /* @__PURE__ */ jsxs25("div", { className: "flex flex-col gap-1 rounded-lg border border-(--ui-border) p-3 text-xs", children: [
-          /* @__PURE__ */ jsx25("span", { className: "font-medium text-(--ui-text-primary)", children: "Domain Data-Quality Notes" }),
-          /* @__PURE__ */ jsx25("ul", { className: "list-disc pl-4 text-(--ui-text-secondary)", children: domainAssessment.data_quality_notes.map((note) => /* @__PURE__ */ jsx25("li", { children: note }, note)) })
+        domainAssessment && domainAssessment.data_quality_notes.length > 0 ? /* @__PURE__ */ jsxs27("div", { className: "flex flex-col gap-1 rounded-lg border border-(--ui-border) p-3 text-xs", children: [
+          /* @__PURE__ */ jsx29("span", { className: "font-medium text-(--ui-text-primary)", children: "Domain Data-Quality Notes" }),
+          /* @__PURE__ */ jsx29("ul", { className: "list-disc pl-4 text-(--ui-text-secondary)", children: domainAssessment.data_quality_notes.map((note) => /* @__PURE__ */ jsx29("li", { children: note }, note)) })
         ] }) : null,
-        relatedIncidents.length > 0 ? /* @__PURE__ */ jsxs25("div", { className: "flex flex-col gap-1.5", children: [
-          /* @__PURE__ */ jsxs25("span", { className: "text-xs font-medium uppercase tracking-wide text-(--ui-text-tertiary)", children: [
+        relatedIncidents.length > 0 ? /* @__PURE__ */ jsxs27("div", { className: "flex flex-col gap-1.5", children: [
+          /* @__PURE__ */ jsxs27("span", { className: "text-xs font-medium uppercase tracking-wide text-(--ui-text-tertiary)", children: [
             "Related Incidents (",
             relatedIncidents.length,
             ")"
           ] }),
-          /* @__PURE__ */ jsx25("div", { className: "flex flex-col gap-1.5", children: relatedIncidents.map((inc) => /* @__PURE__ */ jsxs25(
+          /* @__PURE__ */ jsx29("div", { className: "flex flex-col gap-1.5", children: relatedIncidents.map((inc) => /* @__PURE__ */ jsxs27(
             "button",
             {
               type: "button",
               onClick: () => onOpenIncident(inc.incident_id),
               className: "flex flex-wrap items-center justify-between gap-2 rounded-lg border border-(--ui-border) p-2.5 text-left text-xs transition-colors hover:border-(--ui-text-primary) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--ui-text-primary)",
               children: [
-                /* @__PURE__ */ jsxs25("div", { className: "flex items-center gap-2", children: [
-                  /* @__PURE__ */ jsx25(SeverityBadge, { severity: inc.severity }),
-                  /* @__PURE__ */ jsx25("span", { className: "font-medium text-(--ui-text-primary)", children: inc.title })
+                /* @__PURE__ */ jsxs27("div", { className: "flex items-center gap-2", children: [
+                  /* @__PURE__ */ jsx29(SeverityBadge, { severity: inc.severity }),
+                  /* @__PURE__ */ jsx29("span", { className: "font-medium text-(--ui-text-primary)", children: inc.title })
                 ] }),
-                /* @__PURE__ */ jsx25("span", { className: "font-mono text-(--ui-text-tertiary)", children: inc.incident_id })
+                /* @__PURE__ */ jsx29("span", { className: "font-mono text-(--ui-text-tertiary)", children: inc.incident_id })
               ]
             },
             inc.incident_id
           )) })
         ] }) : null,
-        /* @__PURE__ */ jsxs25("details", { className: "rounded-lg border border-(--ui-border) p-3", children: [
-          /* @__PURE__ */ jsx25("summary", { className: "cursor-pointer text-xs font-medium text-(--ui-text-secondary) hover:text-(--ui-text-primary)", children: "Sanitized Structured Value (JSON \u2014 Collapsed by Default)" }),
-          /* @__PURE__ */ jsx25("pre", { className: "mt-2 overflow-x-auto font-mono text-xs text-(--ui-text-secondary)", children: sanitizedJson })
+        /* @__PURE__ */ jsxs27("details", { className: "rounded-lg border border-(--ui-border) p-3", children: [
+          /* @__PURE__ */ jsx29("summary", { className: "cursor-pointer text-xs font-medium text-(--ui-text-secondary) hover:text-(--ui-text-primary)", children: "Sanitized Structured Value (JSON \u2014 Collapsed by Default)" }),
+          /* @__PURE__ */ jsx29("pre", { className: "mt-2 overflow-x-auto font-mono text-xs text-(--ui-text-secondary)", children: sanitizedJson })
         ] })
       ]
     }
@@ -4347,76 +5323,75 @@ function ObservationDetail({
 }
 
 // src/components/ObservationTable.tsx
-import { Badge as Badge14, StatusDot as StatusDot9 } from "@hermes/plugin-sdk";
-import { jsx as jsx26, jsxs as jsxs26 } from "react/jsx-runtime";
+import { StatusDot as StatusDot9 } from "@hermes/plugin-sdk";
+import { jsx as jsx30, jsxs as jsxs28 } from "react/jsx-runtime";
 function ObservationTable({
   observations,
   selectedObservationId,
   onSelect
 }) {
-  return /* @__PURE__ */ jsx26("div", { className: "flex flex-col gap-2", role: "list", "aria-label": "Normalized observations", children: observations.map((obs) => {
+  return /* @__PURE__ */ jsx30("div", { className: "flex flex-col gap-2", role: "list", "aria-label": "Normalized observations", children: observations.map((obs) => {
     const selected = obs.observation_id === selectedObservationId;
     const domainMeta = DOMAIN_META[obs.domain];
     const fresh = deriveFreshnessPresentation(obs.freshness);
     const ageText = obs.freshness.age_seconds !== null ? formatAgeSeconds(obs.freshness.age_seconds) : null;
-    return /* @__PURE__ */ jsxs26(
+    return /* @__PURE__ */ jsxs28(
       "button",
       {
         type: "button",
         role: "listitem",
         "aria-pressed": selected,
         onClick: () => onSelect(obs.observation_id),
-        className: `flex w-full flex-col gap-1.5 rounded-lg border p-3 text-left transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--ui-text-primary) ${selected ? "border-(--ui-text-primary)" : "border-(--ui-border) hover:border-(--ui-text-secondary)"}`,
+        className: "fi-row-item",
         children: [
-          /* @__PURE__ */ jsxs26("div", { className: "flex flex-wrap items-center justify-between gap-2", children: [
-            /* @__PURE__ */ jsxs26("div", { className: "flex flex-wrap items-center gap-2", children: [
-              /* @__PURE__ */ jsx26("span", { className: "text-xs font-semibold text-(--ui-text-primary)", children: formatFeatureName(obs.feature) }),
-              /* @__PURE__ */ jsxs26(Badge14, { variant: "default", children: [
-                domainMeta.glyph,
-                " ",
-                domainMeta.label
+          /* @__PURE__ */ jsxs28("div", { className: "flex flex-wrap items-center justify-between gap-2", children: [
+            /* @__PURE__ */ jsxs28("div", { className: "flex min-w-0 flex-wrap items-center gap-2", children: [
+              /* @__PURE__ */ jsx30("span", { className: "text-xs font-semibold text-(--fi-text-primary)", children: formatFeatureName(obs.feature) }),
+              /* @__PURE__ */ jsxs28("span", { className: "fi-pill", children: [
+                /* @__PURE__ */ jsx30(DomainIcon, { domain: obs.domain, size: 11 }),
+                /* @__PURE__ */ jsx30("span", { children: domainMeta.label })
               ] }),
-              /* @__PURE__ */ jsx26("span", { className: "font-mono text-xs text-(--ui-text-tertiary)", children: obs.feature })
+              /* @__PURE__ */ jsx30("span", { className: "fi-break font-mono text-[11px] text-(--fi-text-muted)", children: obs.feature })
             ] }),
-            /* @__PURE__ */ jsxs26("div", { className: "flex flex-wrap items-center gap-2", children: [
-              /* @__PURE__ */ jsx26(
+            /* @__PURE__ */ jsxs28("div", { className: "flex flex-wrap items-center gap-2", children: [
+              /* @__PURE__ */ jsx30(
                 AvailabilityBadge,
                 {
                   availability: obs.availability,
                   reason: obs.availability_reason
                 }
               ),
-              /* @__PURE__ */ jsxs26(
+              /* @__PURE__ */ jsxs28(
                 "span",
                 {
                   title: fresh.detail,
-                  className: "inline-flex items-center gap-1.5 text-xs tabular-nums text-(--ui-text-secondary)",
+                  className: "inline-flex items-center gap-1.5 text-xs tabular-nums text-(--fi-text-secondary)",
                   children: [
-                    /* @__PURE__ */ jsx26(StatusDot9, { tone: fresh.tone }),
-                    /* @__PURE__ */ jsx26("span", { children: ageText ? `${fresh.label} \xB7 ${ageText}` : fresh.label })
+                    /* @__PURE__ */ jsx30(StatusDot9, { tone: fresh.tone }),
+                    /* @__PURE__ */ jsx30("span", { children: ageText ? `${fresh.label} \xB7 ${ageText}` : fresh.label })
                   ]
                 }
               )
             ] })
           ] }),
-          /* @__PURE__ */ jsxs26("div", { className: "flex flex-wrap items-center justify-between gap-2 text-xs", children: [
-            /* @__PURE__ */ jsxs26("span", { className: "text-(--ui-text-primary)", children: [
+          /* @__PURE__ */ jsxs28("div", { className: "flex flex-wrap items-center justify-between gap-2 text-xs", children: [
+            /* @__PURE__ */ jsxs28("span", { className: "fi-break font-medium text-(--fi-text-primary)", children: [
               summarizeObservationValue(obs),
               obs.unit && typeof obs.value !== "number" ? ` (${obs.unit})` : ""
             ] }),
-            /* @__PURE__ */ jsxs26("span", { className: "font-mono text-(--ui-text-tertiary)", children: [
+            /* @__PURE__ */ jsxs28("span", { className: "font-mono text-[11px] text-(--fi-text-muted)", children: [
               "confidence=",
               obs.confidence
             ] })
           ] }),
-          /* @__PURE__ */ jsxs26("div", { className: "flex flex-wrap items-center justify-between gap-2 font-mono text-xs text-(--ui-text-tertiary)", children: [
-            /* @__PURE__ */ jsxs26("span", { children: [
+          /* @__PURE__ */ jsxs28("div", { className: "flex flex-wrap items-center justify-between gap-2 font-mono text-[11px] text-(--fi-text-muted)", children: [
+            /* @__PURE__ */ jsxs28("span", { className: "fi-break", children: [
               "collector=",
               obs.source_collector,
               " \xB7 ",
               obs.provenance
             ] }),
-            /* @__PURE__ */ jsx26("span", { children: formatTimestampShort(obs.collected_at) })
+            /* @__PURE__ */ jsx30("span", { children: formatTimestampShort(obs.collected_at) })
           ] })
         ]
       },
@@ -4426,7 +5401,7 @@ function ObservationTable({
 }
 
 // src/views/ObservationsView.tsx
-import { jsx as jsx27, jsxs as jsxs27 } from "react/jsx-runtime";
+import { jsx as jsx31, jsxs as jsxs29 } from "react/jsx-runtime";
 var OBSERVATION_LIMITS = [50, 100, 200, 500];
 function filterObservationsClientSide(items, availability, freshness, searchText) {
   const q = searchText.trim().toLowerCase();
@@ -4560,22 +5535,22 @@ function ObservationsView({
       void detailQuery.refetch();
     }
   };
-  return /* @__PURE__ */ jsxs27("div", { className: "flex flex-col gap-4", children: [
-    /* @__PURE__ */ jsxs27(
+  return /* @__PURE__ */ jsxs29("div", { className: "flex flex-col gap-4", children: [
+    /* @__PURE__ */ jsxs29(
       "section",
       {
         "aria-label": "Observation explorer overview",
-        className: "flex flex-col gap-3 rounded-lg border border-(--ui-border) p-4",
+        className: "fi-card flex flex-col gap-3.5 p-5",
         children: [
-          /* @__PURE__ */ jsxs27("div", { className: "flex flex-wrap items-center justify-between gap-2", children: [
-            /* @__PURE__ */ jsxs27("div", { className: "flex flex-col gap-0.5", children: [
-              /* @__PURE__ */ jsx27("h2", { className: "text-sm font-semibold text-(--ui-text-primary)", children: "Observation Explorer" }),
-              /* @__PURE__ */ jsx27("p", { className: "text-xs text-(--ui-text-secondary)", children: "Normalized read-only telemetry across all six domains. Missing, null, and permission-limited values are preserved honestly and never coerced to zero." })
+          /* @__PURE__ */ jsxs29("div", { className: "flex flex-wrap items-center justify-between gap-2", children: [
+            /* @__PURE__ */ jsxs29("div", { className: "flex flex-col gap-0.5", children: [
+              /* @__PURE__ */ jsx31("h2", { className: "text-sm font-semibold text-(--fi-text-primary)", children: "Observation Explorer" }),
+              /* @__PURE__ */ jsx31("p", { className: "text-xs text-(--fi-text-secondary)", children: "Normalized read-only telemetry across all six domains. Missing, null, and permission-limited values are preserved honestly and never coerced to zero." })
             ] }),
-            /* @__PURE__ */ jsx27(Button11, { variant: "default", onClick: handleRefresh, children: "Refresh Observations" })
+            /* @__PURE__ */ jsx31(ActionButton, { intent: "secondary", size: "sm", onClick: handleRefresh, children: "Refresh Observations" })
           ] }),
-          /* @__PURE__ */ jsxs27("div", { className: "grid grid-cols-2 gap-2.5 sm:grid-cols-4", children: [
-            /* @__PURE__ */ jsx27(
+          /* @__PURE__ */ jsxs29("div", { className: "grid grid-cols-2 gap-2.5 sm:grid-cols-4", children: [
+            /* @__PURE__ */ jsx31(
               MetricCard,
               {
                 label: "Matching",
@@ -4583,14 +5558,14 @@ function ObservationsView({
                 subtext: `of ${rawItems.length} returned`
               }
             ),
-            /* @__PURE__ */ jsx27(MetricCard, { label: "Permission-Limited", value: String(permissionLimitedCount) }),
-            /* @__PURE__ */ jsx27(MetricCard, { label: "Stale", value: String(staleCount) }),
-            /* @__PURE__ */ jsx27(MetricCard, { label: "Bounded Limit", value: `${limit} max`, mono: true })
+            /* @__PURE__ */ jsx31(MetricCard, { label: "Permission-Limited", value: String(permissionLimitedCount) }),
+            /* @__PURE__ */ jsx31(MetricCard, { label: "Stale", value: String(staleCount) }),
+            /* @__PURE__ */ jsx31(MetricCard, { label: "Bounded Limit", value: `${limit} max`, mono: true })
           ] })
         ]
       }
     ),
-    /* @__PURE__ */ jsx27(
+    /* @__PURE__ */ jsx31(
       FilterBar,
       {
         ariaLabel: "Filter observations",
@@ -4600,9 +5575,9 @@ function ObservationsView({
         onSearchChange: setSearchText,
         hasActiveFilters,
         onReset: handleReset,
-        trailing: /* @__PURE__ */ jsxs27("label", { htmlFor: "fi-obs-feature", className: "flex min-w-[160px] flex-col gap-1 text-xs", children: [
-          /* @__PURE__ */ jsx27("span", { className: "text-(--ui-text-tertiary)", children: "Exact Feature (Server)" }),
-          /* @__PURE__ */ jsx27(
+        trailing: /* @__PURE__ */ jsxs29("label", { htmlFor: "fi-obs-feature", className: "flex min-w-[160px] flex-col gap-1 text-xs", children: [
+          /* @__PURE__ */ jsx31("span", { className: "text-[11px] font-medium text-(--fi-text-muted)", children: "Exact Feature (Server)" }),
+          /* @__PURE__ */ jsx31(
             "input",
             {
               id: "fi-obs-feature",
@@ -4611,13 +5586,13 @@ function ObservationsView({
               value: featureFilter,
               placeholder: "e.g. battery_charge",
               onChange: (e) => setFeatureFilter(e.target.value),
-              className: "rounded-md border border-(--ui-border) bg-transparent px-2.5 py-1 font-mono text-xs text-(--ui-text-primary) placeholder:text-(--ui-text-tertiary) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--ui-text-primary)"
+              className: "fi-control font-mono"
             }
           )
         ] })
       }
     ),
-    obsQuery.error ? /* @__PURE__ */ jsx27(
+    obsQuery.error ? /* @__PURE__ */ jsx31(
       StateBanner,
       {
         kind: obsQuery.error instanceof ApiClientError && obsQuery.error.kind === "daemon_offline" ? "daemon_offline" : "error",
@@ -4627,27 +5602,27 @@ function ObservationsView({
         onAction: handleRefresh
       }
     ) : null,
-    /* @__PURE__ */ jsxs27("div", { className: "grid grid-cols-1 gap-4 lg:grid-cols-12", children: [
-      /* @__PURE__ */ jsx27(
+    /* @__PURE__ */ jsxs29("div", { className: "grid grid-cols-1 gap-4 lg:grid-cols-12", children: [
+      /* @__PURE__ */ jsx31(
         "section",
         {
           "aria-label": "Normalized observation results",
           className: `flex flex-col gap-2.5 ${selectedObservationId ? "lg:col-span-7" : "lg:col-span-12"}`,
-          children: obsQuery.isPending && !obsQuery.data ? /* @__PURE__ */ jsx27(
+          children: obsQuery.isPending && !obsQuery.data ? /* @__PURE__ */ jsx31(
             StateBanner,
             {
               kind: "loading",
               title: "Loading normalized observations...",
               message: "Querying bounded read-only observations from fi-daemon."
             }
-          ) : filteredItems.length === 0 ? /* @__PURE__ */ jsx27(
+          ) : filteredItems.length === 0 ? /* @__PURE__ */ jsx31(
             StateBanner,
             {
               kind: "empty",
               title: "No observations match current filters",
               message: rawItems.length === 0 ? "No observations were returned for the selected server domain/feature filter." : "Relax availability, freshness, or text filters to inspect other observations."
             }
-          ) : /* @__PURE__ */ jsx27(
+          ) : /* @__PURE__ */ jsx31(
             ObservationTable,
             {
               observations: filteredItems,
@@ -4657,7 +5632,7 @@ function ObservationsView({
           )
         }
       ),
-      selectedObservationId ? /* @__PURE__ */ jsx27("div", { className: "lg:col-span-5", children: /* @__PURE__ */ jsx27(
+      selectedObservationId ? /* @__PURE__ */ jsx31("div", { className: "lg:col-span-5", children: /* @__PURE__ */ jsx31(
         ObservationDetail,
         {
           observationId: selectedObservationId,
@@ -4676,50 +5651,125 @@ function ObservationsView({
 }
 
 // src/views/OverviewView.tsx
-import { Badge as Badge15, Button as Button12, Separator } from "@hermes/plugin-sdk";
-import { Fragment as Fragment9, jsx as jsx28, jsxs as jsxs28 } from "react/jsx-runtime";
+import { Badge as Badge13 } from "@hermes/plugin-sdk";
+
+// src/components/SystemHealthMatrix.tsx
+import { jsx as jsx32, jsxs as jsxs30 } from "react/jsx-runtime";
+function SystemHealthMatrix({ systemHealth, onSelectDomain }) {
+  const counts = ALL_DOMAINS.reduce(
+    (acc, d) => {
+      const sev = systemHealth.domains[d]?.severity ?? "unknown";
+      acc[sev] = (acc[sev] ?? 0) + 1;
+      return acc;
+    },
+    {}
+  );
+  return /* @__PURE__ */ jsxs30("div", { className: "flex flex-col gap-2.5", "aria-label": "Domain health matrix", children: [
+    /* @__PURE__ */ jsx32(
+      "div",
+      {
+        className: "grid grid-cols-6 gap-1.5",
+        role: "group",
+        "aria-label": "Six domain health segments",
+        children: ALL_DOMAINS.map((domain) => {
+          const assessment = systemHealth.domains[domain];
+          const sev = assessment?.severity ?? "unknown";
+          const vars = SEVERITY_CSS_VARS[sev];
+          const sevMeta = getSeverityMeta(sev);
+          return /* @__PURE__ */ jsxs30(
+            "button",
+            {
+              type: "button",
+              onClick: () => onSelectDomain(domain),
+              title: `${DOMAIN_META[domain].label}: ${sevMeta.label} \u2014 ${assessment?.summary ?? ""}`,
+              "aria-label": `${DOMAIN_META[domain].label} health: ${sevMeta.label}`,
+              className: "fi-matrix-seg",
+              children: [
+                /* @__PURE__ */ jsx32(
+                  "div",
+                  {
+                    "aria-hidden": "true",
+                    className: "h-1.5 w-full rounded-full",
+                    style: { background: vars.color }
+                  }
+                ),
+                /* @__PURE__ */ jsx32("div", { className: "flex items-center justify-between gap-1", children: /* @__PURE__ */ jsxs30("span", { className: "flex min-w-0 items-center gap-1.5 text-[11px] font-medium text-(--fi-text-primary)", children: [
+                  /* @__PURE__ */ jsx32(DomainIcon, { domain, size: 13, className: "text-(--fi-text-muted)" }),
+                  /* @__PURE__ */ jsx32("span", { className: "truncate", children: DOMAIN_META[domain].label })
+                ] }) }),
+                /* @__PURE__ */ jsx32("span", { className: "text-[10px] font-medium", style: { color: vars.text }, children: sevMeta.label })
+              ]
+            },
+            domain
+          );
+        })
+      }
+    ),
+    /* @__PURE__ */ jsx32("div", { className: "flex flex-wrap items-center gap-3 text-[11px] text-(--fi-text-muted)", children: ["healthy", "attention", "warning", "critical", "info", "unknown"].filter((s) => (counts[s] ?? 0) > 0).map((s) => /* @__PURE__ */ jsxs30("span", { className: "inline-flex items-center gap-1.5 tabular-nums", children: [
+      /* @__PURE__ */ jsx32(
+        "span",
+        {
+          "aria-hidden": "true",
+          className: "inline-block h-2 w-2 rounded-full",
+          style: { background: SEVERITY_CSS_VARS[s].color }
+        }
+      ),
+      /* @__PURE__ */ jsxs30("span", { children: [
+        counts[s],
+        " ",
+        getSeverityMeta(s).label
+      ] })
+    ] }, s)) })
+  ] });
+}
+
+// src/views/OverviewView.tsx
+import { Fragment as Fragment9, jsx as jsx33, jsxs as jsxs31 } from "react/jsx-runtime";
 function renderErrorBanner(error, onRetry) {
   if (error instanceof ApiClientError) {
     if (error.kind === "daemon_offline") {
-      return /* @__PURE__ */ jsx28(
+      return /* @__PURE__ */ jsx33(
         StateBanner,
         {
           kind: "daemon_offline",
           title: "Fedora Intelligence daemon is unreachable",
-          message: "fi-daemon.service is not responding on its private AF_UNIX socket. Check `systemctl --user status fi-daemon.service`.",
+          message: "fi-daemon.service is not responding over the private user socket. Start or inspect fi-daemon.service and retry.",
           actionLabel: "Retry",
           onAction: onRetry
         }
       );
     }
-    if (error.kind === "plugin_disabled") {
-      return /* @__PURE__ */ jsx28(
+    if (error.kind === "unauthorized") {
+      return /* @__PURE__ */ jsx33(
         StateBanner,
         {
           kind: "error",
-          title: "Plugin API route unavailable (404)",
-          message: "Ensure the plugin is enabled via `hermes plugins enable fedora-intelligence` and `hermes-gateway.service` is running.",
+          title: "Gateway authentication required",
+          message: "Hermes Gateway rejected the request (HTTP 401). Confirm your Hermes Desktop session is connected.",
           actionLabel: "Retry",
           onAction: onRetry
         }
       );
     }
-    return /* @__PURE__ */ jsx28(
-      StateBanner,
-      {
-        kind: "error",
-        title: `API request error (${error.kind})`,
-        message: error.message,
-        actionLabel: "Retry",
-        onAction: onRetry
-      }
-    );
+    if (error.kind === "malformed_response") {
+      return /* @__PURE__ */ jsx33(
+        StateBanner,
+        {
+          kind: "error",
+          title: "Unexpected daemon response",
+          message: `Contract validation failed on ${error.endpoint}: ${error.message}`,
+          actionLabel: "Retry",
+          onAction: onRetry
+        }
+      );
+    }
   }
-  return /* @__PURE__ */ jsx28(
+  return /* @__PURE__ */ jsx33(
     StateBanner,
     {
       kind: "error",
-      message: String(error ?? "Unexpected error loading Fedora Intelligence data"),
+      title: "Failed to load Fedora Intelligence telemetry",
+      message: error instanceof Error ? error.message : String(error),
       actionLabel: "Retry",
       onAction: onRetry
     }
@@ -4740,137 +5790,216 @@ function OverviewView({
   onOpenCollectors,
   onSelectIncident
 }) {
+  if (error && !systemHealth && !overview) {
+    return /* @__PURE__ */ jsx33("div", { className: "flex flex-col gap-4", children: renderErrorBanner(error, onRetry) });
+  }
   if (isLoading && !systemHealth && !overview) {
-    return /* @__PURE__ */ jsx28("div", { className: "flex flex-col gap-4", children: /* @__PURE__ */ jsx28(
+    return /* @__PURE__ */ jsx33("div", { className: "flex flex-col gap-4", children: /* @__PURE__ */ jsx33(
       StateBanner,
       {
         kind: "loading",
-        title: "Loading Fedora Intelligence overview...",
-        message: "Querying cached read-only system health, domain assessments, and collector freshness."
+        title: "Loading Fedora Workstation intelligence...",
+        message: "Querying cached read-only assessments from fi-daemon via Hermes Gateway."
       }
     ) });
   }
   const collectors = capabilitiesFreshness?.collectors ?? [];
-  const collectorByName = new Map(collectors.map((c) => [c.collector, c]));
+  const collectorByName = /* @__PURE__ */ new Map();
+  for (const item of collectors) {
+    collectorByName.set(item.collector, item);
+  }
+  const staleCollectors = collectors.filter((c) => c.freshness?.stale === true);
+  const degradedCollectors = collectors.filter((c) => c.capability.status !== "available");
   const availableCollectors = collectors.filter((c) => c.capability.status === "available").length;
-  const staleCollectors = collectors.filter((c) => c.freshness?.stale === true).length;
-  const hostMetrics = overview?.host_metrics ?? null;
-  const incidentItems = activeIncidents?.items ?? [];
   const totalLiveEvents = liveEvents.socketCount + liveEvents.eventBusCount;
+  const hostMetrics = overview?.host_metrics ?? null;
+  const memUsedBytes = hostMetrics?.mem_total_bytes !== null && hostMetrics?.mem_total_bytes !== void 0 && hostMetrics?.mem_available_bytes !== null && hostMetrics?.mem_available_bytes !== void 0 ? Math.max(0, hostMetrics.mem_total_bytes - hostMetrics.mem_available_bytes) : null;
+  const incidentItems = activeIncidents?.items ?? [];
   const incidentsByDomain = /* @__PURE__ */ new Map();
   for (const inc of incidentItems) {
     incidentsByDomain.set(inc.domain, (incidentsByDomain.get(inc.domain) ?? 0) + 1);
   }
-  const memUsedBytes = hostMetrics && hostMetrics.mem_total_bytes !== null && hostMetrics.mem_available_bytes !== null ? Math.max(0, hostMetrics.mem_total_bytes - hostMetrics.mem_available_bytes) : null;
-  return /* @__PURE__ */ jsxs28("div", { className: "flex flex-col gap-5", children: [
+  const overallSeverity = systemHealth?.overall_severity ?? "unknown";
+  const overallVars = SEVERITY_CSS_VARS[overallSeverity];
+  return /* @__PURE__ */ jsxs31("div", { className: "flex flex-col gap-5", children: [
     error ? renderErrorBanner(error, onRetry) : null,
-    staleCollectors > 0 ? /* @__PURE__ */ jsx28(
+    staleCollectors.length > 0 ? /* @__PURE__ */ jsx33(
       StateBanner,
       {
         kind: "stale",
-        title: `${staleCollectors} collector(s) reporting stale telemetry`,
-        message: "Cached observations exceeded their freshness window. Collector availability and data freshness are tracked independently.",
+        title: `${staleCollectors.length} collector(s) reporting stale telemetry`,
+        message: `Stale collectors: ${staleCollectors.map((c) => c.collector).join(", ")}.`,
         actionLabel: "Inspect Collectors",
         onAction: onOpenCollectors
       }
     ) : null,
-    systemHealth ? /* @__PURE__ */ jsxs28(
-      "section",
-      {
-        "aria-label": "Overall system health",
-        className: "flex flex-col gap-3 rounded-lg border border-(--ui-border) p-4",
-        children: [
-          /* @__PURE__ */ jsxs28("div", { className: "flex flex-wrap items-center justify-between gap-2", children: [
-            /* @__PURE__ */ jsxs28("div", { className: "flex flex-wrap items-center gap-2", children: [
-              /* @__PURE__ */ jsx28("span", { className: "text-xs font-medium uppercase tracking-wide text-(--ui-text-tertiary)", children: "System Health" }),
-              /* @__PURE__ */ jsx28(SeverityBadge, { severity: systemHealth.overall_severity }),
-              /* @__PURE__ */ jsx28(
-                AvailabilityBadge,
-                {
-                  availability: overview ? "available" : error ? "unavailable" : "unknown"
-                }
-              )
-            ] }),
-            /* @__PURE__ */ jsx28(FreshnessBadge, { stale: staleCollectors > 0, timestamp: systemHealth.evaluated_at })
-          ] }),
-          /* @__PURE__ */ jsx28("p", { className: "text-sm text-(--ui-text-primary)", children: systemHealth.summary }),
-          /* @__PURE__ */ jsxs28("div", { className: "flex flex-wrap items-center gap-3 text-xs text-(--ui-text-secondary)", children: [
-            /* @__PURE__ */ jsxs28("span", { children: [
-              "Confidence: ",
-              systemHealth.confidence
-            ] }),
-            /* @__PURE__ */ jsx28("span", { children: "\xB7" }),
-            /* @__PURE__ */ jsxs28("span", { className: "tabular-nums", children: [
-              "Active incidents: ",
-              systemHealth.active_incident_count
-            ] }),
-            /* @__PURE__ */ jsx28("span", { children: "\xB7" }),
-            /* @__PURE__ */ jsxs28("span", { children: [
-              "PSI thresholds: ",
-              systemHealth.psi_thresholds_enabled ? "enabled" : "disabled"
-            ] }),
-            collectors.length > 0 ? /* @__PURE__ */ jsxs28(Fragment9, { children: [
-              /* @__PURE__ */ jsx28("span", { children: "\xB7" }),
-              /* @__PURE__ */ jsxs28("span", { className: "tabular-nums", children: [
-                "Collectors: ",
-                availableCollectors,
-                "/",
-                collectors.length,
-                " available"
+    /* @__PURE__ */ jsxs31("div", { className: "grid grid-cols-1 gap-4 lg:grid-cols-12", children: [
+      /* @__PURE__ */ jsxs31(
+        "section",
+        {
+          "aria-label": "Overall system health",
+          className: "fi-card flex flex-col justify-between gap-4 p-5 lg:col-span-8",
+          style: { borderTop: `2.5px solid ${overallVars.color}` },
+          children: [
+            /* @__PURE__ */ jsxs31("div", { className: "flex flex-col gap-2.5", children: [
+              /* @__PURE__ */ jsxs31("div", { className: "flex flex-wrap items-center justify-between gap-2", children: [
+                /* @__PURE__ */ jsxs31("div", { className: "flex flex-wrap items-center gap-2", children: [
+                  /* @__PURE__ */ jsx33("span", { className: "fi-section-title", children: "System Health" }),
+                  /* @__PURE__ */ jsx33(SeverityBadge, { severity: overallSeverity }),
+                  /* @__PURE__ */ jsx33(
+                    AvailabilityBadge,
+                    {
+                      availability: degradedCollectors.length > 0 ? "degraded" : systemHealth ? "available" : "unknown"
+                    }
+                  )
+                ] }),
+                /* @__PURE__ */ jsx33(
+                  FreshnessBadge,
+                  {
+                    stale: staleCollectors.length > 0 ? true : systemHealth ? false : null,
+                    timestamp: systemHealth?.evaluated_at ?? overview?.generated_at
+                  }
+                )
+              ] }),
+              /* @__PURE__ */ jsx33("p", { className: "fi-break text-sm font-medium leading-relaxed text-(--fi-text-primary)", children: systemHealth?.summary ?? "Waiting for initial deterministic health assessment." }),
+              /* @__PURE__ */ jsxs31("div", { className: "flex flex-wrap items-center gap-3 text-xs text-(--fi-text-muted)", children: [
+                /* @__PURE__ */ jsxs31("span", { children: [
+                  "Confidence: ",
+                  systemHealth?.confidence ?? "unknown"
+                ] }),
+                /* @__PURE__ */ jsx33("span", { children: "\xB7" }),
+                /* @__PURE__ */ jsxs31("span", { className: "tabular-nums", children: [
+                  "Active incidents: ",
+                  systemHealth?.active_incident_count ?? incidentItems.length
+                ] }),
+                /* @__PURE__ */ jsx33("span", { children: "\xB7" }),
+                /* @__PURE__ */ jsxs31("span", { children: [
+                  "PSI thresholds: ",
+                  systemHealth?.psi_thresholds_enabled ? "enabled" : "disabled"
+                ] })
               ] })
-            ] }) : null
-          ] })
-        ]
-      }
-    ) : !error ? /* @__PURE__ */ jsx28(
-      StateBanner,
-      {
-        kind: "empty",
-        title: "System health not yet evaluated",
-        message: "Waiting for initial domain observations from fi-daemon."
-      }
-    ) : null,
-    systemHealth ? /* @__PURE__ */ jsxs28("section", { "aria-label": "Domain health summaries", className: "flex flex-col gap-2.5", children: [
-      /* @__PURE__ */ jsxs28("div", { className: "flex flex-wrap items-center justify-between gap-2", children: [
-        /* @__PURE__ */ jsx28("h2", { className: "text-xs font-medium uppercase tracking-wide text-(--ui-text-tertiary)", children: "Intelligence Domains" }),
-        /* @__PURE__ */ jsx28("span", { className: "text-xs text-(--ui-text-tertiary)", children: "Select any domain to open its dedicated view" })
+            ] }),
+            systemHealth ? /* @__PURE__ */ jsx33(SystemHealthMatrix, { systemHealth, onSelectDomain }) : null
+          ]
+        }
+      ),
+      /* @__PURE__ */ jsxs31(
+        "section",
+        {
+          "aria-label": "Daemon and gateway telemetry status",
+          className: "fi-card flex flex-col justify-between gap-3.5 p-5 lg:col-span-4",
+          children: [
+            /* @__PURE__ */ jsxs31("div", { className: "flex flex-col gap-2.5", children: [
+              /* @__PURE__ */ jsxs31("div", { className: "flex items-center justify-between gap-2", children: [
+                /* @__PURE__ */ jsx33("span", { className: "fi-section-title", children: "Telemetry & Daemon Status" }),
+                /* @__PURE__ */ jsx33(
+                  AvailabilityBadge,
+                  {
+                    availability: overview ? "available" : error ? "unavailable" : "unknown"
+                  }
+                )
+              ] }),
+              overview ? /* @__PURE__ */ jsxs31("div", { className: "fi-card-inset flex flex-col gap-1 p-3 font-mono text-xs tabular-nums text-(--fi-text-secondary)", children: [
+                /* @__PURE__ */ jsxs31("span", { className: "font-semibold text-(--fi-text-primary)", children: [
+                  "fi-daemon v",
+                  overview.daemon.daemon_version,
+                  " \xB7 PID ",
+                  overview.daemon.pid
+                ] }),
+                /* @__PURE__ */ jsxs31("span", { children: [
+                  "SQLite v",
+                  overview.daemon.db_schema_version,
+                  " (",
+                  overview.daemon.db_wal_mode ? "WAL" : "std",
+                  ") \xB7 D-Bus",
+                  " ",
+                  overview.daemon.dbus_registered ? "on" : "off"
+                ] }),
+                collectors.length > 0 ? /* @__PURE__ */ jsxs31("span", { children: [
+                  "Collectors: ",
+                  availableCollectors,
+                  "/",
+                  collectors.length,
+                  " available"
+                ] }) : null
+              ] }) : null,
+              /* @__PURE__ */ jsxs31("div", { className: "fi-break font-mono text-[11px] tabular-nums text-(--fi-text-muted)", children: [
+                "Gateway heartbeats: ",
+                totalLiveEvents,
+                " (ws=",
+                liveEvents.socketCount,
+                ", bus=",
+                liveEvents.eventBusCount,
+                ", seq=",
+                liveEvents.lastSeq ?? "-",
+                ") \xB7 Gateway:",
+                " ",
+                String(gatewayState ?? "unknown")
+              ] }),
+              /* @__PURE__ */ jsx33("p", { className: "text-xs leading-relaxed text-(--fi-text-muted)", children: "Gateway WebSocket ticks confirm plugin liveness only; domain telemetry refreshes on backend-aligned REST polling tiers without triggering collectors." })
+            ] }),
+            /* @__PURE__ */ jsx33("div", { className: "flex justify-end", children: /* @__PURE__ */ jsx33(ActionButton, { intent: "secondary", size: "sm", onClick: onOpenCollectors, children: "Inspect Collectors" }) })
+          ]
+        }
+      )
+    ] }),
+    systemHealth ? /* @__PURE__ */ jsxs31("section", { "aria-label": "Domain health summaries", className: "flex flex-col gap-2.5", children: [
+      /* @__PURE__ */ jsxs31("div", { className: "flex flex-wrap items-center justify-between gap-2", children: [
+        /* @__PURE__ */ jsx33("h2", { className: "fi-section-title", children: "Intelligence Domains" }),
+        /* @__PURE__ */ jsx33("span", { className: "text-xs text-(--fi-text-muted)", children: "Select any domain to open its dedicated view" })
       ] }),
-      /* @__PURE__ */ jsx28("div", { className: "grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3", children: ALL_DOMAINS.map((domain) => {
+      /* @__PURE__ */ jsx33("div", { className: "grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3", children: ALL_DOMAINS.map((domain) => {
         const meta = DOMAIN_META[domain];
         const assessment = systemHealth.domains[domain];
+        const sevVars = SEVERITY_CSS_VARS[assessment.severity];
         const colInfo = collectorByName.get(domain);
         const domIncidents = incidentsByDomain.get(domain) ?? 0;
         const unavailCount = colInfo?.capability.unavailable_features.length ?? 0;
-        return /* @__PURE__ */ jsxs28(
+        return /* @__PURE__ */ jsxs31(
           "button",
           {
             type: "button",
             onClick: () => onSelectDomain(domain),
-            className: "flex flex-col gap-2 rounded-lg border border-(--ui-border) p-3.5 text-left transition-colors hover:border-(--ui-text-secondary) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--ui-text-primary)",
+            className: "fi-card-interactive flex flex-col gap-2.5 p-4 text-left",
+            style: { borderLeft: `3px solid ${sevVars.color}` },
             children: [
-              /* @__PURE__ */ jsxs28("div", { className: "flex items-center justify-between gap-2", children: [
-                /* @__PURE__ */ jsxs28("span", { className: "flex items-center gap-1.5 text-sm font-medium text-(--ui-text-primary)", children: [
-                  /* @__PURE__ */ jsx28("span", { "aria-hidden": "true", className: "text-(--ui-text-secondary)", children: meta.glyph }),
-                  /* @__PURE__ */ jsx28("span", { children: meta.label })
+              /* @__PURE__ */ jsxs31("div", { className: "flex items-center justify-between gap-2", children: [
+                /* @__PURE__ */ jsxs31("span", { className: "flex items-center gap-2.5 text-sm font-semibold text-(--fi-text-primary)", children: [
+                  /* @__PURE__ */ jsx33(
+                    "span",
+                    {
+                      className: "fi-icon-badge",
+                      style: {
+                        background: sevVars.soft,
+                        borderColor: sevVars.border,
+                        color: sevVars.text
+                      },
+                      children: /* @__PURE__ */ jsx33(DomainIcon, { domain, size: 15 })
+                    }
+                  ),
+                  /* @__PURE__ */ jsx33("span", { children: meta.label })
                 ] }),
-                /* @__PURE__ */ jsx28(SeverityBadge, { severity: assessment.severity })
+                /* @__PURE__ */ jsx33(SeverityBadge, { severity: assessment.severity })
               ] }),
-              /* @__PURE__ */ jsx28("p", { className: "text-xs text-(--ui-text-secondary)", children: assessment.summary }),
-              /* @__PURE__ */ jsxs28("div", { className: "mt-auto flex flex-wrap items-center justify-between gap-2 pt-1 text-xs text-(--ui-text-tertiary)", children: [
-                /* @__PURE__ */ jsxs28("span", { className: "tabular-nums", children: [
+              /* @__PURE__ */ jsx33("p", { className: "fi-break text-xs leading-relaxed text-(--fi-text-secondary)", children: assessment.summary }),
+              /* @__PURE__ */ jsxs31("div", { className: "mt-auto flex flex-wrap items-center justify-between gap-2 pt-1 text-[11px] text-(--fi-text-muted)", children: [
+                /* @__PURE__ */ jsxs31("span", { className: "tabular-nums", children: [
                   assessment.observation_count,
                   " obs",
                   domIncidents > 0 ? ` \xB7 ${domIncidents} inc` : "",
                   unavailCount > 0 ? ` \xB7 ${unavailCount} limited` : ""
                 ] }),
-                /* @__PURE__ */ jsx28(
-                  FreshnessBadge,
-                  {
-                    stale: assessment.stale || colInfo?.freshness?.stale === true,
-                    ageSeconds: colInfo?.freshness?.age_seconds ?? null,
-                    timestamp: assessment.evaluated_at
-                  }
-                )
+                /* @__PURE__ */ jsxs31("div", { className: "flex items-center gap-1.5", children: [
+                  /* @__PURE__ */ jsx33(
+                    FreshnessBadge,
+                    {
+                      stale: assessment.stale || colInfo?.freshness?.stale === true,
+                      ageSeconds: colInfo?.freshness?.age_seconds ?? null,
+                      timestamp: assessment.evaluated_at
+                    }
+                  ),
+                  /* @__PURE__ */ jsx33(UiIcon, { name: "chevron-right", size: 12, className: "text-(--fi-text-subtle)" })
+                ] })
               ] })
             ]
           },
@@ -4878,82 +6007,43 @@ function OverviewView({
         );
       }) })
     ] }) : null,
-    /* @__PURE__ */ jsxs28("section", { "aria-label": "Active incidents", className: "flex flex-col gap-2.5", children: [
-      /* @__PURE__ */ jsxs28("div", { className: "flex items-center justify-between", children: [
-        /* @__PURE__ */ jsxs28("h2", { className: "text-xs font-medium uppercase tracking-wide text-(--ui-text-tertiary)", children: [
-          "Active Incidents (",
-          incidentItems.length,
-          ")"
-        ] }),
-        /* @__PURE__ */ jsx28(Button12, { variant: "default", onClick: onOpenIncidents, children: "Open Incident Center" })
-      ] }),
-      incidentItems.length === 0 ? /* @__PURE__ */ jsx28(
-        StateBanner,
-        {
-          kind: "empty",
-          title: "No active incidents",
-          message: "Informational observations (such as Hermes Webapp port 9120 or battery threshold-controlled pause) are kept separate from incidents."
-        }
-      ) : /* @__PURE__ */ jsx28("div", { className: "flex flex-col gap-2", children: incidentItems.slice(0, 3).map((inc) => /* @__PURE__ */ jsxs28(
-        "button",
-        {
-          type: "button",
-          onClick: () => onSelectIncident ? onSelectIncident(inc.incident_id) : onOpenIncidents(),
-          className: "flex w-full flex-wrap items-center justify-between gap-2 rounded-lg border border-(--ui-border) p-3 text-left transition-colors hover:border-(--ui-text-secondary) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--ui-text-primary)",
-          children: [
-            /* @__PURE__ */ jsxs28("div", { className: "flex flex-col gap-0.5", children: [
-              /* @__PURE__ */ jsxs28("div", { className: "flex items-center gap-2", children: [
-                /* @__PURE__ */ jsx28(SeverityBadge, { severity: inc.severity }),
-                /* @__PURE__ */ jsx28("span", { className: "text-xs font-medium text-(--ui-text-primary)", children: inc.title })
-              ] }),
-              /* @__PURE__ */ jsx28("span", { className: "text-xs text-(--ui-text-secondary)", children: inc.explanation })
-            ] }),
-            /* @__PURE__ */ jsxs28("div", { className: "flex items-center gap-2 text-xs text-(--ui-text-tertiary)", children: [
-              /* @__PURE__ */ jsx28(Badge15, { variant: "default", children: DOMAIN_META[inc.domain].label }),
-              /* @__PURE__ */ jsxs28("span", { className: "tabular-nums", children: [
-                inc.occurrence_count,
-                "x"
-              ] })
-            ] })
-          ]
-        },
-        inc.incident_id
-      )) })
-    ] }),
-    /* @__PURE__ */ jsx28(Separator, {}),
-    /* @__PURE__ */ jsxs28("div", { className: "grid grid-cols-1 gap-3 sm:grid-cols-2", children: [
-      /* @__PURE__ */ jsxs28(
+    /* @__PURE__ */ jsxs31("div", { className: "grid grid-cols-1 gap-4 lg:grid-cols-12", children: [
+      /* @__PURE__ */ jsxs31(
         "section",
         {
           "aria-label": "Host vitals",
-          className: "flex flex-col gap-3 rounded-lg border border-(--ui-border) p-4",
+          className: "fi-card flex flex-col gap-3 p-4 lg:col-span-6",
           children: [
-            /* @__PURE__ */ jsxs28("div", { className: "flex items-center justify-between gap-2", children: [
-              /* @__PURE__ */ jsx28("span", { className: "text-xs font-medium uppercase tracking-wide text-(--ui-text-tertiary)", children: "Host Vitals" }),
-              hostMetrics?.uptime_seconds !== null && hostMetrics?.uptime_seconds !== void 0 ? /* @__PURE__ */ jsxs28("span", { className: "font-mono text-xs tabular-nums text-(--ui-text-tertiary)", children: [
-                "Uptime: ",
-                formatUptime(hostMetrics.uptime_seconds)
-              ] }) : null
+            /* @__PURE__ */ jsxs31("div", { className: "flex flex-wrap items-center justify-between gap-2", children: [
+              /* @__PURE__ */ jsx33("span", { className: "fi-section-title", children: "Host & System Vitals" }),
+              /* @__PURE__ */ jsxs31("div", { className: "flex items-center gap-2 font-mono text-[11px] text-(--fi-text-muted)", children: [
+                /* @__PURE__ */ jsx33("span", { children: hostMetrics?.hostname ?? "Unknown host" }),
+                hostMetrics?.uptime_seconds !== null && hostMetrics?.uptime_seconds !== void 0 ? /* @__PURE__ */ jsxs31(Fragment9, { children: [
+                  /* @__PURE__ */ jsx33("span", { children: "\xB7" }),
+                  /* @__PURE__ */ jsxs31("span", { children: [
+                    "Up ",
+                    formatUptime(hostMetrics.uptime_seconds)
+                  ] })
+                ] }) : null
+              ] })
             ] }),
-            hostMetrics ? /* @__PURE__ */ jsxs28(Fragment9, { children: [
-              /* @__PURE__ */ jsxs28("div", { className: "text-xs text-(--ui-text-secondary)", children: [
-                hostMetrics.hostname ?? "Host",
-                " \xB7 ",
-                hostMetrics.os_pretty_name ?? "Fedora Workstation",
+            hostMetrics ? /* @__PURE__ */ jsxs31(Fragment9, { children: [
+              /* @__PURE__ */ jsxs31("div", { className: "fi-break text-xs text-(--fi-text-secondary)", children: [
+                hostMetrics.os_pretty_name ?? "Fedora Linux",
+                " \xB7 kernel",
                 " ",
-                "\xB7 Kernel ",
-                hostMetrics.kernel_release ?? "unknown"
+                /* @__PURE__ */ jsx33("span", { className: "font-mono", children: hostMetrics.kernel_release ?? "unknown" })
               ] }),
-              hostMetrics.cpu_usage_percent !== null ? /* @__PURE__ */ jsx28(ProgressBar, { label: "CPU Utilization", value: hostMetrics.cpu_usage_percent }) : null,
-              hostMetrics.mem_used_percent !== null ? /* @__PURE__ */ jsx28(
+              hostMetrics.cpu_usage_percent !== null ? /* @__PURE__ */ jsx33(ProgressBar, { label: "CPU Utilization", value: hostMetrics.cpu_usage_percent }) : /* @__PURE__ */ jsx33("div", { className: "text-xs text-(--fi-text-muted)", children: "CPU utilization: unavailable" }),
+              hostMetrics.mem_used_percent !== null ? /* @__PURE__ */ jsx33(
                 ProgressBar,
                 {
                   label: "Memory Utilization",
                   value: hostMetrics.mem_used_percent,
-                  valueText: `${hostMetrics.mem_used_percent.toFixed(1)}% (${formatBytes(memUsedBytes)} used \xB7 ${formatBytes(hostMetrics.mem_available_bytes)} free)`
+                  valueText: `${hostMetrics.mem_used_percent.toFixed(1)}% (${formatBytes(memUsedBytes)} used / ${formatBytes(hostMetrics.mem_available_bytes)} free)`
                 }
-              ) : null,
-              hostMetrics.load_avg_1m !== null ? /* @__PURE__ */ jsxs28("div", { className: "font-mono text-xs tabular-nums text-(--ui-text-tertiary)", children: [
+              ) : /* @__PURE__ */ jsx33("div", { className: "text-xs text-(--fi-text-muted)", children: "Memory utilization: unavailable" }),
+              hostMetrics.load_avg_1m !== null ? /* @__PURE__ */ jsxs31("div", { className: "fi-card-inset px-3 py-2 font-mono text-xs tabular-nums text-(--fi-text-muted)", children: [
                 "Load average: ",
                 hostMetrics.load_avg_1m.toFixed(2),
                 " /",
@@ -4963,51 +6053,57 @@ function OverviewView({
                 " ",
                 hostMetrics.load_avg_15m?.toFixed(2) ?? "-"
               ] }) : null
-            ] }) : /* @__PURE__ */ jsx28("span", { className: "text-xs text-(--ui-text-tertiary)", children: "Host metrics unavailable." })
+            ] }) : /* @__PURE__ */ jsx33("span", { className: "text-xs text-(--fi-text-muted)", children: "Host metrics unavailable." })
           ]
         }
       ),
-      /* @__PURE__ */ jsxs28(
+      /* @__PURE__ */ jsxs31(
         "section",
         {
-          "aria-label": "Daemon and gateway telemetry status",
-          className: "flex flex-col gap-2.5 rounded-lg border border-(--ui-border) p-4",
+          "aria-label": "Active incidents",
+          className: "fi-card flex flex-col gap-3 p-4 lg:col-span-6",
           children: [
-            /* @__PURE__ */ jsxs28("div", { className: "flex items-center justify-between gap-2", children: [
-              /* @__PURE__ */ jsx28("span", { className: "text-xs font-medium uppercase tracking-wide text-(--ui-text-tertiary)", children: "Telemetry & Daemon Status" }),
-              /* @__PURE__ */ jsx28(
-                AvailabilityBadge,
-                {
-                  availability: overview ? "available" : error ? "unavailable" : "unknown"
-                }
-              )
+            /* @__PURE__ */ jsxs31("div", { className: "flex items-center justify-between gap-2", children: [
+              /* @__PURE__ */ jsxs31("h2", { className: "fi-section-title", children: [
+                "Active Incidents (",
+                incidentItems.length,
+                ")"
+              ] }),
+              /* @__PURE__ */ jsx33(ActionButton, { intent: "secondary", size: "sm", onClick: onOpenIncidents, children: "Open Incident Center" })
             ] }),
-            overview ? /* @__PURE__ */ jsxs28("div", { className: "font-mono text-xs tabular-nums text-(--ui-text-secondary)", children: [
-              "fi-daemon v",
-              overview.daemon.daemon_version,
-              " \xB7 PID ",
-              overview.daemon.pid,
-              " \xB7 SQLite v",
-              overview.daemon.db_schema_version,
-              " (",
-              overview.daemon.db_wal_mode ? "WAL" : "std",
-              ") \xB7 D-Bus ",
-              overview.daemon.dbus_registered ? "on" : "off"
-            ] }) : null,
-            /* @__PURE__ */ jsxs28("div", { className: "font-mono text-xs tabular-nums text-(--ui-text-tertiary)", children: [
-              "Gateway heartbeats: ",
-              totalLiveEvents,
-              " (ws=",
-              liveEvents.socketCount,
-              ", bus=",
-              liveEvents.eventBusCount,
-              ", seq=",
-              liveEvents.lastSeq ?? "-",
-              ") \xB7 Gateway:",
-              " ",
-              String(gatewayState ?? "unknown")
-            ] }),
-            /* @__PURE__ */ jsx28("p", { className: "text-xs text-(--ui-text-tertiary)", children: "Gateway WebSocket ticks confirm plugin liveness only; domain telemetry refreshes on backend-aligned REST polling tiers without triggering collectors." })
+            incidentItems.length === 0 ? /* @__PURE__ */ jsx33(
+              StateBanner,
+              {
+                kind: "empty",
+                title: "No active incidents",
+                message: "Informational observations (such as Hermes Webapp port 9120 or battery threshold-controlled pause) are kept separate from incidents."
+              }
+            ) : /* @__PURE__ */ jsx33("div", { className: "flex flex-col gap-2", children: incidentItems.slice(0, 3).map((inc) => /* @__PURE__ */ jsxs31(
+              "button",
+              {
+                type: "button",
+                onClick: () => onSelectIncident ? onSelectIncident(inc.incident_id) : onOpenIncidents(),
+                className: "fi-row-item",
+                style: { borderLeftColor: SEVERITY_CSS_VARS[inc.severity].color },
+                children: [
+                  /* @__PURE__ */ jsxs31("div", { className: "flex flex-wrap items-center justify-between gap-2", children: [
+                    /* @__PURE__ */ jsxs31("div", { className: "flex min-w-0 flex-wrap items-center gap-2", children: [
+                      /* @__PURE__ */ jsx33(SeverityBadge, { severity: inc.severity }),
+                      /* @__PURE__ */ jsx33("span", { className: "fi-break text-xs font-semibold text-(--fi-text-primary)", children: inc.title })
+                    ] }),
+                    /* @__PURE__ */ jsxs31("div", { className: "flex items-center gap-2 text-xs text-(--fi-text-muted)", children: [
+                      /* @__PURE__ */ jsx33(Badge13, { variant: "default", children: DOMAIN_META[inc.domain].label }),
+                      /* @__PURE__ */ jsxs31("span", { className: "font-mono tabular-nums", children: [
+                        inc.occurrence_count,
+                        "x"
+                      ] })
+                    ] })
+                  ] }),
+                  /* @__PURE__ */ jsx33("span", { className: "fi-break text-xs text-(--fi-text-secondary)", children: inc.explanation })
+                ]
+              },
+              inc.incident_id
+            )) })
           ]
         }
       )
@@ -5016,7 +6112,7 @@ function OverviewView({
 }
 
 // src/views/IntelligenceShell.tsx
-import { jsx as jsx29, jsxs as jsxs29 } from "react/jsx-runtime";
+import { jsx as jsx34, jsxs as jsxs32 } from "react/jsx-runtime";
 function IntelligenceShell({ ctx }) {
   const activeTab = useValue($activeTab);
   const selectedDomain = useValue($selectedDomain);
@@ -5054,134 +6150,149 @@ function IntelligenceShell({ ctx }) {
     }
   };
   const activeIncidentCount = systemHealthQuery.data?.active_incident_count ?? incidentsQuery.data?.count ?? 0;
-  return /* @__PURE__ */ jsxs29("div", { className: "mx-auto flex h-full w-full max-w-5xl flex-col gap-4 p-6 text-sm", children: [
-    /* @__PURE__ */ jsxs29("header", { className: "flex flex-wrap items-start justify-between gap-4", children: [
-      /* @__PURE__ */ jsxs29("div", { className: "flex flex-col gap-1", children: [
-        /* @__PURE__ */ jsxs29("div", { className: "flex flex-wrap items-center gap-2", children: [
-          /* @__PURE__ */ jsx29("h1", { className: "text-base font-semibold text-(--ui-text-primary)", children: "Fedora Intelligence" }),
-          /* @__PURE__ */ jsx29(Badge16, { variant: "default", children: "Read-Only" }),
-          systemHealthQuery.data ? /* @__PURE__ */ jsx29(SeverityBadge, { severity: systemHealthQuery.data.overall_severity }) : null
+  const currentTabMeta = NAV_TABS.find((t) => t.id === activeTab);
+  return /* @__PURE__ */ jsxs32("div", { className: "fi-root", children: [
+    /* @__PURE__ */ jsx34(StyleSheet, {}),
+    /* @__PURE__ */ jsxs32("div", { className: "fi-shell text-sm", children: [
+      /* @__PURE__ */ jsxs32("header", { className: "flex flex-wrap items-center justify-between gap-4", children: [
+        /* @__PURE__ */ jsxs32("div", { className: "flex min-w-0 items-center gap-3", children: [
+          /* @__PURE__ */ jsx34("span", { className: "fi-emblem", "aria-hidden": "true", children: /* @__PURE__ */ jsx34(FedoraEmblemIcon, { size: 18 }) }),
+          /* @__PURE__ */ jsxs32("div", { className: "flex min-w-0 flex-col gap-0.5", children: [
+            /* @__PURE__ */ jsxs32("div", { className: "flex flex-wrap items-center gap-2", children: [
+              /* @__PURE__ */ jsx34("h1", { className: "text-base font-semibold tracking-tight text-(--fi-text-primary)", children: "Fedora Intelligence" }),
+              /* @__PURE__ */ jsxs32("span", { className: "fi-pill fi-pill-accent", children: [
+                /* @__PURE__ */ jsx34(UiIcon, { name: "lock", size: 11 }),
+                /* @__PURE__ */ jsx34("span", { children: "Read-Only" })
+              ] }),
+              systemHealthQuery.data ? /* @__PURE__ */ jsx34(SeverityBadge, { severity: systemHealthQuery.data.overall_severity }) : null
+            ] }),
+            /* @__PURE__ */ jsx34("p", { className: "fi-break text-xs text-(--fi-text-muted)", children: overviewQuery.data?.host_metrics?.os_pretty_name ? `${overviewQuery.data.host_metrics.os_pretty_name} \xB7 Native Hermes Desktop Intelligence` : currentTabMeta?.description ?? "Native Fedora Workstation intelligence layer inside Hermes Desktop" })
+          ] })
         ] }),
-        /* @__PURE__ */ jsx29("p", { className: "text-xs text-(--ui-text-tertiary)", children: overviewQuery.data?.host_metrics?.os_pretty_name ? `${overviewQuery.data.host_metrics.os_pretty_name} \xB7 Native Hermes Desktop Intelligence` : "Native Fedora Workstation intelligence layer inside Hermes Desktop" })
+        /* @__PURE__ */ jsxs32("div", { className: "flex flex-wrap items-center gap-3", children: [
+          systemHealthQuery.data ? /* @__PURE__ */ jsx34(FreshnessBadge, { stale: false, timestamp: systemHealthQuery.data.evaluated_at }) : null,
+          /* @__PURE__ */ jsxs32(ActionButton, { intent: "primary", disabled: isFetching, onClick: handleRefresh, children: [
+            /* @__PURE__ */ jsx34(UiIcon, { name: "refresh", size: 13 }),
+            /* @__PURE__ */ jsx34("span", { children: isFetching ? "Refreshing..." : "Refresh" })
+          ] })
+        ] })
       ] }),
-      /* @__PURE__ */ jsxs29("div", { className: "flex items-center gap-3", children: [
-        systemHealthQuery.data ? /* @__PURE__ */ jsx29(FreshnessBadge, { stale: false, timestamp: systemHealthQuery.data.evaluated_at }) : null,
-        /* @__PURE__ */ jsx29(Button13, { variant: "default", disabled: isFetching, onClick: handleRefresh, children: isFetching ? "Refreshing..." : "Refresh" })
-      ] })
-    ] }),
-    /* @__PURE__ */ jsx29("nav", { "aria-label": "Fedora Intelligence sections", children: /* @__PURE__ */ jsx29(
-      "div",
-      {
-        role: "tablist",
-        "aria-label": "Fedora Intelligence views",
-        className: "flex flex-wrap items-center gap-1.5",
-        children: NAV_TABS.map((tab) => {
-          const selected = activeTab === tab.id;
-          return /* @__PURE__ */ jsxs29(
-            "button",
+      /* @__PURE__ */ jsx34("nav", { "aria-label": "Fedora Intelligence sections", className: "flex flex-wrap items-center justify-between gap-3", children: /* @__PURE__ */ jsx34("div", { role: "tablist", "aria-label": "Fedora Intelligence views", className: "fi-tabbar", children: NAV_TABS.map((tab) => {
+        const selected = activeTab === tab.id;
+        return /* @__PURE__ */ jsxs32(
+          "button",
+          {
+            type: "button",
+            role: "tab",
+            id: `fi-tab-${tab.id}`,
+            "aria-selected": selected,
+            "aria-controls": `fi-panel-${tab.id}`,
+            onClick: () => setActiveTab(tab.id),
+            className: "fi-tab",
+            children: [
+              /* @__PURE__ */ jsx34(TabIcon, { tab: tab.id, size: 14 }),
+              /* @__PURE__ */ jsx34("span", { children: tab.label }),
+              tab.id === "incidents" && activeIncidentCount > 0 ? /* @__PURE__ */ jsxs32(
+                "span",
+                {
+                  className: "inline-flex h-4 min-w-4 items-center justify-center rounded-full px-1 font-mono text-[10px] font-semibold tabular-nums",
+                  style: {
+                    background: "var(--fi-attention-soft)",
+                    color: "var(--fi-attention-text)"
+                  },
+                  children: [
+                    "(",
+                    activeIncidentCount,
+                    ")"
+                  ]
+                }
+              ) : null
+            ]
+          },
+          tab.id
+        );
+      }) }) }),
+      /* @__PURE__ */ jsx34(
+        "main",
+        {
+          role: "tabpanel",
+          id: `fi-panel-${activeTab}`,
+          "aria-labelledby": `fi-tab-${activeTab}`,
+          className: "flex min-w-0 flex-1 flex-col gap-4",
+          children: isOverview ? /* @__PURE__ */ jsx34(
+            OverviewView,
             {
-              type: "button",
-              role: "tab",
-              id: `fi-tab-${tab.id}`,
-              "aria-selected": selected,
-              "aria-controls": `fi-panel-${tab.id}`,
-              onClick: () => setActiveTab(tab.id),
-              className: `inline-flex items-center gap-1.5 rounded-md border px-3 py-1.5 text-xs font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--ui-text-primary) ${selected ? "border-(--ui-text-primary) text-(--ui-text-primary)" : "border-(--ui-border) text-(--ui-text-secondary) hover:text-(--ui-text-primary)"}`,
-              children: [
-                /* @__PURE__ */ jsx29("span", { children: tab.label }),
-                tab.id === "incidents" && activeIncidentCount > 0 ? /* @__PURE__ */ jsxs29("span", { className: "font-mono tabular-nums text-(--ui-text-tertiary)", children: [
-                  "(",
-                  activeIncidentCount,
-                  ")"
-                ] }) : null
-              ]
-            },
-            tab.id
-          );
-        })
-      }
-    ) }),
-    /* @__PURE__ */ jsx29(Separator2, {}),
-    /* @__PURE__ */ jsx29(
-      "main",
-      {
-        role: "tabpanel",
-        id: `fi-panel-${activeTab}`,
-        "aria-labelledby": `fi-tab-${activeTab}`,
-        className: "flex flex-1 flex-col gap-4",
-        children: isOverview ? /* @__PURE__ */ jsx29(
-          OverviewView,
-          {
-            systemHealth: systemHealthQuery.data,
-            overview: overviewQuery.data,
-            capabilitiesFreshness: capFreshQuery.data,
-            activeIncidents: incidentsQuery.data,
-            liveEvents,
-            gatewayState,
-            isLoading: systemHealthQuery.isPending && overviewQuery.isPending,
-            error: primaryError,
-            onRetry: handleRefresh,
-            onSelectDomain: openDomain,
-            onOpenIncidents: () => setActiveTab("incidents"),
-            onOpenCollectors: () => setActiveTab("collectors"),
-            onSelectIncident: openIncidentDetail
-          }
-        ) : isDomains ? /* @__PURE__ */ jsx29(
-          DomainsView,
-          {
-            ctx,
-            selectedDomain,
-            systemHealth: systemHealthQuery.data,
-            overview: overviewQuery.data,
-            capabilitiesFreshness: capFreshQuery.data,
-            onSelectDomain: (dom) => $selectedDomain.set(dom),
-            onBackToOverview: () => setActiveTab("overview")
-          }
-        ) : isIncidents ? /* @__PURE__ */ jsx29(
-          IncidentsView,
-          {
-            ctx,
-            systemHealth: systemHealthQuery.data,
-            sharedActiveIncidents: incidentsQuery.data,
-            selectedIncidentId,
-            onSelectIncident: (id) => $selectedIncidentId.set(id),
-            onOpenDomain: openDomain,
-            onOpenObservation: (obsId, dom) => openObservationDetail(obsId, dom)
-          }
-        ) : isObservations ? /* @__PURE__ */ jsx29(
-          ObservationsView,
-          {
-            ctx,
-            systemHealth: systemHealthQuery.data,
-            activeIncidents: incidentsQuery.data?.items ?? [],
-            domainFilter: observationDomainFilter,
-            selectedObservationId,
-            onDomainFilterChange: (dom) => $observationDomainFilter.set(dom),
-            onSelectObservation: (id) => $selectedObservationId.set(id),
-            onOpenDomain: openDomain,
-            onOpenIncident: openIncidentDetail
-          }
-        ) : isCollectors ? /* @__PURE__ */ jsx29(
-          CollectorsView,
-          {
-            ctx,
-            capabilitiesFreshness: capFreshQuery.data,
-            isLoading: capFreshQuery.isPending,
-            error: capFreshQuery.error,
-            selectedCollector,
-            onSelectCollector: (name) => $selectedCollector.set(name),
-            onRefresh: () => void capFreshQuery.refetch(),
-            onOpenDomain: openDomain,
-            onOpenObservation: (obsId, dom) => openObservationDetail(obsId, dom)
-          }
-        ) : null
-      }
-    )
+              systemHealth: systemHealthQuery.data,
+              overview: overviewQuery.data,
+              capabilitiesFreshness: capFreshQuery.data,
+              activeIncidents: incidentsQuery.data,
+              liveEvents,
+              gatewayState,
+              isLoading: systemHealthQuery.isPending && overviewQuery.isPending,
+              error: primaryError,
+              onRetry: handleRefresh,
+              onSelectDomain: openDomain,
+              onOpenIncidents: () => setActiveTab("incidents"),
+              onOpenCollectors: () => setActiveTab("collectors"),
+              onSelectIncident: openIncidentDetail
+            }
+          ) : isDomains ? /* @__PURE__ */ jsx34(
+            DomainsView,
+            {
+              ctx,
+              selectedDomain,
+              systemHealth: systemHealthQuery.data,
+              overview: overviewQuery.data,
+              capabilitiesFreshness: capFreshQuery.data,
+              onSelectDomain: (dom) => $selectedDomain.set(dom),
+              onBackToOverview: () => setActiveTab("overview")
+            }
+          ) : isIncidents ? /* @__PURE__ */ jsx34(
+            IncidentsView,
+            {
+              ctx,
+              systemHealth: systemHealthQuery.data,
+              sharedActiveIncidents: incidentsQuery.data,
+              selectedIncidentId,
+              onSelectIncident: (id) => $selectedIncidentId.set(id),
+              onOpenDomain: openDomain,
+              onOpenObservation: (obsId, dom) => openObservationDetail(obsId, dom)
+            }
+          ) : isObservations ? /* @__PURE__ */ jsx34(
+            ObservationsView,
+            {
+              ctx,
+              systemHealth: systemHealthQuery.data,
+              activeIncidents: incidentsQuery.data?.items ?? [],
+              domainFilter: observationDomainFilter,
+              selectedObservationId,
+              onDomainFilterChange: (dom) => $observationDomainFilter.set(dom),
+              onSelectObservation: (id) => $selectedObservationId.set(id),
+              onOpenDomain: openDomain,
+              onOpenIncident: openIncidentDetail
+            }
+          ) : isCollectors ? /* @__PURE__ */ jsx34(
+            CollectorsView,
+            {
+              ctx,
+              capabilitiesFreshness: capFreshQuery.data,
+              isLoading: capFreshQuery.isPending,
+              error: capFreshQuery.error,
+              selectedCollector,
+              onSelectCollector: (name) => $selectedCollector.set(name),
+              onRefresh: () => void capFreshQuery.refetch(),
+              onOpenDomain: openDomain,
+              onOpenObservation: (obsId, dom) => openObservationDetail(obsId, dom)
+            }
+          ) : null
+        }
+      )
+    ] })
   ] });
 }
 
 // src/plugin.tsx
-import { jsx as jsx30 } from "react/jsx-runtime";
+import { jsx as jsx35 } from "react/jsx-runtime";
 const PLUGIN_ID = 'fedora-intelligence';
 var ROUTE_PATH = "/fedora-intelligence";
 var PROBE_EVENT_NAME = `plugin.${PLUGIN_ID}.probe.tick`;
@@ -5213,7 +6324,7 @@ var plugin_default = {
         id: "page",
         area: ROUTES_AREA,
         data: { path: ROUTE_PATH },
-        render: () => /* @__PURE__ */ jsx30(IntelligenceShell, { ctx })
+        render: () => /* @__PURE__ */ jsx35(IntelligenceShell, { ctx })
       }
     ]);
     ctx.onDispose(() => {
