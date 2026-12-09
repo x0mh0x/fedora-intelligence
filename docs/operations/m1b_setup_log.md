@@ -60,7 +60,36 @@ Measured on live steady-state `fi-daemon.service` (PID `26962`, post-crash recov
 
 ---
 
-## 3. Exact Targeted Rollback Procedure for M1-B
+## 3. Operational Activation of M1-B Journal Security Policy (`2026-12-09T15:00:01Z`)
+
+- **Backup Created Before Unit Update:**
+  - Path: `/home/husain/.local/share/fedora-intelligence/fi-daemon.service.pre-hardening.20261209T150001Z.bak` (`0600`)
+  - SHA-256: `fd3df764f8ff75128941cc023efe33e08a355304a25eac68996f0459e0d9ebce`
+- **Minimal Targeted Change Applied to `/home/husain/.config/systemd/user/fi-daemon.service`:**
+  - Added `Environment=FI_JOURNAL_SCOPE=user_only`
+  - Added `Environment=FI_JOURNAL_PROBE_INTERVAL_SECONDS=300`
+  - Updated hardening comment to match `data/systemd/fi-daemon.service.in`
+  - Preserved all existing `ExecStart`, hardening directives, resource limits, and unrelated settings.
+- **Activation Commands:**
+  ```bash
+  systemctl --user daemon-reload
+  systemctl --user restart fi-daemon.service
+  ```
+- **Live Verification (`PID 27684`):**
+  - `/proc/27684/environ` confirmed `FI_JOURNAL_SCOPE=user_only` and `FI_JOURNAL_PROBE_INTERVAL_SECONDS=300`.
+  - Live AF_UNIX `/v1/probes/journal`, Session D-Bus `GetJournalProbe`, and Hermes Gateway `/api/plugins/fedora-intelligence/daemon/probes/journal` all confirmed `journal_scope="user_only"`, `system_journal_policy_disabled=true`, `data_threshold_bytes=256`, `system_journal_readable=false`, `user_journal_readable=true`, `cached=true`, and `capability.status="available"`.
+  - Confirmed probe cache persisted across a 15-second sampling cycle (`host_metrics.collected_at` advanced from `15:00:24Z` to `15:00:39Z` while `journal_probe.collected_at` remained `15:00:09Z`).
+- **Targeted Rollback of This Activation Only:**
+  ```bash
+  cp -p /home/husain/.local/share/fedora-intelligence/fi-daemon.service.pre-hardening.20261209T150001Z.bak \
+    /home/husain/.config/systemd/user/fi-daemon.service
+  systemctl --user daemon-reload
+  systemctl --user restart fi-daemon.service
+  ```
+
+---
+
+## 4. Exact Targeted Rollback Procedure for Full M1-B
 
 1. **Stop, disable, and remove `fi-daemon.service` (unprivileged user scope only):**
    ```bash
