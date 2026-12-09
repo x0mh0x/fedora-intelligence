@@ -19,8 +19,8 @@ RuntimeDirectoryMode=0700
 StateDirectory=fedora-intelligence
 StateDirectoryMode=0700
 
-# Unprivileged hardening (preserves supplementary wheel/systemd-journal read access
-# without escalating privileges; never uses root or PrivateUsers group stripping).
+# Unprivileged user-service hardening (defaults to FI_JOURNAL_SCOPE=user_only;
+# never escalates privileges or runs as root).
 NoNewPrivileges=yes
 LockPersonality=yes
 RestrictRealtime=yes
@@ -37,6 +37,8 @@ TasksMax=32
 Environment=FI_LOG_LEVEL=INFO
 Environment=FI_SAMPLE_INTERVAL_SECONDS=15
 Environment=FI_FLUSH_INTERVAL_SECONDS=60
+Environment=FI_JOURNAL_SCOPE=user_only
+Environment=FI_JOURNAL_PROBE_INTERVAL_SECONDS=300
 
 [Install]
 WantedBy=default.target

@@ -85,6 +85,10 @@ class JournalProbeSnapshot(StrictModel):
     """M1-B unprivileged systemd user-service journal visibility & degradation probe."""
 
     collected_at: datetime = Field(default_factory=utc_now)
+    journal_scope: Literal["user_only", "auto"] = "user_only"
+    system_journal_policy_disabled: bool = False
+    data_threshold_bytes: int | None = Field(default=None, ge=0)
+    cached: bool = False
     sd_journal_available: bool
     system_journal_readable: bool
     user_journal_readable: bool

@@ -60,7 +60,10 @@ class FedoraIntelligenceService:
         self._repository = repository
         self._host_collector = host_collector or HostMetricsCollector()
         self._systemd_collector = systemd_collector or SystemdProbeCollector()
-        self._journal_collector = journal_collector or JournalProbeCollector()
+        self._journal_collector = journal_collector or JournalProbeCollector(
+            journal_scope=config.journal_scope,
+            probe_interval_seconds=config.journal_probe_interval_seconds,
+        )
 
         self._started_at = utc_now()
         self._started_monotonic = time.monotonic()

@@ -4,8 +4,11 @@ from __future__ import annotations
 
 import os
 from pathlib import Path
+from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field
+
+JournalScope = Literal["user_only", "auto"]
 
 
 def default_runtime_dir() -> Path:
@@ -36,6 +39,8 @@ class DaemonConfig(BaseModel):
     ipc_max_request_bytes: int = Field(default=8192, ge=1024, le=65536)
     enable_dbus: bool = Field(default=True)
     log_level: str = Field(default="INFO", pattern="^(DEBUG|INFO|WARNING|ERROR)$")
+    journal_scope: JournalScope = Field(default="user_only")
+    journal_probe_interval_seconds: float = Field(default=300.0, ge=15.0, le=3600.0)
 
     @classmethod
     def from_env(cls) -> DaemonConfig:
@@ -53,4 +58,9 @@ class DaemonConfig(BaseModel):
             kwargs["enable_dbus"] = raw_dbus.strip().lower() not in {"0", "false", "no"}
         if raw_level := os.environ.get("FI_LOG_LEVEL"):
             kwargs["log_level"] = raw_level.strip().upper()
+        if "FI_JOURNAL_SCOPE" in os.environ:
+            # Strict validation: never silently coerce unsupported values to a fallback policy.
+            kwargs["journal_scope"] = os.environ["FI_JOURNAL_SCOPE"].strip()
+        if raw_jrn_interval := os.environ.get("FI_JOURNAL_PROBE_INTERVAL_SECONDS"):
+            kwargs["journal_probe_interval_seconds"] = float(raw_jrn_interval)
         return cls.model_validate(kwargs)

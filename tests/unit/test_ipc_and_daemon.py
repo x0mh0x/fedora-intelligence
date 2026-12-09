@@ -90,7 +90,7 @@ class _FakeJournalCollector(BaseCollector[JournalProbeSnapshot]):
                 collector=self.name,
                 status="degraded",
                 reason="System journal unavailable",
-                missing_permissions=["systemd-journal/wheel"],
+                missing_permissions=["systemd-journal"],
                 available_features=["user_journal"],
                 unavailable_features=["system_journal"],
             ),

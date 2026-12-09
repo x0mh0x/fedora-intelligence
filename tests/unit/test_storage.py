@@ -109,8 +109,8 @@ def test_sqlite_capabilities_upsert_and_events(tmp_path: Path) -> None:
         cap1 = CollectorCapability(
             collector="journal_probe",
             status="degraded",
-            reason="no wheel group",
-            missing_permissions=["systemd-journal/wheel"],
+            reason="no systemd-journal group",
+            missing_permissions=["systemd-journal"],
         )
         repo.upsert_capability(cap1)
         cap2 = CollectorCapability(
