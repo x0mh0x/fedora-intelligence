@@ -8,5 +8,11 @@ author: Husain
 license: GPL-3.0-or-later
 tags: [fedora, linux, desktop, telemetry, read-only]
 requires_hermes: ">=1.0.0"
-provides_tools: []
+provides_tools:
+  - fi_get_system_overview
+  - fi_get_domain_health
+  - fi_get_active_incidents
+  - fi_get_incident_detail
+  - fi_get_observations
+  - fi_get_collector_status
 provides_hooks: []
