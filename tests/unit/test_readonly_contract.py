@@ -1,4 +1,4 @@
-"""Automated structural read-only contract audit across all M1-B and M1-C1 boundaries."""
+"""Automated structural read-only contract audit across all M1-B, M1-C1, and M1-C2 boundaries."""
 
 from __future__ import annotations
 
@@ -7,7 +7,9 @@ import inspect
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
+from fedora_intelligence.common.config import DaemonConfig
 from fedora_intelligence.daemon.collectors.dbus_client import READ_ONLY_DBUS_ALLOWLIST
+from fedora_intelligence.daemon.collectors.security_collector import SecurityCollector
 from fedora_intelligence.daemon.ipc.dbus_service import DBUS_READ_ONLY_METHODS
 from fedora_intelligence.daemon.ipc.uds_server import ALLOWED_READ_ONLY_ROUTES
 from fedora_intelligence.daemon.service import FedoraIntelligenceService
@@ -47,6 +49,11 @@ PROHIBITED_MUTATING_DBUS_MEMBERS = frozenset(
         "RestartUnit",
         "ReloadUnit",
         "KillUnit",
+        "EnableUnitFiles",
+        "DisableUnitFiles",
+        "MaskUnitFiles",
+        "UnmaskUnitFiles",
+        "SetUnitProperties",
         "CreateSingleSnapshot",
         "CreatePreSnapshot",
         "CreatePostSnapshot",
@@ -54,6 +61,8 @@ PROHIBITED_MUTATING_DBUS_MEMBERS = frozenset(
         "AddAndActivateConnection",
         "ActivateConnection",
         "DeactivateConnection",
+        "GetSecrets",
+        "GetSettings",
         "RefreshMetadata",
         "addPort",
         "removePort",
@@ -65,7 +74,17 @@ PROHIBITED_MUTATING_DBUS_MEMBERS = frozenset(
 
 PROHIBITED_EXEC_MODULES = frozenset({"subprocess", "pty", "shlex"})
 PROHIBITED_OS_CALLS = frozenset({"system", "popen", "execv", "execve", "execl", "spawnv", "spawnvp"})
-PROHIBITED_PRIVILEGED_STRINGS = frozenset({"sudo", "pkexec", "smartctl", "/dev/nvme"})
+PROHIBITED_PRIVILEGED_STRINGS = frozenset(
+    {
+        "sudo",
+        "pkexec",
+        "smartctl",
+        "ausearch",
+        "/dev/nvme",
+        "/var/log/audit",
+        ".hermes/config.yaml",
+    }
+)
 
 
 def _iter_src_py_files() -> list[Path]:
@@ -109,7 +128,7 @@ def test_canonical_service_exposes_no_os_mutation_methods() -> None:
 
 def test_dbus_allowlist_contains_only_readonly_members() -> None:
     assert READ_ONLY_DBUS_ALLOWLIST
-    allowed_prefixes = ("Get", "List", "Enumerate", "SmartGet")
+    allowed_prefixes = ("Get", "get", "List", "Enumerate", "SmartGet")
     for rule in READ_ONLY_DBUS_ALLOWLIST:
         assert rule.member.startswith(allowed_prefixes), (
             f"Non-read-only D-Bus allowlist member: {rule.interface}.{rule.member}"
@@ -156,13 +175,22 @@ def test_source_tree_has_no_shell_or_privileged_command_execution() -> None:
                             )
 
 
-def test_m1c1_collectors_use_allowlisted_dbus_client_not_raw_messagebus() -> None:
-    m1c1_collectors = [
+def test_m1c_collectors_use_allowlisted_dbus_client_not_raw_messagebus() -> None:
+    m1c_collectors = [
         SRC_ROOT / "daemon" / "collectors" / "hardware_collector.py",
         SRC_ROOT / "daemon" / "collectors" / "power_collector.py",
         SRC_ROOT / "daemon" / "collectors" / "storage_collector.py",
+        SRC_ROOT / "daemon" / "collectors" / "network_collector.py",
+        SRC_ROOT / "daemon" / "collectors" / "security_collector.py",
+        SRC_ROOT / "daemon" / "collectors" / "services_collector.py",
+        SRC_ROOT / "daemon" / "collectors" / "socket_inventory.py",
     ]
-    for path in m1c1_collectors:
+    for path in m1c_collectors:
         src = path.read_text(encoding="utf-8")
         assert "dbus_next" not in src, f"{path.name} must use ReadOnlyDbusClient, not dbus_next directly"
         assert "MessageBus" not in src, f"{path.name} must use ReadOnlyDbusClient, not MessageBus directly"
+
+
+def test_journal_scope_default_remains_user_only() -> None:
+    assert DaemonConfig().journal_scope == "user_only"
+    assert SecurityCollector().journal_scope == "user_only"

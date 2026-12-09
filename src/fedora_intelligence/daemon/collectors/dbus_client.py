@@ -36,9 +36,11 @@ class DbusAllowRule:
     path_prefix: str
     interface: str
     member: str
+    exact_path: bool = False
 
 
-# Explicit read-only allowlist for M1-C1 subsystems (UPower, PowerProfiles, UDisks2, Snapper).
+# Explicit read-only allowlist for M1-C1 (UPower, PowerProfiles, UDisks2, Snapper)
+# and M1-C2 (NetworkManager, systemd-resolved, FirewallD, systemd1).
 READ_ONLY_DBUS_ALLOWLIST: frozenset[DbusAllowRule] = frozenset(
     {
         # UPower (battery & power supply read-only)
@@ -115,6 +117,130 @@ READ_ONLY_DBUS_ALLOWLIST: frozenset[DbusAllowRule] = frozenset(
             "org.opensuse.Snapper",
             "ListSnapshots",
         ),
+        # NetworkManager (strictly non-secret Properties.GetAll on exact root, ActiveConnection, Devices)
+        DbusAllowRule(
+            "system",
+            "org.freedesktop.NetworkManager",
+            "/org/freedesktop/NetworkManager",
+            "org.freedesktop.DBus.Properties",
+            "GetAll",
+            exact_path=True,
+        ),
+        DbusAllowRule(
+            "system",
+            "org.freedesktop.NetworkManager",
+            "/org/freedesktop/NetworkManager/ActiveConnection/",
+            "org.freedesktop.DBus.Properties",
+            "GetAll",
+        ),
+        DbusAllowRule(
+            "system",
+            "org.freedesktop.NetworkManager",
+            "/org/freedesktop/NetworkManager/Devices/",
+            "org.freedesktop.DBus.Properties",
+            "GetAll",
+        ),
+        # systemd-resolved (strictly read-only Properties.GetAll on Manager)
+        DbusAllowRule(
+            "system",
+            "org.freedesktop.resolve1",
+            "/org/freedesktop/resolve1",
+            "org.freedesktop.DBus.Properties",
+            "GetAll",
+        ),
+        # FirewallD (strictly read-only zone getters — NEVER add/remove/set)
+        DbusAllowRule(
+            "system",
+            "org.fedoraproject.FirewallD1",
+            "/org/fedoraproject/FirewallD1",
+            "org.fedoraproject.FirewallD1",
+            "getDefaultZone",
+        ),
+        DbusAllowRule(
+            "system",
+            "org.fedoraproject.FirewallD1",
+            "/org/fedoraproject/FirewallD1",
+            "org.fedoraproject.FirewallD1.zone",
+            "getActiveZones",
+        ),
+        DbusAllowRule(
+            "system",
+            "org.fedoraproject.FirewallD1",
+            "/org/fedoraproject/FirewallD1",
+            "org.fedoraproject.FirewallD1.zone",
+            "getZoneSettings2",
+        ),
+        # systemd1 (system & session managers — strictly read-only Get/GetAll/ListUnits)
+        DbusAllowRule(
+            "system",
+            "org.freedesktop.systemd1",
+            "/org/freedesktop/systemd1",
+            "org.freedesktop.DBus.Properties",
+            "Get",
+        ),
+        DbusAllowRule(
+            "system",
+            "org.freedesktop.systemd1",
+            "/org/freedesktop/systemd1",
+            "org.freedesktop.DBus.Properties",
+            "GetAll",
+        ),
+        DbusAllowRule(
+            "system",
+            "org.freedesktop.systemd1",
+            "/org/freedesktop/systemd1",
+            "org.freedesktop.systemd1.Manager",
+            "ListUnits",
+        ),
+        DbusAllowRule(
+            "system",
+            "org.freedesktop.systemd1",
+            "/org/freedesktop/systemd1",
+            "org.freedesktop.systemd1.Manager",
+            "ListUnitsByNames",
+        ),
+        DbusAllowRule(
+            "system",
+            "org.freedesktop.systemd1",
+            "/org/freedesktop/systemd1/unit/",
+            "org.freedesktop.DBus.Properties",
+            "GetAll",
+        ),
+        DbusAllowRule(
+            "session",
+            "org.freedesktop.systemd1",
+            "/org/freedesktop/systemd1",
+            "org.freedesktop.DBus.Properties",
+            "Get",
+        ),
+        DbusAllowRule(
+            "session",
+            "org.freedesktop.systemd1",
+            "/org/freedesktop/systemd1",
+            "org.freedesktop.DBus.Properties",
+            "GetAll",
+        ),
+        DbusAllowRule(
+            "session",
+            "org.freedesktop.systemd1",
+            "/org/freedesktop/systemd1",
+            "org.freedesktop.systemd1.Manager",
+            "ListUnits",
+        ),
+        DbusAllowRule(
+            "session",
+            "org.freedesktop.systemd1",
+            "/org/freedesktop/systemd1",
+            "org.freedesktop.systemd1.Manager",
+            "ListUnitsByNames",
+        ),
+        DbusAllowRule(
+            "session",
+            "org.freedesktop.systemd1",
+            "/org/freedesktop/systemd1/unit/",
+            "org.freedesktop.DBus.Properties",
+            "GetAll",
+        ),
     }
 )
 
@@ -164,7 +290,10 @@ def is_dbus_call_allowed(
             and rule.interface == interface
             and rule.member == member
         ):
-            if rule.path_prefix.endswith("/"):
+            if rule.exact_path:
+                if object_path == rule.path_prefix:
+                    return True
+            elif rule.path_prefix.endswith("/"):
                 if object_path.startswith(rule.path_prefix):
                     return True
             elif object_path == rule.path_prefix or object_path.startswith(f"{rule.path_prefix}/"):

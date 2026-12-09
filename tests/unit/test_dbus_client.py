@@ -76,6 +76,70 @@ def test_approved_readonly_calls_are_allowlisted() -> None:
             "org.opensuse.Snapper",
             "ListSnapshots",
         ),
+        # M1-C2: NetworkManager, systemd-resolved, FirewallD, systemd1
+        (
+            "system",
+            "org.freedesktop.NetworkManager",
+            "/org/freedesktop/NetworkManager",
+            "org.freedesktop.DBus.Properties",
+            "GetAll",
+        ),
+        (
+            "system",
+            "org.freedesktop.NetworkManager",
+            "/org/freedesktop/NetworkManager/ActiveConnection/1",
+            "org.freedesktop.DBus.Properties",
+            "GetAll",
+        ),
+        (
+            "system",
+            "org.freedesktop.NetworkManager",
+            "/org/freedesktop/NetworkManager/Devices/4",
+            "org.freedesktop.DBus.Properties",
+            "GetAll",
+        ),
+        (
+            "system",
+            "org.freedesktop.resolve1",
+            "/org/freedesktop/resolve1",
+            "org.freedesktop.DBus.Properties",
+            "GetAll",
+        ),
+        (
+            "system",
+            "org.fedoraproject.FirewallD1",
+            "/org/fedoraproject/FirewallD1",
+            "org.fedoraproject.FirewallD1",
+            "getDefaultZone",
+        ),
+        (
+            "system",
+            "org.fedoraproject.FirewallD1",
+            "/org/fedoraproject/FirewallD1",
+            "org.fedoraproject.FirewallD1.zone",
+            "getActiveZones",
+        ),
+        (
+            "system",
+            "org.fedoraproject.FirewallD1",
+            "/org/fedoraproject/FirewallD1",
+            "org.fedoraproject.FirewallD1.zone",
+            "getZoneSettings2",
+        ),
+        (
+            "system",
+            "org.freedesktop.systemd1",
+            "/org/freedesktop/systemd1",
+            "org.freedesktop.systemd1.Manager",
+            "ListUnits",
+        ),
+        (
+            "session",
+            "org.freedesktop.systemd1",
+            "/org/freedesktop/systemd1/unit/hermes_2dgateway_2eservice",
+            "org.freedesktop.DBus.Properties",
+            "GetAll",
+        ),
     ]
     for bus, service, path, iface, member in approved:
         assert is_dbus_call_allowed(bus, service, path, iface, member) is True  # type: ignore[arg-type]
@@ -158,6 +222,64 @@ def test_approved_readonly_calls_are_allowlisted() -> None:
             "/org/freedesktop/systemd1",
             "org.freedesktop.systemd1.Manager",
             "RestartUnit",
+        ),
+        (
+            "session",
+            "org.freedesktop.systemd1",
+            "/org/freedesktop/systemd1",
+            "org.freedesktop.systemd1.Manager",
+            "StopUnit",
+        ),
+        (
+            "system",
+            "org.freedesktop.systemd1",
+            "/org/freedesktop/systemd1",
+            "org.freedesktop.systemd1.Manager",
+            "EnableUnitFiles",
+        ),
+        (
+            "system",
+            "org.freedesktop.systemd1",
+            "/org/freedesktop/systemd1",
+            "org.freedesktop.systemd1.Manager",
+            "SetUnitProperties",
+        ),
+        # NetworkManager secrets & mutators MUST be blocked (exact_path prevents /Settings/*)
+        (
+            "system",
+            "org.freedesktop.NetworkManager",
+            "/org/freedesktop/NetworkManager/Settings/1",
+            "org.freedesktop.DBus.Properties",
+            "GetAll",
+        ),
+        (
+            "system",
+            "org.freedesktop.NetworkManager",
+            "/org/freedesktop/NetworkManager/Settings/1",
+            "org.freedesktop.NetworkManager.Settings.Connection",
+            "GetSecrets",
+        ),
+        (
+            "system",
+            "org.freedesktop.NetworkManager",
+            "/org/freedesktop/NetworkManager",
+            "org.freedesktop.NetworkManager",
+            "AddAndActivateConnection",
+        ),
+        # FirewallD mutators MUST be blocked
+        (
+            "system",
+            "org.fedoraproject.FirewallD1",
+            "/org/fedoraproject/FirewallD1",
+            "org.fedoraproject.FirewallD1.zone",
+            "addPort",
+        ),
+        (
+            "system",
+            "org.fedoraproject.FirewallD1",
+            "/org/fedoraproject/FirewallD1",
+            "org.fedoraproject.FirewallD1",
+            "setDefaultZone",
         ),
         # Path traversal and wrong bus MUST be blocked
         (
