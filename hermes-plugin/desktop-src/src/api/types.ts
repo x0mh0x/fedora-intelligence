@@ -222,11 +222,82 @@ export interface HostMetricsSnapshot {
   mem_used_percent: number | null
 }
 
+export interface SystemdProbeSnapshot {
+  collected_at: string
+  system_bus_reachable: boolean
+  user_bus_reachable: boolean
+  system_state: string | null
+  failed_system_units_count: number | null
+  failed_user_units_count: number | null
+  hermes_gateway_active_state: string | null
+  hermes_gateway_sub_state: string | null
+}
+
+export interface JournalProbeSnapshot {
+  collected_at: string
+  journal_scope: 'user_only' | 'auto'
+  system_journal_policy_disabled: boolean
+  data_threshold_bytes: number | null
+  cached: boolean
+  sd_journal_available: boolean
+  system_journal_readable: boolean
+  user_journal_readable: boolean
+  system_entries_sampled: number
+  user_entries_sampled: number
+  effective_uid: number
+  effective_groups: string[]
+  boot_id: string | null
+}
+
+export interface JournalProbeResponse {
+  api_version: string
+  mode: string
+  generated_at: string
+  probe: JournalProbeSnapshot | null
+  capability: CollectorCapability
+}
+
+export interface NormalizedObservation {
+  observation_id: string
+  domain: DomainName
+  feature: string
+  observation_type: string
+  value: unknown
+  unit: string | null
+  collected_at: string
+  source_timestamp: string | null
+  source_collector: string
+  availability: FeatureAvailability
+  availability_reason: string | null
+  freshness: ObservationFreshness
+  confidence: ConfidenceLevel
+  provenance: string
+  fingerprint: string
+  correlation_key: string | null
+}
+
+export interface ObservationsResponse {
+  api_version: string
+  mode: string
+  generated_at: string
+  count: number
+  items: NormalizedObservation[]
+}
+
+export interface DomainHealthResponse {
+  api_version: string
+  mode: string
+  generated_at: string
+  assessment: DomainHealthAssessment
+}
+
 export interface OverviewResponse {
   api_version: string
   mode: string
   generated_at: string
   daemon: DaemonStatusResponse
   host_metrics: HostMetricsSnapshot | null
+  systemd_probe: SystemdProbeSnapshot | null
+  journal_probe: JournalProbeSnapshot | null
   capabilities: CollectorCapability[]
 }

@@ -41,23 +41,42 @@ export interface MockQueryEntry {
   isFetching?: boolean
 }
 
+export interface MockQueryCall {
+  queryKey: readonly unknown[]
+  enabled?: boolean
+  refetchInterval?: number | false
+}
+
 const mockQueryStore = new Map<string, MockQueryEntry>()
+const recordedQueryCalls: MockQueryCall[] = []
 
 export function __setMockQuery(keyPart: string, entry: MockQueryEntry): void {
   mockQueryStore.set(keyPart, entry)
 }
 
+export function __getRecordedQueries(): readonly MockQueryCall[] {
+  return recordedQueryCalls
+}
+
 export function __clearMockQueries(): void {
   mockQueryStore.clear()
+  recordedQueryCalls.length = 0
 }
 
 export function useQuery<TData = unknown>(options: {
   queryKey: readonly unknown[]
   queryFn: () => Promise<TData>
   enabled?: boolean
+  refetchInterval?: number | false
 }) {
-  const key = String(options.queryKey[1] ?? options.queryKey[0] ?? '')
-  const entry = mockQueryStore.get(key)
+  recordedQueryCalls.push({
+    queryKey: options.queryKey,
+    enabled: options.enabled,
+    refetchInterval: options.refetchInterval,
+  })
+  const fullKey = options.queryKey.slice(1).map(String).join(':')
+  const shortKey = String(options.queryKey[1] ?? options.queryKey[0] ?? '')
+  const entry = mockQueryStore.get(fullKey) ?? mockQueryStore.get(shortKey)
   return {
     data: entry?.data as TData | undefined,
     error: entry?.error ?? null,

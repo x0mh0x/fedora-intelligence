@@ -16,6 +16,7 @@ import {
   openDomain,
   setActiveTab,
 } from '../state/navigation'
+import { DomainsView } from './DomainsView'
 import { OverviewView } from './OverviewView'
 import { PlaceholderView } from './PlaceholderView'
 
@@ -30,15 +31,17 @@ export function IntelligenceShell({ ctx }: IntelligenceShellProps) {
   const gatewayState = useValue(host.state.gateway)
 
   const isOverview = activeTab === 'overview'
+  const isDomains = activeTab === 'domains'
+  const needsSharedMeta = isOverview || isDomains
 
-  // Shell & Overview share identical React Query keys (deduplicated; zero redundant requests).
-  // Non-overview tabs do not poll Overview-only endpoints while hidden.
+  // Shell, Overview, and Domains share identical React Query keys (zero duplicate requests).
+  // Inactive tabs do not poll Overview-only endpoints while hidden.
   const systemHealthQuery = useSystemHealthQuery(ctx, true)
-  const overviewQuery = useOverviewQuery(ctx, isOverview)
-  const capFreshQuery = useCapabilitiesFreshnessQuery(ctx, isOverview)
+  const overviewQuery = useOverviewQuery(ctx, needsSharedMeta)
+  const capFreshQuery = useCapabilitiesFreshnessQuery(ctx, needsSharedMeta)
   const incidentsQuery = useActiveIncidentsQuery(ctx, 10, isOverview)
   // Keep lightweight ping query available to confirm M1-A authenticated plugin API health.
-  const pingQuery = usePingQuery(ctx, !isOverview)
+  const pingQuery = usePingQuery(ctx, !needsSharedMeta)
 
   const isFetching =
     systemHealthQuery.isFetching ||
@@ -56,11 +59,13 @@ export function IntelligenceShell({ ctx }: IntelligenceShellProps) {
 
   const handleRefresh = () => {
     void systemHealthQuery.refetch()
-    if (isOverview) {
+    if (needsSharedMeta) {
       void overviewQuery.refetch()
       void capFreshQuery.refetch()
+    }
+    if (isOverview) {
       void incidentsQuery.refetch()
-    } else {
+    } else if (!needsSharedMeta) {
       void pingQuery.refetch()
     }
   }
@@ -161,6 +166,16 @@ export function IntelligenceShell({ ctx }: IntelligenceShellProps) {
             onSelectDomain={openDomain}
             onOpenIncidents={() => setActiveTab('incidents')}
             onOpenCollectors={() => setActiveTab('collectors')}
+          />
+        ) : activeTab === 'domains' ? (
+          <DomainsView
+            ctx={ctx}
+            selectedDomain={selectedDomain}
+            systemHealth={systemHealthQuery.data}
+            overview={overviewQuery.data}
+            capabilitiesFreshness={capFreshQuery.data}
+            onSelectDomain={(dom) => $selectedDomain.set(dom)}
+            onBackToOverview={() => setActiveTab('overview')}
           />
         ) : (
           <PlaceholderView

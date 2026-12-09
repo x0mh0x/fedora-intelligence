@@ -6,6 +6,7 @@
 import {
   ALL_COLLECTOR_STATUSES,
   ALL_DOMAINS,
+  ALL_FEATURE_AVAILABILITIES,
   ALL_SEVERITIES,
   ApiClientError,
   type ApiErrorKind,
@@ -16,22 +17,30 @@ import {
   type ConfidenceLevel,
   type DaemonStatusResponse,
   type DomainHealthAssessment,
+  type DomainHealthResponse,
   type DomainName,
+  type FeatureAvailability,
   type HealthFinding,
   type HealthSeverity,
   type HostMetricsSnapshot,
   type IncidentRecord,
   type IncidentStatus,
   type IncidentsResponse,
+  type JournalProbeResponse,
+  type JournalProbeSnapshot,
+  type NormalizedObservation,
   type ObservationFreshness,
+  type ObservationsResponse,
   type OverviewResponse,
   type PingResponse,
   type SystemHealthAssessment,
+  type SystemdProbeSnapshot,
 } from './types'
 
 const DOMAIN_SET = new Set<string>(ALL_DOMAINS)
 const SEVERITY_SET = new Set<string>(ALL_SEVERITIES)
 const COLLECTOR_STATUS_SET = new Set<string>(ALL_COLLECTOR_STATUSES)
+const FEATURE_AVAILABILITY_SET = new Set<string>(ALL_FEATURE_AVAILABILITIES)
 const CONFIDENCE_SET = new Set<string>(['high', 'medium', 'low'])
 const INCIDENT_STATUS_SET = new Set<string>(['active', 'acknowledged', 'resolved'])
 
@@ -110,6 +119,48 @@ function parseCollectorStatus(v: unknown, endpoint: string): CollectorStatus {
     return v as CollectorStatus
   }
   throw new ApiClientError('malformed_response', `Invalid collector status: ${String(v)}`, endpoint)
+}
+
+function parseFeatureAvailability(v: unknown, endpoint: string): FeatureAvailability {
+  if (typeof v === 'string' && FEATURE_AVAILABILITY_SET.has(v)) {
+    return v as FeatureAvailability
+  }
+  throw new ApiClientError('malformed_response', `Invalid feature availability: ${String(v)}`, endpoint)
+}
+
+function parseSystemdProbe(raw: unknown, endpoint: string): SystemdProbeSnapshot | null {
+  if (!isRecord(raw)) return null
+  return {
+    collected_at: asString(raw.collected_at) ?? '',
+    system_bus_reachable: asBool(raw.system_bus_reachable) ?? false,
+    user_bus_reachable: asBool(raw.user_bus_reachable) ?? false,
+    system_state: asString(raw.system_state),
+    failed_system_units_count: asNumber(raw.failed_system_units_count),
+    failed_user_units_count: asNumber(raw.failed_user_units_count),
+    hermes_gateway_active_state: asString(raw.hermes_gateway_active_state),
+    hermes_gateway_sub_state: asString(raw.hermes_gateway_sub_state),
+  }
+}
+
+function parseJournalProbe(raw: unknown, endpoint: string): JournalProbeSnapshot | null {
+  if (!isRecord(raw)) return null
+  const scopeRaw = asString(raw.journal_scope)
+  const journal_scope: 'user_only' | 'auto' = scopeRaw === 'auto' ? 'auto' : 'user_only'
+  return {
+    collected_at: asString(raw.collected_at) ?? '',
+    journal_scope,
+    system_journal_policy_disabled: asBool(raw.system_journal_policy_disabled) ?? true,
+    data_threshold_bytes: asNumber(raw.data_threshold_bytes),
+    cached: asBool(raw.cached) ?? false,
+    sd_journal_available: asBool(raw.sd_journal_available) ?? false,
+    system_journal_readable: asBool(raw.system_journal_readable) ?? false,
+    user_journal_readable: asBool(raw.user_journal_readable) ?? false,
+    system_entries_sampled: asNumber(raw.system_entries_sampled) ?? 0,
+    user_entries_sampled: asNumber(raw.user_entries_sampled) ?? 0,
+    effective_uid: asNumber(raw.effective_uid) ?? 0,
+    effective_groups: asStringArray(raw.effective_groups),
+    boot_id: asString(raw.boot_id),
+  }
 }
 
 function parseCollectorCapability(raw: unknown, endpoint: string): CollectorCapability {
@@ -365,7 +416,83 @@ export function parseOverviewResponse(raw: unknown, endpoint = '/daemon/overview
     generated_at: requireString(obj, 'generated_at', endpoint),
     daemon,
     host_metrics: hostMetrics,
+    systemd_probe: parseSystemdProbe(obj.systemd_probe, endpoint),
+    journal_probe: parseJournalProbe(obj.journal_probe, endpoint),
     capabilities: capsRaw.map((c) => parseCollectorCapability(c, endpoint)),
+  }
+}
+
+export function parseDomainHealthResponse(
+  raw: unknown,
+  endpoint = '/daemon/health/domains'
+): DomainHealthResponse {
+  const obj = requireRecord(raw, endpoint, 'DomainHealthResponse')
+  rejectDaemonErrorEnvelope(obj, endpoint)
+  return {
+    api_version: requireString(obj, 'api_version', endpoint),
+    mode: requireString(obj, 'mode', endpoint),
+    generated_at: requireString(obj, 'generated_at', endpoint),
+    assessment: parseDomainAssessment(obj.assessment, endpoint),
+  }
+}
+
+function parseNormalizedObservation(raw: unknown, endpoint: string): NormalizedObservation {
+  const obj = requireRecord(raw, endpoint, 'NormalizedObservation')
+  const freshness = parseFreshness(obj.freshness, endpoint)
+  if (freshness === null) {
+    throw new ApiClientError('malformed_response', "Missing required field 'freshness'", endpoint)
+  }
+  return {
+    observation_id: requireString(obj, 'observation_id', endpoint),
+    domain: parseDomain(obj.domain, endpoint),
+    feature: requireString(obj, 'feature', endpoint),
+    observation_type: requireString(obj, 'observation_type', endpoint),
+    value: 'value' in obj ? obj.value : null,
+    unit: asString(obj.unit),
+    collected_at: requireString(obj, 'collected_at', endpoint),
+    source_timestamp: asString(obj.source_timestamp),
+    source_collector: requireString(obj, 'source_collector', endpoint),
+    availability: parseFeatureAvailability(obj.availability, endpoint),
+    availability_reason: asString(obj.availability_reason),
+    freshness,
+    confidence: parseConfidence(obj.confidence),
+    provenance: asString(obj.provenance) ?? 'fi-daemon',
+    fingerprint: requireString(obj, 'fingerprint', endpoint),
+    correlation_key: asString(obj.correlation_key),
+  }
+}
+
+export function parseObservationsResponse(
+  raw: unknown,
+  endpoint = '/daemon/observations'
+): ObservationsResponse {
+  const obj = requireRecord(raw, endpoint, 'ObservationsResponse')
+  rejectDaemonErrorEnvelope(obj, endpoint)
+  if (!Array.isArray(obj.items)) {
+    throw new ApiClientError('malformed_response', "Expected array field 'items'", endpoint)
+  }
+  const items = obj.items.map((item) => parseNormalizedObservation(item, endpoint))
+  return {
+    api_version: requireString(obj, 'api_version', endpoint),
+    mode: requireString(obj, 'mode', endpoint),
+    generated_at: requireString(obj, 'generated_at', endpoint),
+    count: asNumber(obj.count) ?? items.length,
+    items,
+  }
+}
+
+export function parseJournalProbeResponse(
+  raw: unknown,
+  endpoint = '/daemon/probes/journal'
+): JournalProbeResponse {
+  const obj = requireRecord(raw, endpoint, 'JournalProbeResponse')
+  rejectDaemonErrorEnvelope(obj, endpoint)
+  return {
+    api_version: requireString(obj, 'api_version', endpoint),
+    mode: requireString(obj, 'mode', endpoint),
+    generated_at: requireString(obj, 'generated_at', endpoint),
+    probe: parseJournalProbe(obj.probe, endpoint),
+    capability: parseCollectorCapability(obj.capability, endpoint),
   }
 }
 

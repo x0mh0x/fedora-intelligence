@@ -164,6 +164,8 @@ const SAMPLE_OVERVIEW = {
     mem_available_bytes: 10_000_000_000,
     mem_used_percent: 37.5,
   },
+  systemd_probe: null,
+  journal_probe: null,
   capabilities: [],
 }
 
@@ -497,9 +499,13 @@ describe('Compiled TSX component rendering (react-dom/server)', () => {
 
     openDomain('power')
     const shellDomains = renderToStaticMarkup(<IntelligenceShell ctx={fakeCtx} />)
-    assert.match(shellDomains, /Domain Explorer/)
-    assert.match(shellDomains, /Scheduled for M1-D2/)
-    assert.match(shellDomains, /Selected: power/)
+    assert.match(shellDomains, /aria-label="Intelligence domains"/)
+    assert.match(shellDomains, /Power Intelligence/)
+
+    setActiveTab('incidents')
+    const shellIncidents = renderToStaticMarkup(<IntelligenceShell ctx={fakeCtx} />)
+    assert.match(shellIncidents, /Incident Center/)
+    assert.match(shellIncidents, /Scheduled for M1-D3/)
 
     const incPlaceholder = renderToStaticMarkup(
       <PlaceholderView tab="incidents" onBackToOverview={() => {}} />
