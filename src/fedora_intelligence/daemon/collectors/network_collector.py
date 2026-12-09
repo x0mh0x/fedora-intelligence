@@ -7,8 +7,10 @@ Security & interpretation guarantees:
 - NEVER transmits DNS probes, port scans, or external reachability checks.
 - Strictly separates listener existence, local FirewallD permission, potential interfaces,
   and externally verified reachability (`external_reachability_verified = False`).
-- Recognizes Hermes Webapp on TCP 9120 (`hermes-gateway.service`) as `known_expected_application`
-  with `severity = "info"` (never raising a warning merely for wildcard binding).
+- Recognizes Hermes Webapp on TCP 9120 (`hermes-gateway.service`) and strictly verified
+  GNOME `gvfsd-wsdd` UDP/UDP6 listeners (multi-factor identity + kernel ephemeral port
+  range or non-wildcard discovery port 3702) as `known_expected_application` with
+  `severity = "info"` (never lowering unrelated wildcard listeners).
 """
 
 from __future__ import annotations
