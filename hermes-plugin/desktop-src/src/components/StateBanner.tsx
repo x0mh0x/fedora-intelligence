@@ -1,5 +1,6 @@
-import { Button, StatusDot } from '@hermes/plugin-sdk'
+import { StatusDot } from '@hermes/plugin-sdk'
 import { UiIcon } from '../design/icons'
+import { ActionButton } from './ActionButton'
 
 export type StateBannerKind =
   | 'loading'
@@ -88,9 +89,13 @@ export function StateBanner({
         ) : null}
       </div>
       {actionLabel && onAction ? (
-        <Button variant="default" onClick={onAction}>
+        <ActionButton
+          intent={kind === 'error' || kind === 'daemon_offline' ? 'alert' : 'primary'}
+          size="sm"
+          onClick={onAction}
+        >
           {actionLabel}
-        </Button>
+        </ActionButton>
       ) : null}
     </div>
   )

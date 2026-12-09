@@ -1,5 +1,6 @@
-import { Badge, Button } from '@hermes/plugin-sdk'
+import { Badge } from '@hermes/plugin-sdk'
 import type { JournalProbeResponse, NormalizedObservation } from '../../api/types'
+import { ActionButton } from '../../components/ActionButton'
 import { AvailabilityBadge } from '../../components/AvailabilityBadge'
 import { MetricCard } from '../../components/MetricCard'
 import { StateBanner } from '../../components/StateBanner'
@@ -181,9 +182,9 @@ export function SecurityView({ observations, journalProbe, onOpenNetwork }: Secu
         <section aria-label="Listener exposure summary" className="fi-card flex flex-col gap-2 p-4">
           <div className="flex items-center justify-between gap-2">
             <span className="fi-section-title">Listening Socket Summary</span>
-            <Button variant="default" onClick={onOpenNetwork}>
+            <ActionButton intent="secondary" size="sm" onClick={onOpenNetwork}>
               Inspect in Network
-            </Button>
+            </ActionButton>
           </div>
           {lsum ? (
             <div className="grid grid-cols-2 gap-1.5 text-xs tabular-nums text-(--ui-text-secondary)">

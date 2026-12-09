@@ -1,5 +1,6 @@
-import { Button } from '@hermes/plugin-sdk'
 import type { ReactNode } from 'react'
+import { UiIcon } from '../design/icons'
+import { ActionButton } from './ActionButton'
 
 export interface DetailDrawerProps {
   title: string
@@ -39,9 +40,10 @@ export function DetailDrawer({ title, subtitle, badges, onClose, children }: Det
             </span>
           ) : null}
         </div>
-        <Button variant="default" onClick={onClose}>
-          Close
-        </Button>
+        <ActionButton intent="quiet" size="sm" onClick={onClose}>
+          <UiIcon name="close" size={12} />
+          <span>Close</span>
+        </ActionButton>
       </div>
       <div className="flex min-w-0 flex-col gap-3">{children}</div>
     </aside>

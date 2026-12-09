@@ -59,6 +59,19 @@ export interface ThemeTokenSet {
   shadowMd: string
   shadowDrawer: string
   focusRing: string
+  btnPrimaryBg: string
+  btnPrimaryFg: string
+  btnPrimaryBorder: string
+  btnPrimaryHover: string
+  btnPrimaryActive: string
+  btnSecondaryBg: string
+  btnSecondaryFg: string
+  btnSecondaryBorder: string
+  btnSecondaryHover: string
+  btnSecondaryActive: string
+  btnQuietFg: string
+  btnQuietHover: string
+  btnQuietActive: string
 }
 
 export const LIGHT_THEME_TOKENS: ThemeTokenSet = {
@@ -107,6 +120,19 @@ export const LIGHT_THEME_TOKENS: ThemeTokenSet = {
   shadowMd: '0 4px 12px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04)',
   shadowDrawer: '0 8px 24px rgba(15, 23, 42, 0.09), 0 2px 6px rgba(15, 23, 42, 0.05)',
   focusRing: '0 0 0 2px rgba(53, 132, 228, 0.45)',
+  btnPrimaryBg: 'rgba(53, 132, 228, 0.11)',
+  btnPrimaryFg: '#1b59a8',
+  btnPrimaryBorder: 'rgba(53, 132, 228, 0.26)',
+  btnPrimaryHover: 'rgba(53, 132, 228, 0.17)',
+  btnPrimaryActive: 'rgba(53, 132, 228, 0.23)',
+  btnSecondaryBg: 'var(--ui-bg-editor, #ffffff)',
+  btnSecondaryFg: 'var(--ui-text-primary, #18181b)',
+  btnSecondaryBorder: 'var(--ui-stroke-secondary, rgba(24, 24, 27, 0.14))',
+  btnSecondaryHover: 'var(--ui-bg-tertiary, #f1f2f0)',
+  btnSecondaryActive: 'rgba(24, 24, 27, 0.08)',
+  btnQuietFg: 'var(--ui-text-secondary, #4b515c)',
+  btnQuietHover: 'rgba(24, 24, 27, 0.055)',
+  btnQuietActive: 'rgba(24, 24, 27, 0.095)',
 }
 
 export const DARK_THEME_TOKENS: ThemeTokenSet = {
@@ -155,6 +181,19 @@ export const DARK_THEME_TOKENS: ThemeTokenSet = {
   shadowMd: '0 6px 18px rgba(0, 0, 0, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.04)',
   shadowDrawer: '0 12px 32px rgba(0, 0, 0, 0.44), inset 0 1px 0 rgba(255, 255, 255, 0.05)',
   focusRing: '0 0 0 2px rgba(98, 160, 234, 0.55)',
+  btnPrimaryBg: 'rgba(98, 160, 234, 0.15)',
+  btnPrimaryFg: '#a9ccf5',
+  btnPrimaryBorder: 'rgba(98, 160, 234, 0.30)',
+  btnPrimaryHover: 'rgba(98, 160, 234, 0.23)',
+  btnPrimaryActive: 'rgba(98, 160, 234, 0.29)',
+  btnSecondaryBg: 'rgba(255, 255, 255, 0.04)',
+  btnSecondaryFg: 'var(--ui-text-primary, #f1f3f6)',
+  btnSecondaryBorder: 'var(--ui-stroke-secondary, rgba(255, 255, 255, 0.13))',
+  btnSecondaryHover: 'rgba(255, 255, 255, 0.085)',
+  btnSecondaryActive: 'rgba(255, 255, 255, 0.13)',
+  btnQuietFg: 'var(--ui-text-secondary, #adb4c0)',
+  btnQuietHover: 'rgba(255, 255, 255, 0.065)',
+  btnQuietActive: 'rgba(255, 255, 255, 0.11)',
 }
 
 export const LAYOUT_TOKENS = {
@@ -273,6 +312,19 @@ function serializeThemeVars(t: ThemeTokenSet): string {
     `--fi-shadow-md: ${t.shadowMd};`,
     `--fi-shadow-drawer: ${t.shadowDrawer};`,
     `--fi-focus-ring: ${t.focusRing};`,
+    `--fi-btn-primary-bg: ${t.btnPrimaryBg};`,
+    `--fi-btn-primary-fg: ${t.btnPrimaryFg};`,
+    `--fi-btn-primary-border: ${t.btnPrimaryBorder};`,
+    `--fi-btn-primary-hover: ${t.btnPrimaryHover};`,
+    `--fi-btn-primary-active: ${t.btnPrimaryActive};`,
+    `--fi-btn-secondary-bg: ${t.btnSecondaryBg};`,
+    `--fi-btn-secondary-fg: ${t.btnSecondaryFg};`,
+    `--fi-btn-secondary-border: ${t.btnSecondaryBorder};`,
+    `--fi-btn-secondary-hover: ${t.btnSecondaryHover};`,
+    `--fi-btn-secondary-active: ${t.btnSecondaryActive};`,
+    `--fi-btn-quiet-fg: ${t.btnQuietFg};`,
+    `--fi-btn-quiet-hover: ${t.btnQuietHover};`,
+    `--fi-btn-quiet-active: ${t.btnQuietActive};`,
   ].join('\n  ')
 }
 
@@ -618,6 +670,105 @@ export const FI_DESIGN_STYLESHEET = `
 .fi-root .fi-break {
   overflow-wrap: anywhere;
   word-break: break-word;
+}
+
+.fi-root .fi-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: var(--fi-control-md);
+  padding: 0 12px;
+  border-radius: 8px;
+  border: 1px solid transparent;
+  font-size: var(--fi-text-xs);
+  font-weight: 500;
+  line-height: 1;
+  white-space: nowrap;
+  box-shadow: none;
+  cursor: pointer;
+  transition: background-color var(--fi-duration-fast) var(--fi-ease),
+    border-color var(--fi-duration-fast) var(--fi-ease),
+    color var(--fi-duration-fast) var(--fi-ease),
+    transform var(--fi-duration-fast) var(--fi-ease);
+}
+
+.fi-root .fi-btn-sm {
+  height: var(--fi-control-sm);
+  padding: 0 10px;
+  border-radius: 7px;
+}
+
+.fi-root .fi-btn:disabled {
+  opacity: 0.48;
+  cursor: not-allowed;
+  pointer-events: none;
+}
+
+.fi-root .fi-btn:active:not(:disabled) {
+  transform: translateY(0.5px);
+}
+
+.fi-root .fi-btn-primary {
+  background: var(--fi-btn-primary-bg);
+  color: var(--fi-btn-primary-fg);
+  border-color: var(--fi-btn-primary-border);
+}
+
+.fi-root .fi-btn-primary:hover:not(:disabled) {
+  background: var(--fi-btn-primary-hover);
+  color: var(--fi-btn-primary-fg);
+}
+
+.fi-root .fi-btn-primary:active:not(:disabled) {
+  background: var(--fi-btn-primary-active);
+}
+
+.fi-root .fi-btn-secondary {
+  background: var(--fi-btn-secondary-bg);
+  color: var(--fi-btn-secondary-fg);
+  border-color: var(--fi-btn-secondary-border);
+}
+
+.fi-root .fi-btn-secondary:hover:not(:disabled) {
+  background: var(--fi-btn-secondary-hover);
+  color: var(--fi-btn-secondary-fg);
+  border-color: var(--fi-border-strong);
+}
+
+.fi-root .fi-btn-secondary:active:not(:disabled) {
+  background: var(--fi-btn-secondary-active);
+}
+
+.fi-root .fi-btn-quiet {
+  background: transparent;
+  color: var(--fi-btn-quiet-fg);
+  border-color: transparent;
+}
+
+.fi-root .fi-btn-quiet:hover:not(:disabled) {
+  background: var(--fi-btn-quiet-hover);
+  color: var(--fi-text-primary);
+}
+
+.fi-root .fi-btn-quiet:active:not(:disabled) {
+  background: var(--fi-btn-quiet-active);
+}
+
+.fi-root .fi-btn-alert {
+  background: var(--fi-critical-soft);
+  color: var(--fi-critical-text);
+  border-color: var(--fi-critical-border);
+}
+
+.fi-root .fi-btn-alert:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--fi-critical) 20%, transparent);
+  color: var(--fi-critical-text);
+}
+
+.fi-root .fi-btn:focus-visible {
+  outline: none;
+  box-shadow: var(--fi-focus-ring);
 }
 
 @media (prefers-reduced-motion: reduce) {

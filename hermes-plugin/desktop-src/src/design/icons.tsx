@@ -144,7 +144,7 @@ export function TabIcon({ tab, size = 14, className = '' }: SvgIconProps & { tab
   }
 }
 
-export type UiIconName = 'lock' | 'refresh' | 'chevron-right' | 'chevron-left' | 'clock' | 'activity'
+export type UiIconName = 'lock' | 'refresh' | 'chevron-right' | 'chevron-left' | 'clock' | 'activity' | 'close'
 
 export function UiIcon({ name, size = 14, className = '' }: SvgIconProps & { name: UiIconName }) {
   switch (name) {
@@ -185,6 +185,12 @@ export function UiIcon({ name, size = 14, className = '' }: SvgIconProps & { nam
       return (
         <SvgBase size={size} className={className}>
           <path d="M2.5 10h3l2-4.5 3.5 9 2-4.5h4.5" />
+        </SvgBase>
+      )
+    case 'close':
+      return (
+        <SvgBase size={size} className={className}>
+          <path d="m5.5 5.5 9 9M14.5 5.5l-9 9" />
         </SvgBase>
       )
   }

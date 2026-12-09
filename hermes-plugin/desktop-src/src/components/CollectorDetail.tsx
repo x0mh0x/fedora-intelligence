@@ -1,5 +1,6 @@
-import { Badge, Button, StatusDot } from '@hermes/plugin-sdk'
+import { Badge, StatusDot } from '@hermes/plugin-sdk'
 import type { CapabilityFreshnessItem, DomainName, NormalizedObservation } from '../api/types'
+import { ActionButton } from './ActionButton'
 import { AvailabilityBadge } from './AvailabilityBadge'
 import { DetailDrawer } from './DetailDrawer'
 import { formatAgeSeconds } from './FreshnessBadge'
@@ -111,9 +112,9 @@ export function CollectorDetail({
           ) : null}
           {domain ? (
             <div className="pt-1">
-              <Button variant="default" onClick={() => onOpenDomain(domain)}>
+              <ActionButton intent="secondary" size="sm" onClick={() => onOpenDomain(domain)}>
                 Open {DOMAIN_META[domain].label} Domain
-              </Button>
+              </ActionButton>
             </div>
           ) : null}
         </div>

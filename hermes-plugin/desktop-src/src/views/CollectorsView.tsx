@@ -1,4 +1,4 @@
-import { Badge, Button, type PluginContext } from '@hermes/plugin-sdk'
+import { Badge, type PluginContext } from '@hermes/plugin-sdk'
 import { useMemo, useState } from 'react'
 import { useDomainObservationsQuery, useJournalProbeQuery } from '../api/queries'
 import {
@@ -9,6 +9,7 @@ import {
   type CollectorStatus,
   type DomainName,
 } from '../api/types'
+import { ActionButton } from '../components/ActionButton'
 import { CollectorCard } from '../components/CollectorCard'
 import { CollectorDetail } from '../components/CollectorDetail'
 import { FilterBar, type FilterSelectField } from '../components/FilterBar'
@@ -168,9 +169,9 @@ export function CollectorsView({
               permission-limited feature is not a collector failure.
             </p>
           </div>
-          <Button variant="default" onClick={onRefresh}>
+          <ActionButton intent="secondary" size="sm" onClick={onRefresh}>
             Refresh Inventory
-          </Button>
+          </ActionButton>
         </div>
 
         <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-6">

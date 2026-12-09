@@ -1,4 +1,4 @@
-import { Badge, Button, type PluginContext } from '@hermes/plugin-sdk'
+import { Badge, type PluginContext } from '@hermes/plugin-sdk'
 import { useMemo, useState } from 'react'
 import {
   useActiveIncidentsQuery,
@@ -16,6 +16,7 @@ import {
   type IncidentsResponse,
   type SystemHealthAssessment,
 } from '../api/types'
+import { ActionButton } from '../components/ActionButton'
 import { IncidentCard } from '../components/IncidentCard'
 import { IncidentDetail } from '../components/IncidentDetail'
 import { IncidentFilters, type IncidentViewMode } from '../components/IncidentFilters'
@@ -213,9 +214,9 @@ export function IncidentsView({
               IncidentEngine. Strictly read-only.
             </p>
           </div>
-          <Button variant="default" onClick={handleRefresh}>
+          <ActionButton intent="secondary" size="sm" onClick={handleRefresh}>
             Refresh Incidents
-          </Button>
+          </ActionButton>
         </div>
 
         <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">

@@ -1,10 +1,11 @@
-import { Badge, Button } from '@hermes/plugin-sdk'
+import { Badge } from '@hermes/plugin-sdk'
 import {
   ApiClientError,
   type DomainHealthAssessment,
   type DomainName,
   type IncidentRecord,
 } from '../api/types'
+import { ActionButton } from './ActionButton'
 import { DetailDrawer } from './DetailDrawer'
 import { formatIncidentStatusLabel } from './IncidentCard'
 import { MetricCard } from './MetricCard'
@@ -154,9 +155,9 @@ export function IncidentDetail({
               </span>
               <SeverityBadge severity={domainAssessment.severity} />
             </div>
-            <Button variant="default" onClick={() => onOpenDomain(incident.domain)}>
+            <ActionButton intent="secondary" size="sm" onClick={() => onOpenDomain(incident.domain)}>
               Open {domainMeta.label} Domain
-            </Button>
+            </ActionButton>
           </div>
           <p className="text-(--ui-text-secondary)">{domainAssessment.summary}</p>
           {domainAssessment.data_quality_notes.length > 0 ? (

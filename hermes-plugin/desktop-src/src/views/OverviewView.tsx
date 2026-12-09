@@ -1,4 +1,4 @@
-import { Badge, Button } from '@hermes/plugin-sdk'
+import { Badge } from '@hermes/plugin-sdk'
 import {
   ALL_DOMAINS,
   ApiClientError,
@@ -9,6 +9,7 @@ import {
   type OverviewResponse,
   type SystemHealthAssessment,
 } from '../api/types'
+import { ActionButton } from '../components/ActionButton'
 import { AvailabilityBadge } from '../components/AvailabilityBadge'
 import { FreshnessBadge } from '../components/FreshnessBadge'
 import { ProgressBar } from '../components/ProgressBar'
@@ -251,9 +252,9 @@ export function OverviewView({
           </div>
 
           <div className="flex justify-end">
-            <Button variant="default" onClick={onOpenCollectors}>
+            <ActionButton intent="secondary" size="sm" onClick={onOpenCollectors}>
               Inspect Collectors
-            </Button>
+            </ActionButton>
           </div>
         </section>
       </div>
@@ -385,9 +386,9 @@ export function OverviewView({
         >
           <div className="flex items-center justify-between gap-2">
             <h2 className="fi-section-title">Active Incidents ({incidentItems.length})</h2>
-            <Button variant="default" onClick={onOpenIncidents}>
+            <ActionButton intent="secondary" size="sm" onClick={onOpenIncidents}>
               Open Incident Center
-            </Button>
+            </ActionButton>
           </div>
 
           {incidentItems.length === 0 ? (

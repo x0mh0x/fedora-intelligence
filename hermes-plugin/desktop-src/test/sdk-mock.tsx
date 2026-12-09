@@ -93,6 +93,7 @@ export function Badge({ children, className }: { variant?: string; className?: s
 
 export function Button({
   children,
+  variant,
   disabled,
   className,
 }: {
@@ -103,7 +104,13 @@ export function Button({
   children?: ReactNode
 }) {
   return (
-    <button type="button" data-sdk="Button" disabled={disabled} className={className}>
+    <button
+      type="button"
+      data-sdk="Button"
+      data-variant={variant}
+      disabled={disabled}
+      className={className}
+    >
       {children}
     </button>
   )

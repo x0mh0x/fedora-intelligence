@@ -1,7 +1,8 @@
-import { Badge, Button } from '@hermes/plugin-sdk'
+import { Badge } from '@hermes/plugin-sdk'
 import type { CapabilityFreshnessItem, DomainHealthAssessment, DomainName } from '../api/types'
 import { DomainIcon, UiIcon } from '../design/icons'
 import { SEVERITY_CSS_VARS } from '../design/tokens'
+import { ActionButton } from './ActionButton'
 import { AvailabilityBadge } from './AvailabilityBadge'
 import { FreshnessBadge } from './FreshnessBadge'
 import { SeverityBadge } from './SeverityBadge'
@@ -72,12 +73,10 @@ export function DomainHeader({
               ageSeconds={collectorInfo?.freshness?.age_seconds ?? null}
               timestamp={assessment?.evaluated_at ?? collectorInfo?.freshness?.last_success_at}
             />
-            <Button variant="default" onClick={onBackToOverview}>
-              <span className="inline-flex items-center gap-1">
-                <UiIcon name="chevron-left" size={12} />
-                <span>Overview</span>
-              </span>
-            </Button>
+            <ActionButton intent="quiet" size="sm" onClick={onBackToOverview}>
+              <UiIcon name="chevron-left" size={12} />
+              <span>Overview</span>
+            </ActionButton>
           </div>
         </div>
 

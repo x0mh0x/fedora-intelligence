@@ -1,5 +1,6 @@
-import { Badge, Button } from '@hermes/plugin-sdk'
+import { Badge } from '@hermes/plugin-sdk'
 import type { DomainName } from '../api/types'
+import { ActionButton } from '../components/ActionButton'
 import type { NavigationTab } from '../state/navigation'
 
 interface PlaceholderMeta {
@@ -66,9 +67,9 @@ export function PlaceholderView({
             <Badge variant="default">Selected: {selectedDomain}</Badge>
           ) : null}
         </div>
-        <Button variant="default" onClick={onBackToOverview}>
+        <ActionButton intent="quiet" size="sm" onClick={onBackToOverview}>
           Back to Overview
-        </Button>
+        </ActionButton>
       </div>
       <p className="text-xs text-(--ui-text-secondary)">{meta.description}</p>
       <p className="font-mono text-xs text-(--ui-text-tertiary)">

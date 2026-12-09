@@ -1,4 +1,4 @@
-import { Button, host, useValue, type PluginContext } from '@hermes/plugin-sdk'
+import { host, useValue, type PluginContext } from '@hermes/plugin-sdk'
 import {
   useActiveIncidentsQuery,
   useCapabilitiesFreshnessQuery,
@@ -6,6 +6,7 @@ import {
   usePingQuery,
   useSystemHealthQuery,
 } from '../api/queries'
+import { ActionButton } from '../components/ActionButton'
 import { FreshnessBadge } from '../components/FreshnessBadge'
 import { SeverityBadge } from '../components/SeverityBadge'
 import { StyleSheet } from '../design/StyleSheet'
@@ -127,12 +128,10 @@ export function IntelligenceShell({ ctx }: IntelligenceShellProps) {
             {systemHealthQuery.data ? (
               <FreshnessBadge stale={false} timestamp={systemHealthQuery.data.evaluated_at} />
             ) : null}
-            <Button variant="default" disabled={isFetching} onClick={handleRefresh}>
-              <span className="inline-flex items-center gap-1.5">
-                <UiIcon name="refresh" size={13} />
-                <span>{isFetching ? 'Refreshing...' : 'Refresh'}</span>
-              </span>
-            </Button>
+            <ActionButton intent="primary" disabled={isFetching} onClick={handleRefresh}>
+              <UiIcon name="refresh" size={13} />
+              <span>{isFetching ? 'Refreshing...' : 'Refresh'}</span>
+            </ActionButton>
           </div>
         </header>
 

@@ -1,4 +1,4 @@
-import { Badge, Button, StatusDot } from '@hermes/plugin-sdk'
+import { Badge, StatusDot } from '@hermes/plugin-sdk'
 import {
   ApiClientError,
   type DomainHealthAssessment,
@@ -6,6 +6,7 @@ import {
   type IncidentRecord,
   type NormalizedObservation,
 } from '../api/types'
+import { ActionButton } from './ActionButton'
 import { AvailabilityBadge } from './AvailabilityBadge'
 import { DetailDrawer } from './DetailDrawer'
 import { formatAgeSeconds } from './FreshnessBadge'
@@ -212,9 +213,13 @@ export function ObservationDetail({
             Correlation: {observation.correlation_key ?? 'None'}
           </span>
           <div className="pt-1">
-            <Button variant="default" onClick={() => onOpenDomain(observation.domain)}>
+            <ActionButton
+              intent="secondary"
+              size="sm"
+              onClick={() => onOpenDomain(observation.domain)}
+            >
               Open {domainMeta.label} Domain
-            </Button>
+            </ActionButton>
           </div>
         </div>
       </div>

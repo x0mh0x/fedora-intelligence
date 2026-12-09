@@ -19,7 +19,10 @@ import {
   ALL_SEVERITIES,
   type SystemHealthAssessment,
 } from '../src/api/types'
+import { ActionButton } from '../src/components/ActionButton'
 import { AvailabilityBadge, getAvailabilityMeta } from '../src/components/AvailabilityBadge'
+import { DetailDrawer } from '../src/components/DetailDrawer'
+import { FilterBar } from '../src/components/FilterBar'
 import { FreshnessScale } from '../src/components/FreshnessScale'
 import { SeverityBadge, getSeverityMeta } from '../src/components/SeverityBadge'
 import { StateBanner } from '../src/components/StateBanner'
@@ -203,5 +206,100 @@ describe('M1-D5 SystemHealthMatrix, FreshnessScale, and Shell visual integration
     assert.match(html, /class="fi-tabbar"/)
     assert.match(html, /class="fi-emblem"/)
     assert.match(html, /Six domain health segments/)
+  })
+})
+
+describe('M1-D5.1 button harmonization tokens, scoping, and component hierarchy', () => {
+  it('defines paired light and dark semantic button tokens with zero global button overrides or !important', () => {
+    const requiredButtonTokens = [
+      'btnPrimaryBg',
+      'btnPrimaryFg',
+      'btnPrimaryBorder',
+      'btnPrimaryHover',
+      'btnPrimaryActive',
+      'btnSecondaryBg',
+      'btnSecondaryFg',
+      'btnSecondaryBorder',
+      'btnSecondaryHover',
+      'btnSecondaryActive',
+      'btnQuietFg',
+      'btnQuietHover',
+      'btnQuietActive',
+    ] as const
+
+    for (const key of requiredButtonTokens) {
+      assert.ok(LIGHT_THEME_TOKENS[key].length > 0, `Missing light token ${key}`)
+      assert.ok(DARK_THEME_TOKENS[key].length > 0, `Missing dark token ${key}`)
+    }
+
+    assert.notEqual(LIGHT_THEME_TOKENS.btnPrimaryBg, DARK_THEME_TOKENS.btnPrimaryBg)
+    assert.notEqual(LIGHT_THEME_TOKENS.btnPrimaryFg, DARK_THEME_TOKENS.btnPrimaryFg)
+
+    assert.match(FI_DESIGN_STYLESHEET, /\.fi-root \.fi-btn-primary\s*\{/)
+    assert.match(FI_DESIGN_STYLESHEET, /\.fi-root \.fi-btn-secondary\s*\{/)
+    assert.match(FI_DESIGN_STYLESHEET, /\.fi-root \.fi-btn-quiet\s*\{/)
+    assert.match(FI_DESIGN_STYLESHEET, /\.fi-root \.fi-btn-alert\s*\{/)
+    assert.match(FI_DESIGN_STYLESHEET, /\.fi-root \.fi-btn:disabled\s*\{/)
+    assert.match(FI_DESIGN_STYLESHEET, /\.fi-root \.fi-btn:focus-visible\s*\{/)
+    assert.doesNotMatch(FI_DESIGN_STYLESHEET, /(?:^|\n)\s*button\s*\{/)
+    // Only reduced-motion block may use !important; button styles must never rely on !important
+    const btnSection = FI_DESIGN_STYLESHEET.slice(
+      FI_DESIGN_STYLESHEET.indexOf('.fi-root .fi-btn {'),
+      FI_DESIGN_STYLESHEET.indexOf('@media (prefers-reduced-motion')
+    )
+    assert.doesNotMatch(btnSection, /!important/)
+  })
+
+  it('renders ActionButton primary, secondary, quiet, alert, size, and disabled states using SDK ghost variant', () => {
+    const primary = renderToStaticMarkup(<ActionButton intent="primary">Refresh</ActionButton>)
+    assert.match(primary, /data-sdk="Button"/)
+    assert.match(primary, /data-variant="ghost"/)
+    assert.match(primary, /fi-btn fi-btn-primary/)
+
+    const secondary = renderToStaticMarkup(
+      <ActionButton intent="secondary" size="sm">
+        Inspect Collectors
+      </ActionButton>
+    )
+    assert.match(secondary, /fi-btn fi-btn-secondary fi-btn-sm/)
+
+    const quiet = renderToStaticMarkup(
+      <ActionButton intent="quiet" disabled>
+        Close
+      </ActionButton>
+    )
+    assert.match(quiet, /fi-btn fi-btn-quiet/)
+    assert.match(quiet, /disabled=""/)
+
+    const alert = renderToStaticMarkup(<ActionButton intent="alert">Retry</ActionButton>)
+    assert.match(alert, /fi-btn fi-btn-alert/)
+  })
+
+  it('uses quiet, secondary, primary, and alert button hierarchy across views without any saturated default CTA buttons', () => {
+    const drawerHtml = renderToStaticMarkup(
+      <DetailDrawer title="Test" onClose={() => {}}>
+        <span>Body</span>
+      </DetailDrawer>
+    )
+    assert.match(drawerHtml, /fi-btn-quiet/)
+    assert.doesNotMatch(drawerHtml, /data-variant="default"/)
+
+    const filterHtml = renderToStaticMarkup(
+      <FilterBar ariaLabel="Test filters" selects={[]} hasActiveFilters onReset={() => {}} />
+    )
+    assert.match(filterHtml, /fi-btn-quiet/)
+    assert.doesNotMatch(filterHtml, /data-variant="default"/)
+
+    const offlineBanner = renderToStaticMarkup(
+      <StateBanner kind="daemon_offline" actionLabel="Retry" onAction={() => {}} />
+    )
+    assert.match(offlineBanner, /fi-btn-alert/)
+    assert.doesNotMatch(offlineBanner, /data-variant="default"/)
+
+    __setMockQuery('fi-system-health', { data: SAMPLE_HEALTH })
+    const shellHtml = renderToStaticMarkup(<IntelligenceShell ctx={FAKE_CTX} />)
+    assert.match(shellHtml, /fi-btn-primary/)
+    assert.match(shellHtml, /fi-btn-secondary/)
+    assert.doesNotMatch(shellHtml, /data-variant="default"/)
   })
 })

@@ -1,5 +1,5 @@
-import { Button } from '@hermes/plugin-sdk'
 import type { ReactNode } from 'react'
+import { ActionButton } from './ActionButton'
 
 export interface FilterSelectOption {
   value: string
@@ -77,9 +77,9 @@ export function FilterBar({
       ) : null}
 
       {hasActiveFilters && onReset ? (
-        <Button variant="default" onClick={onReset}>
+        <ActionButton intent="quiet" onClick={onReset}>
           Reset Filters
-        </Button>
+        </ActionButton>
       ) : null}
 
       {trailing}

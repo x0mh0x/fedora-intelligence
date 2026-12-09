@@ -1,4 +1,4 @@
-import { Button, type PluginContext } from '@hermes/plugin-sdk'
+import { type PluginContext } from '@hermes/plugin-sdk'
 import { useMemo, useState } from 'react'
 import { useObservationDetailQuery, useObservationsQuery } from '../api/queries'
 import {
@@ -11,6 +11,7 @@ import {
   type NormalizedObservation,
   type SystemHealthAssessment,
 } from '../api/types'
+import { ActionButton } from '../components/ActionButton'
 import { FilterBar, type FilterSelectField } from '../components/FilterBar'
 import { MetricCard } from '../components/MetricCard'
 import { ObservationDetail } from '../components/ObservationDetail'
@@ -222,9 +223,9 @@ export function ObservationsView({
               permission-limited values are preserved honestly and never coerced to zero.
             </p>
           </div>
-          <Button variant="default" onClick={handleRefresh}>
+          <ActionButton intent="secondary" size="sm" onClick={handleRefresh}>
             Refresh Observations
-          </Button>
+          </ActionButton>
         </div>
 
         <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
