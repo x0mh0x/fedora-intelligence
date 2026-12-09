@@ -1,0 +1,42 @@
+[Unit]
+Description=Fedora Intelligence Background Daemon (Unprivileged Read-Only)
+Documentation=https://github.com/x0mh0x/fedora-intelligence
+After=dbus.socket default.target
+PartOf=default.target
+
+[Service]
+Type=notify
+ExecStart="@EXEC_START@"
+Restart=on-failure
+RestartSec=3
+TimeoutStartSec=15
+TimeoutStopSec=15
+StandardOutput=journal
+StandardError=journal
+
+RuntimeDirectory=fedora-intelligence
+RuntimeDirectoryMode=0700
+StateDirectory=fedora-intelligence
+StateDirectoryMode=0700
+
+# Unprivileged hardening (preserves supplementary wheel/systemd-journal read access
+# without escalating privileges; never uses root or PrivateUsers group stripping).
+NoNewPrivileges=yes
+LockPersonality=yes
+RestrictRealtime=yes
+RestrictSUIDSGID=yes
+MemoryDenyWriteExecute=no
+UMask=0077
+
+# Sensible resource guardrails for 16 GB ThinkPad X1 Carbon Gen 5
+MemoryHigh=128M
+MemoryMax=256M
+CPUQuota=15%
+TasksMax=32
+
+Environment=FI_LOG_LEVEL=INFO
+Environment=FI_SAMPLE_INTERVAL_SECONDS=15
+Environment=FI_FLUSH_INTERVAL_SECONDS=60
+
+[Install]
+WantedBy=default.target

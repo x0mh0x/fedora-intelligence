@@ -1,0 +1,40 @@
+<!DOCTYPE node PUBLIC "-//freedesktop//DTD D-BUS Object Introspection 1.0//EN"
+  "http://www.freedesktop.org/standards/dbus/1.0/introspect.dtd">
+<!--
+  Canonical Session D-Bus interface specification for Fedora Intelligence (M1-B).
+  Bus Name:    io.fedoraintelligence.Daemon1
+  Object Path: /io/fedoraintelligence/Daemon1
+  Contract:    Structurally read-only; all methods return canonical v1 JSON payloads
+               matching AF_UNIX IPC endpoints on daemon.sock.
+-->
+<node name="/io/fedoraintelligence/Daemon1">
+  <interface name="io.fedoraintelligence.Daemon1">
+    <property name="ApiVersion" type="s" access="read"/>
+    <property name="Mode" type="s" access="read"/>
+
+    <method name="GetStatus">
+      <arg name="status_json" type="s" direction="out"/>
+    </method>
+
+    <method name="GetOverview">
+      <arg name="overview_json" type="s" direction="out"/>
+    </method>
+
+    <method name="GetCapabilities">
+      <arg name="capabilities_json" type="s" direction="out"/>
+    </method>
+
+    <method name="GetMetricsHistory">
+      <arg name="limit" type="u" direction="in"/>
+      <arg name="history_json" type="s" direction="out"/>
+    </method>
+
+    <method name="GetJournalProbe">
+      <arg name="journal_probe_json" type="s" direction="out"/>
+    </method>
+
+    <signal name="SnapshotUpdated">
+      <arg name="payload_json" type="s"/>
+    </signal>
+  </interface>
+</node>

@@ -1,0 +1,56 @@
+"""Runtime configuration for fi-daemon (XDG-compliant, unprivileged user defaults)."""
+
+from __future__ import annotations
+
+import os
+from pathlib import Path
+
+from pydantic import BaseModel, ConfigDict, Field
+
+
+def default_runtime_dir() -> Path:
+    xdg_runtime = os.environ.get("XDG_RUNTIME_DIR")
+    if xdg_runtime:
+        return Path(xdg_runtime) / "fedora-intelligence"
+    return Path(f"/run/user/{os.getuid()}") / "fedora-intelligence"
+
+
+def default_data_dir() -> Path:
+    xdg_data = os.environ.get("XDG_DATA_HOME")
+    if xdg_data:
+        return Path(xdg_data) / "fedora-intelligence"
+    return Path.home() / ".local" / "share" / "fedora-intelligence"
+
+
+class DaemonConfig(BaseModel):
+    """Immutable, strictly validated runtime configuration for fi-daemon."""
+
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    socket_path: Path = Field(default_factory=lambda: default_runtime_dir() / "daemon.sock")
+    db_path: Path = Field(default_factory=lambda: default_data_dir() / "state.db")
+    sample_interval_seconds: float = Field(default=15.0, ge=1.0, le=300.0)
+    flush_interval_seconds: float = Field(default=60.0, ge=5.0, le=600.0)
+    raw_retention_hours: int = Field(default=24, ge=1, le=168)
+    ipc_read_timeout_seconds: float = Field(default=5.0, ge=0.5, le=30.0)
+    ipc_max_request_bytes: int = Field(default=8192, ge=1024, le=65536)
+    enable_dbus: bool = Field(default=True)
+    log_level: str = Field(default="INFO", pattern="^(DEBUG|INFO|WARNING|ERROR)$")
+
+    @classmethod
+    def from_env(cls) -> DaemonConfig:
+        """Build configuration with optional FI_* environment overrides."""
+        kwargs: dict[str, object] = {}
+        if raw_sock := os.environ.get("FI_SOCKET_PATH"):
+            kwargs["socket_path"] = Path(raw_sock)
+        if raw_db := os.environ.get("FI_DB_PATH"):
+            kwargs["db_path"] = Path(raw_db)
+        if raw_sample := os.environ.get("FI_SAMPLE_INTERVAL_SECONDS"):
+            kwargs["sample_interval_seconds"] = float(raw_sample)
+        if raw_flush := os.environ.get("FI_FLUSH_INTERVAL_SECONDS"):
+            kwargs["flush_interval_seconds"] = float(raw_flush)
+        if raw_dbus := os.environ.get("FI_ENABLE_DBUS"):
+            kwargs["enable_dbus"] = raw_dbus.strip().lower() not in {"0", "false", "no"}
+        if raw_level := os.environ.get("FI_LOG_LEVEL"):
+            kwargs["log_level"] = raw_level.strip().upper()
+        return cls.model_validate(kwargs)
