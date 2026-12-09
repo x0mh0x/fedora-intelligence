@@ -2,8 +2,10 @@ manifest_version: 2
 name: fedora-intelligence
 version: "0.1.0"
 description: >-
-  Native Fedora Workstation intelligence layer inside Hermes Desktop.
-  Milestone M1-A minimal read-only integration proof.
+  Read-only Fedora system intelligence and diagnostics. Monitor hardware, power,
+  storage, network, security, and system services; investigate system health,
+  incidents, observations, and collector status through natural-language
+  conversations. Provides evidence-based insights without modifying your system.
 author: Husain
 license: GPL-3.0-or-later
 tags: [fedora, linux, desktop, telemetry, read-only]
