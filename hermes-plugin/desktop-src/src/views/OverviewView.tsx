@@ -29,6 +29,7 @@ export interface OverviewViewProps {
   onSelectDomain: (domain: DomainName) => void
   onOpenIncidents: () => void
   onOpenCollectors: () => void
+  onSelectIncident?: (incidentId: string) => void
 }
 
 function renderErrorBanner(error: unknown, onRetry: () => void) {
@@ -89,6 +90,7 @@ export function OverviewView({
   onSelectDomain,
   onOpenIncidents,
   onOpenCollectors,
+  onSelectIncident,
 }: OverviewViewProps) {
   if (isLoading && !systemHealth && !overview) {
     return (
@@ -257,9 +259,11 @@ export function OverviewView({
         ) : (
           <div className="flex flex-col gap-2">
             {incidentItems.slice(0, 3).map((inc) => (
-              <div
+              <button
                 key={inc.incident_id}
-                className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-(--ui-border) p-3"
+                type="button"
+                onClick={() => (onSelectIncident ? onSelectIncident(inc.incident_id) : onOpenIncidents())}
+                className="flex w-full flex-wrap items-center justify-between gap-2 rounded-lg border border-(--ui-border) p-3 text-left transition-colors hover:border-(--ui-text-secondary) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--ui-text-primary)"
               >
                 <div className="flex flex-col gap-0.5">
                   <div className="flex items-center gap-2">
@@ -272,7 +276,7 @@ export function OverviewView({
                   <Badge variant="default">{DOMAIN_META[inc.domain].label}</Badge>
                   <span className="tabular-nums">{inc.occurrence_count}x</span>
                 </div>
-              </div>
+              </button>
             ))}
           </div>
         )}

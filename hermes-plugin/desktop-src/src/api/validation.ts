@@ -23,12 +23,14 @@ import {
   type HealthFinding,
   type HealthSeverity,
   type HostMetricsSnapshot,
+  type IncidentDetailResponse,
   type IncidentRecord,
   type IncidentStatus,
   type IncidentsResponse,
   type JournalProbeResponse,
   type JournalProbeSnapshot,
   type NormalizedObservation,
+  type ObservationDetailResponse,
   type ObservationFreshness,
   type ObservationsResponse,
   type OverviewResponse,
@@ -226,6 +228,13 @@ function parseDomainAssessment(raw: unknown, endpoint: string): DomainHealthAsse
   }
 }
 
+function isDetailResourceEndpoint(endpoint: string): boolean {
+  return (
+    (endpoint.startsWith('/daemon/incidents/') && endpoint !== '/daemon/incidents/history') ||
+    endpoint.startsWith('/daemon/observations/')
+  )
+}
+
 export function classifyRestError(err: unknown, endpoint: string): ApiClientError {
   if (err instanceof ApiClientError) {
     return err
@@ -238,6 +247,9 @@ export function classifyRestError(err: unknown, endpoint: string): ApiClientErro
     const status = asNumber(err.status) ?? asNumber(err.statusCode)
     if (code === 'daemon_offline' || code === 'daemon_unreachable' || err.daemon_online === false) {
       return new ApiClientError('daemon_offline', msg, endpoint, status ?? 503)
+    }
+    if (code === 'not_found') {
+      return new ApiClientError('not_found', msg, endpoint, status ?? 404)
     }
     if (status !== null) {
       return errorFromHttpStatus(status, msg, endpoint)
@@ -257,7 +269,8 @@ export function classifyRestError(err: unknown, endpoint: string): ApiClientErro
     return new ApiClientError('unauthorized', text, endpoint, 401)
   }
   if (lower.includes('404') || lower.includes('not found')) {
-    return new ApiClientError('plugin_disabled', text, endpoint, 404)
+    const kind: ApiErrorKind = isDetailResourceEndpoint(endpoint) ? 'not_found' : 'plugin_disabled'
+    return new ApiClientError(kind, text, endpoint, 404)
   }
   if (lower.includes('400') || lower.includes('bad request') || lower.includes('validation_error')) {
     return new ApiClientError('bad_request', text, endpoint, 400)
@@ -279,10 +292,13 @@ export function classifyRestError(err: unknown, endpoint: string): ApiClientErro
 }
 
 function errorFromHttpStatus(status: number, message: string, endpoint: string): ApiClientError {
+  if (status === 404) {
+    const kind: ApiErrorKind = isDetailResourceEndpoint(endpoint) ? 'not_found' : 'plugin_disabled'
+    return new ApiClientError(kind, message, endpoint, 404)
+  }
   const kindMap: Record<number, ApiErrorKind> = {
     400: 'bad_request',
     401: 'unauthorized',
-    404: 'plugin_disabled',
     502: 'upstream_error',
     503: 'daemon_offline',
   }
@@ -298,6 +314,9 @@ function rejectDaemonErrorEnvelope(obj: Record<string, unknown>, endpoint: strin
   }
   if (typeof obj.error_code === 'string' && !('api_version' in obj && 'domains' in obj)) {
     const msg = asString(obj.message) ?? obj.error_code
+    if (obj.error_code === 'not_found') {
+      throw new ApiClientError('not_found', msg, endpoint, 404)
+    }
     throw new ApiClientError('bad_request', msg, endpoint, 400)
   }
 }
@@ -481,6 +500,20 @@ export function parseObservationsResponse(
   }
 }
 
+export function parseObservationDetailResponse(
+  raw: unknown,
+  endpoint = '/daemon/observations/{id}'
+): ObservationDetailResponse {
+  const obj = requireRecord(raw, endpoint, 'ObservationDetailResponse')
+  rejectDaemonErrorEnvelope(obj, endpoint)
+  return {
+    api_version: requireString(obj, 'api_version', endpoint),
+    mode: requireString(obj, 'mode', endpoint),
+    generated_at: requireString(obj, 'generated_at', endpoint),
+    observation: parseNormalizedObservation(obj.observation, endpoint),
+  }
+}
+
 export function parseJournalProbeResponse(
   raw: unknown,
   endpoint = '/daemon/probes/journal'
@@ -562,5 +595,19 @@ export function parseIncidentsResponse(raw: unknown, endpoint = '/daemon/inciden
     generated_at: requireString(obj, 'generated_at', endpoint),
     count: asNumber(obj.count) ?? items.length,
     items,
+  }
+}
+
+export function parseIncidentDetailResponse(
+  raw: unknown,
+  endpoint = '/daemon/incidents/{id}'
+): IncidentDetailResponse {
+  const obj = requireRecord(raw, endpoint, 'IncidentDetailResponse')
+  rejectDaemonErrorEnvelope(obj, endpoint)
+  return {
+    api_version: requireString(obj, 'api_version', endpoint),
+    mode: requireString(obj, 'mode', endpoint),
+    generated_at: requireString(obj, 'generated_at', endpoint),
+    incident: parseIncidentRecord(obj.incident, endpoint),
   }
 }

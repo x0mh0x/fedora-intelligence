@@ -286,10 +286,10 @@ describe('M1-D2 read-only API validation, path allowlist, and polling cadences',
     assert.equal(JOURNAL_POLL_INTERVAL_MS, 300_000)
   })
 
-  it('disables Overview-only and Domains-only polling when a deferred M1-D3 tab is active', () => {
+  it('disables Overview-only and Domains-only polling when an unrelated tab is active', () => {
     resetPluginState()
     __clearMockQueries()
-    setActiveTab('collectors')
+    setActiveTab('observations')
 
     const fakeCtx: PluginContext = {
       source: 'test',

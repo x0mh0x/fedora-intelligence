@@ -505,7 +505,7 @@ describe('Compiled TSX component rendering (react-dom/server)', () => {
     setActiveTab('incidents')
     const shellIncidents = renderToStaticMarkup(<IntelligenceShell ctx={fakeCtx} />)
     assert.match(shellIncidents, /Incident Center/)
-    assert.match(shellIncidents, /Scheduled for M1-D3/)
+    assert.match(shellIncidents, /Active Incidents/)
 
     const incPlaceholder = renderToStaticMarkup(
       <PlaceholderView tab="incidents" onBackToOverview={() => {}} />

@@ -6,7 +6,7 @@
  * - Unexpected secret-like keys are redacted before any structured display.
  */
 
-import type { DomainName, NormalizedObservation } from '../api/types'
+import type { DomainName, NormalizedObservation, ObservationFreshness } from '../api/types'
 
 export interface DomainDisplayMeta {
   id: DomainName
@@ -61,7 +61,8 @@ export const DOMAIN_META: Record<DomainName, DomainDisplayMeta> = {
   },
 }
 
-const SENSITIVE_KEY_RE = /(?:password|secret|token|psk|api_?key|credential|private_?key)/i
+const SENSITIVE_KEY_RE =
+  /(?:password|secret|token|psk|api_?key|credential|private_?key|authorization|cookie|passphrase)/i
 
 export function asObj(v: unknown): Record<string, unknown> | null {
   return typeof v === 'object' && v !== null && !Array.isArray(v)
@@ -227,4 +228,164 @@ export function filterObservationsByPrefix(
   prefix: string
 ): NormalizedObservation[] {
   return observations.filter((o) => o.feature.startsWith(prefix))
+}
+
+export function formatTimestampShort(iso: string | null | undefined): string {
+  if (!iso) return 'Unavailable'
+  const parsed = Date.parse(iso)
+  if (Number.isNaN(parsed)) return iso
+  return new Date(parsed).toISOString().replace('T', ' ').slice(0, 19) + 'Z'
+}
+
+export function formatDurationMs(ms: number | null | undefined): string {
+  if (ms === null || ms === undefined || !Number.isFinite(ms) || ms < 0) {
+    return 'Unavailable'
+  }
+  if (ms >= 1000) return `${(ms / 1000).toFixed(2)} s`
+  return `${ms.toFixed(1)} ms`
+}
+
+export function formatIntervalSeconds(seconds: number | null | undefined): string {
+  if (seconds === null || seconds === undefined || !Number.isFinite(seconds) || seconds <= 0) {
+    return 'Unavailable'
+  }
+  if (seconds >= 60 && seconds % 60 === 0) {
+    return `${seconds / 60}m (${seconds}s)`
+  }
+  return `${Math.round(seconds)}s`
+}
+
+export type DerivedFreshnessState = 'fresh' | 'aging' | 'stale' | 'unavailable' | 'unknown'
+
+export interface DerivedFreshnessPresentation {
+  state: DerivedFreshnessState
+  label: string
+  tone: 'good' | 'warn' | 'bad' | 'muted'
+  uiDerived: boolean
+  detail: string
+}
+
+/**
+ * Derives a compact UI freshness presentation strictly from documented backend
+ * freshness fields (`stale`, `age_seconds`, `interval_seconds`, `stale_after_seconds`,
+ * `last_success_at`). Never alters backend health or severity.
+ */
+export function deriveFreshnessPresentation(
+  freshness: ObservationFreshness | null | undefined
+): DerivedFreshnessPresentation {
+  if (!freshness) {
+    return {
+      state: 'unknown',
+      label: 'Unknown',
+      tone: 'muted',
+      uiDerived: false,
+      detail: 'No freshness metadata reported by backend.',
+    }
+  }
+  if (freshness.last_success_at === null && freshness.collected_at === null) {
+    return {
+      state: 'unavailable',
+      label: 'Unavailable',
+      tone: 'muted',
+      uiDerived: false,
+      detail: 'No successful collection recorded yet.',
+    }
+  }
+  if (freshness.stale) {
+    return {
+      state: 'stale',
+      label: 'Stale',
+      tone: 'warn',
+      uiDerived: false,
+      detail: `Exceeded backend staleness threshold (${formatIntervalSeconds(freshness.stale_after_seconds)}).`,
+    }
+  }
+  if (
+    freshness.age_seconds !== null &&
+    freshness.interval_seconds > 0 &&
+    freshness.age_seconds >= freshness.interval_seconds
+  ) {
+    return {
+      state: 'aging',
+      label: 'Aging (UI)',
+      tone: 'warn',
+      uiDerived: true,
+      detail: `UI presentation: age (${Math.round(freshness.age_seconds)}s) exceeds expected cadence (${formatIntervalSeconds(freshness.interval_seconds)}) but remains below backend stale threshold (${formatIntervalSeconds(freshness.stale_after_seconds)}).`,
+    }
+  }
+  return {
+    state: 'fresh',
+    label: 'Fresh',
+    tone: 'good',
+    uiDerived: false,
+    detail: `Within expected cadence (${formatIntervalSeconds(freshness.interval_seconds)}).`,
+  }
+}
+
+export function sanitizeStructuredValue(value: unknown, depth = 0): unknown {
+  if (depth > 6) return '[truncated]'
+  if (value === null || value === undefined) return value
+  if (typeof value === 'string') {
+    return value.length > 512 ? `${value.slice(0, 512)}…` : value
+  }
+  if (typeof value === 'number' || typeof value === 'boolean') return value
+  if (Array.isArray(value)) {
+    return value.slice(0, 100).map((item) => sanitizeStructuredValue(item, depth + 1))
+  }
+  const obj = asObj(value)
+  if (!obj) return String(value)
+  const out: Record<string, unknown> = {}
+  for (const [k, v] of Object.entries(obj)) {
+    if (SENSITIVE_KEY_RE.test(k)) {
+      out[k] = '[redacted]'
+    } else {
+      out[k] = sanitizeStructuredValue(v, depth + 1)
+    }
+  }
+  return out
+}
+
+export function sanitizeErrorMessage(message: string | null | undefined): string | null {
+  if (!message) return null
+  // Strip any multi-line Python/JS stack traces; retain only the concise summary line.
+  const firstLine = message
+    .split(/\r?\n/)
+    .map((line) => line.trim())
+    .find((line) => line.length > 0 && !line.startsWith('Traceback') && !line.startsWith('File "') && !line.startsWith('at '))
+  const cleaned = (firstLine ?? message.split(/\r?\n/, 1)[0] ?? '').trim()
+  if (!cleaned) return 'Error details redacted'
+  const redacted = cleaned.replace(
+    /\b(?:token|password|secret|psk|api_?key)\s*[:=]\s*\S+/gi,
+    '[redacted]'
+  )
+  return redacted.length > 220 ? `${redacted.slice(0, 220)}…` : redacted
+}
+
+export function collectorToDomain(collector: string): DomainName | null {
+  if (
+    collector === 'hardware' ||
+    collector === 'power' ||
+    collector === 'storage' ||
+    collector === 'network' ||
+    collector === 'security' ||
+    collector === 'services'
+  ) {
+    return collector
+  }
+  return null
+}
+
+export function formatCollectorLabel(collector: string): string {
+  const dom = collectorToDomain(collector)
+  if (dom) return `${DOMAIN_META[dom].label} Collector`
+  switch (collector) {
+    case 'host_metrics':
+      return 'Host Metrics Probe'
+    case 'systemd_probe':
+      return 'Systemd Probe'
+    case 'journal_probe':
+      return 'Journal Scope Probe'
+    default:
+      return formatFeatureName(collector)
+  }
 }

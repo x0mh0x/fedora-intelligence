@@ -60,6 +60,10 @@ export const INITIAL_LIVE_STATE: LiveEventState = {
 
 export const $activeTab = atom<NavigationTab>('overview')
 export const $selectedDomain = atom<DomainName>('hardware')
+export const $selectedIncidentId = atom<string | null>(null)
+export const $selectedObservationId = atom<string | null>(null)
+export const $selectedCollector = atom<string | null>(null)
+export const $observationDomainFilter = atom<DomainName | 'all'>('all')
 export const $liveState = atom<LiveEventState>(INITIAL_LIVE_STATE)
 
 export function setActiveTab(tab: NavigationTab): void {
@@ -69,6 +73,24 @@ export function setActiveTab(tab: NavigationTab): void {
 export function openDomain(domain: DomainName): void {
   $selectedDomain.set(domain)
   $activeTab.set('domains')
+}
+
+export function openIncidentDetail(incidentId: string): void {
+  $selectedIncidentId.set(incidentId)
+  $activeTab.set('incidents')
+}
+
+export function openObservationDetail(observationId: string, domain?: DomainName): void {
+  $selectedObservationId.set(observationId)
+  if (domain) {
+    $observationDomainFilter.set(domain)
+  }
+  $activeTab.set('observations')
+}
+
+export function openCollectorDetail(collectorName: string): void {
+  $selectedCollector.set(collectorName)
+  $activeTab.set('collectors')
 }
 
 export function recordLiveTick(
@@ -88,5 +110,9 @@ export function recordLiveTick(
 export function resetPluginState(): void {
   $activeTab.set('overview')
   $selectedDomain.set('hardware')
+  $selectedIncidentId.set(null)
+  $selectedObservationId.set(null)
+  $selectedCollector.set(null)
+  $observationDomainFilter.set('all')
   $liveState.set(INITIAL_LIVE_STATE)
 }

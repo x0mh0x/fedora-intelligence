@@ -48,6 +48,7 @@ export type IncidentStatus = 'active' | 'acknowledged' | 'resolved'
 export type ApiErrorKind =
   | 'bad_request'
   | 'unauthorized'
+  | 'not_found'
   | 'plugin_disabled'
   | 'upstream_error'
   | 'daemon_offline'
@@ -189,6 +190,32 @@ export interface IncidentsResponse {
   items: IncidentRecord[]
 }
 
+export interface IncidentDetailResponse {
+  api_version: string
+  mode: string
+  generated_at: string
+  incident: IncidentRecord
+}
+
+export interface ActiveIncidentsFilter {
+  domain?: DomainName
+  severity?: HealthSeverity
+  limit?: number
+}
+
+export interface IncidentHistoryFilter {
+  domain?: DomainName
+  status?: IncidentStatus
+  severity?: HealthSeverity
+  limit?: number
+}
+
+export interface ObservationsFilter {
+  domain?: DomainName
+  feature?: string
+  limit?: number
+}
+
 export interface DaemonStatusResponse {
   api_version: string
   daemon_version: string
@@ -282,6 +309,13 @@ export interface ObservationsResponse {
   generated_at: string
   count: number
   items: NormalizedObservation[]
+}
+
+export interface ObservationDetailResponse {
+  api_version: string
+  mode: string
+  generated_at: string
+  observation: NormalizedObservation
 }
 
 export interface DomainHealthResponse {

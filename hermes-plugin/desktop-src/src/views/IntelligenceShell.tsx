@@ -11,14 +11,22 @@ import { SeverityBadge } from '../components/SeverityBadge'
 import {
   $activeTab,
   $liveState,
+  $observationDomainFilter,
+  $selectedCollector,
   $selectedDomain,
+  $selectedIncidentId,
+  $selectedObservationId,
   NAV_TABS,
   openDomain,
+  openIncidentDetail,
+  openObservationDetail,
   setActiveTab,
 } from '../state/navigation'
+import { CollectorsView } from './CollectorsView'
 import { DomainsView } from './DomainsView'
+import { IncidentsView } from './IncidentsView'
+import { ObservationsView } from './ObservationsView'
 import { OverviewView } from './OverviewView'
-import { PlaceholderView } from './PlaceholderView'
 
 export interface IntelligenceShellProps {
   ctx: PluginContext
@@ -27,21 +35,25 @@ export interface IntelligenceShellProps {
 export function IntelligenceShell({ ctx }: IntelligenceShellProps) {
   const activeTab = useValue($activeTab)
   const selectedDomain = useValue($selectedDomain)
+  const selectedIncidentId = useValue($selectedIncidentId)
+  const selectedObservationId = useValue($selectedObservationId)
+  const selectedCollector = useValue($selectedCollector)
+  const observationDomainFilter = useValue($observationDomainFilter)
   const liveEvents = useValue($liveState)
   const gatewayState = useValue(host.state.gateway)
 
   const isOverview = activeTab === 'overview'
   const isDomains = activeTab === 'domains'
-  const needsSharedMeta = isOverview || isDomains
+  const isIncidents = activeTab === 'incidents'
+  const isObservations = activeTab === 'observations'
+  const isCollectors = activeTab === 'collectors'
 
-  // Shell, Overview, and Domains share identical React Query keys (zero duplicate requests).
-  // Inactive tabs do not poll Overview-only endpoints while hidden.
+  // Deduplicated shared React Query hooks — only active views poll.
   const systemHealthQuery = useSystemHealthQuery(ctx, true)
-  const overviewQuery = useOverviewQuery(ctx, needsSharedMeta)
-  const capFreshQuery = useCapabilitiesFreshnessQuery(ctx, needsSharedMeta)
-  const incidentsQuery = useActiveIncidentsQuery(ctx, 10, isOverview)
-  // Keep lightweight ping query available to confirm M1-A authenticated plugin API health.
-  const pingQuery = usePingQuery(ctx, !needsSharedMeta)
+  const overviewQuery = useOverviewQuery(ctx, isOverview || isDomains)
+  const capFreshQuery = useCapabilitiesFreshnessQuery(ctx, isOverview || isDomains || isCollectors)
+  const incidentsQuery = useActiveIncidentsQuery(ctx, 50, isOverview || isIncidents)
+  const pingQuery = usePingQuery(ctx, !isOverview && !isDomains)
 
   const isFetching =
     systemHealthQuery.isFetching ||
@@ -59,13 +71,16 @@ export function IntelligenceShell({ ctx }: IntelligenceShellProps) {
 
   const handleRefresh = () => {
     void systemHealthQuery.refetch()
-    if (needsSharedMeta) {
+    if (isOverview || isDomains) {
       void overviewQuery.refetch()
+    }
+    if (isOverview || isDomains || isCollectors) {
       void capFreshQuery.refetch()
     }
-    if (isOverview) {
+    if (isOverview || isIncidents) {
       void incidentsQuery.refetch()
-    } else if (!needsSharedMeta) {
+    }
+    if (!isOverview && !isDomains) {
       void pingQuery.refetch()
     }
   }
@@ -96,10 +111,7 @@ export function IntelligenceShell({ ctx }: IntelligenceShellProps) {
 
         <div className="flex items-center gap-3">
           {systemHealthQuery.data ? (
-            <FreshnessBadge
-              stale={false}
-              timestamp={systemHealthQuery.data.evaluated_at}
-            />
+            <FreshnessBadge stale={false} timestamp={systemHealthQuery.data.evaluated_at} />
           ) : null}
           <Button variant="default" disabled={isFetching} onClick={handleRefresh}>
             {isFetching ? 'Refreshing...' : 'Refresh'}
@@ -152,7 +164,7 @@ export function IntelligenceShell({ ctx }: IntelligenceShellProps) {
         aria-labelledby={`fi-tab-${activeTab}`}
         className="flex flex-1 flex-col gap-4"
       >
-        {activeTab === 'overview' ? (
+        {isOverview ? (
           <OverviewView
             systemHealth={systemHealthQuery.data}
             overview={overviewQuery.data}
@@ -166,8 +178,9 @@ export function IntelligenceShell({ ctx }: IntelligenceShellProps) {
             onSelectDomain={openDomain}
             onOpenIncidents={() => setActiveTab('incidents')}
             onOpenCollectors={() => setActiveTab('collectors')}
+            onSelectIncident={openIncidentDetail}
           />
-        ) : activeTab === 'domains' ? (
+        ) : isDomains ? (
           <DomainsView
             ctx={ctx}
             selectedDomain={selectedDomain}
@@ -177,13 +190,41 @@ export function IntelligenceShell({ ctx }: IntelligenceShellProps) {
             onSelectDomain={(dom) => $selectedDomain.set(dom)}
             onBackToOverview={() => setActiveTab('overview')}
           />
-        ) : (
-          <PlaceholderView
-            tab={activeTab}
-            selectedDomain={selectedDomain}
-            onBackToOverview={() => setActiveTab('overview')}
+        ) : isIncidents ? (
+          <IncidentsView
+            ctx={ctx}
+            systemHealth={systemHealthQuery.data}
+            sharedActiveIncidents={incidentsQuery.data}
+            selectedIncidentId={selectedIncidentId}
+            onSelectIncident={(id) => $selectedIncidentId.set(id)}
+            onOpenDomain={openDomain}
+            onOpenObservation={(obsId, dom) => openObservationDetail(obsId, dom)}
           />
-        )}
+        ) : isObservations ? (
+          <ObservationsView
+            ctx={ctx}
+            systemHealth={systemHealthQuery.data}
+            activeIncidents={incidentsQuery.data?.items ?? []}
+            domainFilter={observationDomainFilter}
+            selectedObservationId={selectedObservationId}
+            onDomainFilterChange={(dom) => $observationDomainFilter.set(dom)}
+            onSelectObservation={(id) => $selectedObservationId.set(id)}
+            onOpenDomain={openDomain}
+            onOpenIncident={openIncidentDetail}
+          />
+        ) : isCollectors ? (
+          <CollectorsView
+            ctx={ctx}
+            capabilitiesFreshness={capFreshQuery.data}
+            isLoading={capFreshQuery.isPending}
+            error={capFreshQuery.error}
+            selectedCollector={selectedCollector}
+            onSelectCollector={(name) => $selectedCollector.set(name)}
+            onRefresh={() => void capFreshQuery.refetch()}
+            onOpenDomain={openDomain}
+            onOpenObservation={(obsId, dom) => openObservationDetail(obsId, dom)}
+          />
+        ) : null}
       </main>
     </div>
   )
