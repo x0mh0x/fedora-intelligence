@@ -15,12 +15,14 @@ from __future__ import annotations
 
 import asyncio
 import os
-from datetime import datetime, timezone
+import re
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
+from urllib.parse import urlencode
 
 import httpx
-from fastapi import APIRouter, WebSocket, WebSocketDisconnect
+from fastapi import APIRouter, Query, WebSocket, WebSocketDisconnect
 from fastapi.responses import JSONResponse
 
 PLUGIN_ID = "fedora-intelligence"
@@ -28,11 +30,16 @@ PLUGIN_VERSION = "0.1.0"
 HEARTBEAT_INTERVAL_SECONDS = 5.0
 DAEMON_REQUEST_TIMEOUT_SECONDS = 1.5
 
+_ALLOWED_DOMAINS = frozenset({"hardware", "power", "storage", "network", "security", "services"})
+_ALLOWED_INCIDENT_STATUSES = frozenset({"active", "acknowledged", "resolved"})
+_ALLOWED_SEVERITIES = frozenset({"healthy", "info", "attention", "warning", "critical", "unknown"})
+_SAFE_ID_RE = re.compile(r"^[A-Za-z0-9._:-]{1,96}$")
+
 router = APIRouter()
 
 
 def _utc_now_iso() -> str:
-    return datetime.now(timezone.utc).isoformat()
+    return datetime.now(UTC).isoformat()
 
 
 def _daemon_socket_path() -> Path:
@@ -148,6 +155,137 @@ async def daemon_capabilities() -> JSONResponse:
 async def daemon_journal_probe() -> JSONResponse:
     """Thin read-only proxy to fi-daemon GET /v1/probes/journal."""
     code, data = await _fetch_daemon_json("/v1/probes/journal")
+    return JSONResponse(status_code=code, content=data)
+
+
+@router.get("/daemon/capabilities/freshness")
+async def daemon_capabilities_freshness() -> JSONResponse:
+    """Thin read-only proxy to fi-daemon GET /v1/capabilities/freshness."""
+    code, data = await _fetch_daemon_json("/v1/capabilities/freshness")
+    return JSONResponse(status_code=code, content=data)
+
+
+@router.get("/daemon/health/system")
+async def daemon_health_system() -> JSONResponse:
+    """Thin read-only proxy to fi-daemon GET /v1/health/system."""
+    code, data = await _fetch_daemon_json("/v1/health/system")
+    return JSONResponse(status_code=code, content=data)
+
+
+@router.get("/daemon/health/domains/{domain}")
+async def daemon_health_domain(domain: str) -> JSONResponse:
+    """Thin read-only proxy to fi-daemon GET /v1/health/domains/{domain} (allowlisted)."""
+    if domain not in _ALLOWED_DOMAINS:
+        return JSONResponse(
+            status_code=400,
+            content={"error_code": "invalid_domain", "message": f"Unsupported domain: {domain}"},
+        )
+    code, data = await _fetch_daemon_json(f"/v1/health/domains/{domain}")
+    return JSONResponse(status_code=code, content=data)
+
+
+@router.get("/daemon/observations")
+async def daemon_observations(
+    domain: str | None = Query(default=None),
+    feature: str | None = Query(default=None, max_length=128),
+    limit: int = Query(default=100, ge=1, le=500),
+) -> JSONResponse:
+    """Thin read-only proxy to fi-daemon GET /v1/observations."""
+    params: dict[str, Any] = {"limit": limit}
+    if domain is not None:
+        if domain not in _ALLOWED_DOMAINS:
+            return JSONResponse(
+                status_code=400,
+                content={"error_code": "invalid_domain", "message": f"Unsupported domain: {domain}"},
+            )
+        params["domain"] = domain
+    if feature is not None:
+        params["feature"] = feature
+    code, data = await _fetch_daemon_json(f"/v1/observations?{urlencode(params)}")
+    return JSONResponse(status_code=code, content=data)
+
+
+@router.get("/daemon/observations/{observation_id}")
+async def daemon_observation_detail(observation_id: str) -> JSONResponse:
+    """Thin read-only proxy to fi-daemon GET /v1/observations/{observation_id}."""
+    if not _SAFE_ID_RE.match(observation_id):
+        return JSONResponse(
+            status_code=400,
+            content={"error_code": "invalid_id", "message": "Invalid observation identifier"},
+        )
+    code, data = await _fetch_daemon_json(f"/v1/observations/{observation_id}")
+    return JSONResponse(status_code=code, content=data)
+
+
+@router.get("/daemon/incidents")
+async def daemon_incidents(
+    domain: str | None = Query(default=None),
+    severity: str | None = Query(default=None),
+    limit: int = Query(default=50, ge=1, le=200),
+) -> JSONResponse:
+    """Thin read-only proxy to fi-daemon GET /v1/incidents."""
+    params: dict[str, Any] = {"limit": limit}
+    if domain is not None:
+        if domain not in _ALLOWED_DOMAINS:
+            return JSONResponse(
+                status_code=400,
+                content={"error_code": "invalid_domain", "message": f"Unsupported domain: {domain}"},
+            )
+        params["domain"] = domain
+    if severity is not None:
+        if severity not in _ALLOWED_SEVERITIES:
+            return JSONResponse(
+                status_code=400,
+                content={"error_code": "invalid_severity", "message": f"Unsupported severity: {severity}"},
+            )
+        params["severity"] = severity
+    code, data = await _fetch_daemon_json(f"/v1/incidents?{urlencode(params)}")
+    return JSONResponse(status_code=code, content=data)
+
+
+@router.get("/daemon/incidents/history")
+async def daemon_incidents_history(
+    domain: str | None = Query(default=None),
+    status: str | None = Query(default=None),
+    severity: str | None = Query(default=None),
+    limit: int = Query(default=50, ge=1, le=200),
+) -> JSONResponse:
+    """Thin read-only proxy to fi-daemon GET /v1/incidents/history."""
+    params: dict[str, Any] = {"limit": limit}
+    if domain is not None:
+        if domain not in _ALLOWED_DOMAINS:
+            return JSONResponse(
+                status_code=400,
+                content={"error_code": "invalid_domain", "message": f"Unsupported domain: {domain}"},
+            )
+        params["domain"] = domain
+    if status is not None:
+        if status not in _ALLOWED_INCIDENT_STATUSES:
+            return JSONResponse(
+                status_code=400,
+                content={"error_code": "invalid_status", "message": f"Unsupported status: {status}"},
+            )
+        params["status"] = status
+    if severity is not None:
+        if severity not in _ALLOWED_SEVERITIES:
+            return JSONResponse(
+                status_code=400,
+                content={"error_code": "invalid_severity", "message": f"Unsupported severity: {severity}"},
+            )
+        params["severity"] = severity
+    code, data = await _fetch_daemon_json(f"/v1/incidents/history?{urlencode(params)}")
+    return JSONResponse(status_code=code, content=data)
+
+
+@router.get("/daemon/incidents/{incident_id}")
+async def daemon_incident_detail(incident_id: str) -> JSONResponse:
+    """Thin read-only proxy to fi-daemon GET /v1/incidents/{incident_id}."""
+    if not _SAFE_ID_RE.match(incident_id):
+        return JSONResponse(
+            status_code=400,
+            content={"error_code": "invalid_id", "message": "Invalid incident identifier"},
+        )
+    code, data = await _fetch_daemon_json(f"/v1/incidents/{incident_id}")
     return JSONResponse(status_code=code, content=data)
 
 

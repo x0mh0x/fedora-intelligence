@@ -16,6 +16,7 @@ import contextlib
 import json
 import logging
 import os
+import re
 import socket
 import stat
 import struct
@@ -30,10 +31,17 @@ from fedora_intelligence.common.models import (
     MetricsHistoryQuery,
     PeerIdentity,
 )
+from fedora_intelligence.common.models_m1c3 import (
+    ALL_DOMAINS,
+    IncidentsQuery,
+    ObservationsQuery,
+)
 from fedora_intelligence.daemon.service import FedoraIntelligenceService
 from fedora_intelligence.daemon.storage import StorageError
 
 logger = logging.getLogger(__name__)
+
+_SAFE_RESOURCE_ID_RE = re.compile(r"^[A-Za-z0-9._:-]{1,96}$")
 
 # Canonical read-only route catalog exported for automated contract tests.
 ALLOWED_READ_ONLY_ROUTES: frozenset[tuple[str, str]] = frozenset(
@@ -42,9 +50,17 @@ ALLOWED_READ_ONLY_ROUTES: frozenset[tuple[str, str]] = frozenset(
         ("GET", "/v1/status"),
         ("GET", "/v1/overview"),
         ("GET", "/v1/capabilities"),
+        ("GET", "/v1/capabilities/freshness"),
         ("GET", "/v1/metrics/history"),
         ("GET", "/v1/probes/journal"),
         ("GET", "/v1/events"),
+        ("GET", "/v1/health/system"),
+        ("GET", "/v1/health/domains/{domain}"),
+        ("GET", "/v1/observations"),
+        ("GET", "/v1/observations/{observation_id}"),
+        ("GET", "/v1/incidents"),
+        ("GET", "/v1/incidents/history"),
+        ("GET", "/v1/incidents/{incident_id}"),
     }
 )
 
@@ -363,7 +379,133 @@ class UnixSocketIpcServer:
             await self._write_json(writer, 200, resp.model_dump(mode="json"))
             return
 
+        if path == "/v1/capabilities/freshness":
+            if query_pairs:
+                await self._write_error(
+                    writer, 400, "invalid_query", "Unexpected query parameters on /v1/capabilities/freshness"
+                )
+                return
+            await self._write_json(
+                writer, 200, self._service.get_capabilities_freshness().model_dump(mode="json")
+            )
+            return
+
+        if path == "/v1/health/system":
+            if query_pairs:
+                await self._write_error(
+                    writer, 400, "invalid_query", "Unexpected query parameters on /v1/health/system"
+                )
+                return
+            await self._write_json(writer, 200, self._service.get_system_health().model_dump(mode="json"))
+            return
+
+        if path.startswith("/v1/health/domains/"):
+            if query_pairs:
+                await self._write_error(
+                    writer, 400, "invalid_query", "Unexpected query parameters on /v1/health/domains"
+                )
+                return
+            domain_raw = path[len("/v1/health/domains/") :]
+            if domain_raw not in ALL_DOMAINS:
+                await self._write_error(
+                    writer, 400, "invalid_domain", f"Unsupported intelligence domain: {domain_raw}"
+                )
+                return
+            resp_dom = self._service.get_domain_health(domain_raw)
+            await self._write_json(writer, 200, resp_dom.model_dump(mode="json"))
+            return
+
+        if path == "/v1/observations":
+            qdict = await self._parse_unique_query_dict(writer, query_pairs)
+            if qdict is None:
+                return
+            try:
+                obs_q = ObservationsQuery.model_validate(qdict)
+            except ValidationError as exc:
+                await self._write_error(
+                    writer,
+                    400,
+                    "validation_error",
+                    "Invalid query parameters",
+                    details={"errors": exc.errors(include_url=False)},
+                )
+                return
+            await self._write_json(writer, 200, self._service.get_observations(obs_q).model_dump(mode="json"))
+            return
+
+        if path.startswith("/v1/observations/"):
+            if query_pairs:
+                await self._write_error(
+                    writer, 400, "invalid_query", "Unexpected query parameters on /v1/observations/{id}"
+                )
+                return
+            obs_id = path[len("/v1/observations/") :]
+            if not _SAFE_RESOURCE_ID_RE.match(obs_id):
+                await self._write_error(writer, 400, "invalid_id", "Invalid observation identifier")
+                return
+            detail = self._service.get_observation_detail(obs_id)
+            if detail is None:
+                await self._write_error(writer, 404, "not_found", f"Observation not found: {obs_id}")
+                return
+            await self._write_json(writer, 200, detail.model_dump(mode="json"))
+            return
+
+        if path in {"/v1/incidents", "/v1/incidents/history"}:
+            qdict = await self._parse_unique_query_dict(writer, query_pairs)
+            if qdict is None:
+                return
+            try:
+                inc_q = IncidentsQuery.model_validate(qdict)
+            except ValidationError as exc:
+                await self._write_error(
+                    writer,
+                    400,
+                    "validation_error",
+                    "Invalid query parameters",
+                    details={"errors": exc.errors(include_url=False)},
+                )
+                return
+            inc_resp = (
+                self._service.get_active_incidents(inc_q)
+                if path == "/v1/incidents"
+                else self._service.get_incident_history(inc_q)
+            )
+            await self._write_json(writer, 200, inc_resp.model_dump(mode="json"))
+            return
+
+        if path.startswith("/v1/incidents/"):
+            if query_pairs:
+                await self._write_error(
+                    writer, 400, "invalid_query", "Unexpected query parameters on /v1/incidents/{id}"
+                )
+                return
+            inc_id = path[len("/v1/incidents/") :]
+            if not _SAFE_RESOURCE_ID_RE.match(inc_id):
+                await self._write_error(writer, 400, "invalid_id", "Invalid incident identifier")
+                return
+            inc_detail = self._service.get_incident_detail(inc_id)
+            if inc_detail is None:
+                await self._write_error(writer, 404, "not_found", f"Incident not found: {inc_id}")
+                return
+            await self._write_json(writer, 200, inc_detail.model_dump(mode="json"))
+            return
+
         await self._write_error(writer, 404, "not_found", f"Unknown read-only endpoint: {path}")
+
+    async def _parse_unique_query_dict(
+        self,
+        writer: asyncio.StreamWriter,
+        query_pairs: list[tuple[str, str]],
+    ) -> dict[str, Any] | None:
+        query_dict: dict[str, Any] = {}
+        for key, val in query_pairs:
+            if key in query_dict:
+                await self._write_error(
+                    writer, 400, "duplicate_query_param", f"Duplicate query parameter: {key}"
+                )
+                return None
+            query_dict[key] = val
+        return query_dict
 
     async def _handle_sse(self, writer: asyncio.StreamWriter) -> None:
         header = (
@@ -381,9 +523,7 @@ class UnixSocketIpcServer:
             "type": "daemon.status",
             "payload": self._service.get_status().model_dump(mode="json"),
         }
-        writer.write(
-            f"event: daemon.status\ndata: {json.dumps(initial, separators=(',', ':'))}\n\n".encode()
-        )
+        writer.write(f"event: daemon.status\ndata: {json.dumps(initial, separators=(',', ':'))}\n\n".encode())
         await writer.drain()
 
         queue = self._service.subscribe_events()

@@ -169,10 +169,10 @@ class FedoraIntelligenceDaemon:
 
             try:
                 flushed = self._service.flush_metrics()
-                pruned = self._service.prune_old_metrics()
+                pruned = self._service.prune_retention()
                 logger.debug(
                     "SQLite batch maintenance complete",
-                    extra={"flushed_metrics": flushed, "pruned_metrics": pruned},
+                    extra={"flushed_metrics": flushed, **pruned},
                 )
             except StorageError as exc:
                 logger.error("SQLite flush/prune failed", extra={"error": str(exc)})

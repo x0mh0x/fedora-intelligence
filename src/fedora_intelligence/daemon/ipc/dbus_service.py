@@ -13,6 +13,11 @@ from typing import Any
 from pydantic import ValidationError
 
 from fedora_intelligence.common.models import API_VERSION, AUTONOMY_MODE, MetricsHistoryQuery
+from fedora_intelligence.common.models_m1c3 import (
+    ALL_DOMAINS,
+    IncidentsQuery,
+    ObservationsQuery,
+)
 from fedora_intelligence.daemon.service import FedoraIntelligenceService
 
 logger = logging.getLogger(__name__)
@@ -26,8 +31,14 @@ DBUS_READ_ONLY_METHODS: frozenset[str] = frozenset(
         "GetStatus",
         "GetOverview",
         "GetCapabilities",
+        "GetCapabilitiesFreshness",
         "GetMetricsHistory",
         "GetJournalProbe",
+        "GetSystemHealth",
+        "GetDomainHealth",
+        "GetObservations",
+        "GetActiveIncidents",
+        "GetIncidentHistory",
     }
 )
 
@@ -73,6 +84,10 @@ class DbusServiceAdapter:
             def Mode(self) -> s:  # type: ignore[name-defined]  # noqa: F821
                 return AUTONOMY_MODE
 
+            @dbus_property(access=PropertyAccess.READ)  # type: ignore[untyped-decorator]
+            def SchemaVersion(self) -> u:  # type: ignore[name-defined]  # noqa: F821
+                return int(service_ref.repository.schema_version)
+
             @method()  # type: ignore[untyped-decorator]
             def GetStatus(self) -> s:  # type: ignore[name-defined]  # noqa: F821
                 return service_ref.get_status().model_dump_json()
@@ -99,6 +114,58 @@ class DbusServiceAdapter:
             @method()  # type: ignore[untyped-decorator]
             def GetJournalProbe(self) -> s:  # type: ignore[name-defined]  # noqa: F821
                 return service_ref.get_journal_probe().model_dump_json()
+
+            @method()  # type: ignore[untyped-decorator]
+            def GetCapabilitiesFreshness(self) -> s:  # type: ignore[name-defined]  # noqa: F821
+                return service_ref.get_capabilities_freshness().model_dump_json()
+
+            @method()  # type: ignore[untyped-decorator]
+            def GetSystemHealth(self) -> s:  # type: ignore[name-defined]  # noqa: F821
+                return service_ref.get_system_health().model_dump_json()
+
+            @method()  # type: ignore[untyped-decorator]
+            def GetDomainHealth(self, domain: s) -> s:  # type: ignore[name-defined]  # noqa: F821
+                dom_s = str(domain)
+                if dom_s not in ALL_DOMAINS:
+                    raise DBusError(
+                        "io.fedoraintelligence.Error.InvalidArgs",
+                        f"Unsupported intelligence domain: {dom_s}",
+                    )
+                return service_ref.get_domain_health(dom_s).model_dump_json()
+
+            @method()  # type: ignore[untyped-decorator]
+            def GetObservations(self, domain: s, limit: u) -> s:  # type: ignore[name-defined]  # noqa: F821
+                dom_opt = str(domain).strip() or None
+                try:
+                    query = ObservationsQuery.model_validate({"domain": dom_opt, "limit": int(limit)})
+                except ValidationError as exc:
+                    raise DBusError(
+                        "io.fedoraintelligence.Error.InvalidArgs",
+                        f"Invalid observations query: {exc}",
+                    ) from exc
+                return service_ref.get_observations(query).model_dump_json()
+
+            @method()  # type: ignore[untyped-decorator]
+            def GetActiveIncidents(self, limit: u) -> s:  # type: ignore[name-defined]  # noqa: F821
+                try:
+                    query = IncidentsQuery(limit=int(limit))
+                except ValidationError as exc:
+                    raise DBusError(
+                        "io.fedoraintelligence.Error.InvalidArgs",
+                        f"Invalid incidents limit: {exc}",
+                    ) from exc
+                return service_ref.get_active_incidents(query).model_dump_json()
+
+            @method()  # type: ignore[untyped-decorator]
+            def GetIncidentHistory(self, limit: u) -> s:  # type: ignore[name-defined]  # noqa: F821
+                try:
+                    query = IncidentsQuery(limit=int(limit))
+                except ValidationError as exc:
+                    raise DBusError(
+                        "io.fedoraintelligence.Error.InvalidArgs",
+                        f"Invalid incident history limit: {exc}",
+                    ) from exc
+                return service_ref.get_incident_history(query).model_dump_json()
 
             @signal()  # type: ignore[untyped-decorator]
             def SnapshotUpdated(self, payload_json: s) -> s:  # type: ignore[name-defined]  # noqa: F821

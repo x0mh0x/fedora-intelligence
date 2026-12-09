@@ -1,4 +1,4 @@
-"""Automated structural read-only contract audit across all M1-B, M1-C1, and M1-C2 boundaries."""
+"""Automated structural read-only contract audit across all M1-B through M1-C3 boundaries."""
 
 from __future__ import annotations
 
@@ -192,5 +192,28 @@ def test_m1c_collectors_use_allowlisted_dbus_client_not_raw_messagebus() -> None
 
 
 def test_journal_scope_default_remains_user_only() -> None:
-    assert DaemonConfig().journal_scope == "user_only"
+    cfg = DaemonConfig()
+    assert cfg.journal_scope == "user_only"
+    assert cfg.enable_psi_thresholds is False
+    assert cfg.enable_domain_collectors is False
     assert SecurityCollector().journal_scope == "user_only"
+
+
+def test_hermes_plugin_api_source_has_only_get_and_websocket_routes() -> None:
+    plugin_api = REPO_ROOT / "hermes-plugin" / "dashboard" / "plugin_api.py"
+    tree = ast.parse(plugin_api.read_text(encoding="utf-8"), filename=str(plugin_api))
+    mutating_decorators = {"post", "put", "patch", "delete", "options"}
+    for node in ast.walk(tree):
+        if (
+            isinstance(node, ast.Call)
+            and isinstance(node.func, ast.Attribute)
+            and isinstance(node.func.value, ast.Name)
+            and node.func.value.id == "router"
+            and node.func.attr in mutating_decorators
+        ):
+            raise AssertionError(f"Mutating FastAPI route decorator router.{node.func.attr} forbidden")
+        if isinstance(node, ast.Import):
+            for alias in node.names:
+                assert alias.name.split(".")[0] not in PROHIBITED_EXEC_MODULES
+        elif isinstance(node, ast.ImportFrom) and node.module:
+            assert node.module.split(".")[0] not in PROHIBITED_EXEC_MODULES

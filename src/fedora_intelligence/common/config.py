@@ -41,6 +41,10 @@ class DaemonConfig(BaseModel):
     log_level: str = Field(default="INFO", pattern="^(DEBUG|INFO|WARNING|ERROR)$")
     journal_scope: JournalScope = Field(default="user_only")
     journal_probe_interval_seconds: float = Field(default=300.0, ge=15.0, le=3600.0)
+    enable_domain_collectors: bool = Field(default=False)
+    observation_retention_hours: int = Field(default=24, ge=1, le=720)
+    resolved_incident_retention_days: int = Field(default=30, ge=1, le=365)
+    enable_psi_thresholds: bool = Field(default=False)
 
     @classmethod
     def from_env(cls) -> DaemonConfig:
@@ -63,4 +67,10 @@ class DaemonConfig(BaseModel):
             kwargs["journal_scope"] = os.environ["FI_JOURNAL_SCOPE"].strip()
         if raw_jrn_interval := os.environ.get("FI_JOURNAL_PROBE_INTERVAL_SECONDS"):
             kwargs["journal_probe_interval_seconds"] = float(raw_jrn_interval)
+        if raw_domains := os.environ.get("FI_ENABLE_DOMAIN_COLLECTORS"):
+            kwargs["enable_domain_collectors"] = raw_domains.strip().lower() in {"1", "true", "yes"}
+        if raw_obs_ret := os.environ.get("FI_OBSERVATION_RETENTION_HOURS"):
+            kwargs["observation_retention_hours"] = int(raw_obs_ret)
+        if raw_inc_ret := os.environ.get("FI_RESOLVED_INCIDENT_RETENTION_DAYS"):
+            kwargs["resolved_incident_retention_days"] = int(raw_inc_ret)
         return cls.model_validate(kwargs)

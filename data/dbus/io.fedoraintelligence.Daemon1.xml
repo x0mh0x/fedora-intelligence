@@ -11,6 +11,7 @@
   <interface name="io.fedoraintelligence.Daemon1">
     <property name="ApiVersion" type="s" access="read"/>
     <property name="Mode" type="s" access="read"/>
+    <property name="SchemaVersion" type="u" access="read"/>
 
     <method name="GetStatus">
       <arg name="status_json" type="s" direction="out"/>
@@ -24,6 +25,10 @@
       <arg name="capabilities_json" type="s" direction="out"/>
     </method>
 
+    <method name="GetCapabilitiesFreshness">
+      <arg name="capabilities_freshness_json" type="s" direction="out"/>
+    </method>
+
     <method name="GetMetricsHistory">
       <arg name="limit" type="u" direction="in"/>
       <arg name="history_json" type="s" direction="out"/>
@@ -31,6 +36,31 @@
 
     <method name="GetJournalProbe">
       <arg name="journal_probe_json" type="s" direction="out"/>
+    </method>
+
+    <method name="GetSystemHealth">
+      <arg name="system_health_json" type="s" direction="out"/>
+    </method>
+
+    <method name="GetDomainHealth">
+      <arg name="domain" type="s" direction="in"/>
+      <arg name="domain_health_json" type="s" direction="out"/>
+    </method>
+
+    <method name="GetObservations">
+      <arg name="domain" type="s" direction="in"/>
+      <arg name="limit" type="u" direction="in"/>
+      <arg name="observations_json" type="s" direction="out"/>
+    </method>
+
+    <method name="GetActiveIncidents">
+      <arg name="limit" type="u" direction="in"/>
+      <arg name="incidents_json" type="s" direction="out"/>
+    </method>
+
+    <method name="GetIncidentHistory">
+      <arg name="limit" type="u" direction="in"/>
+      <arg name="incidents_history_json" type="s" direction="out"/>
     </method>
 
     <signal name="SnapshotUpdated">

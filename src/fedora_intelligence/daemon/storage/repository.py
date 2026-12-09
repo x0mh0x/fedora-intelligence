@@ -15,6 +15,10 @@ from fedora_intelligence.common.models import (
     HostMetricsSnapshot,
     PersistedMetricPoint,
 )
+from fedora_intelligence.common.models_m1c3 import (
+    IncidentRecord,
+    NormalizedObservation,
+)
 
 from .migrations import DatabaseSchemaError, apply_migrations, get_schema_version
 
@@ -279,6 +283,285 @@ class StateRepository:
         except sqlite3.Error as exc:
             self._safe_rollback(conn)
             raise StorageError(f"Failed pruning old metrics: {exc}") from exc
+
+    # ------------------------------------------------------------------
+    # Additive M1-C3 Persistence: Observations & Incidents (SQLite v2)
+    # ------------------------------------------------------------------
+
+    def insert_observations_batch(self, observations: list[NormalizedObservation]) -> int:
+        """Persist normalized observations in one atomic transaction."""
+        if not observations:
+            return 0
+        conn = self._require_conn()
+        rows = [
+            (
+                obs.observation_id,
+                obs.domain,
+                obs.feature,
+                obs.observation_type,
+                obs.fingerprint,
+                obs.correlation_key,
+                obs.availability,
+                1 if obs.freshness.stale else 0,
+                obs.confidence,
+                obs.collected_at.isoformat(),
+                obs.model_dump_json(),
+            )
+            for obs in observations
+        ]
+        try:
+            conn.execute("BEGIN")
+            conn.executemany(
+                """
+                INSERT OR REPLACE INTO observations (
+                    observation_id,
+                    domain,
+                    feature,
+                    observation_type,
+                    fingerprint,
+                    correlation_key,
+                    availability,
+                    stale,
+                    confidence,
+                    collected_at,
+                    payload_json
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                """,
+                rows,
+            )
+            conn.execute("COMMIT")
+            return len(rows)
+        except sqlite3.Error as exc:
+            self._safe_rollback(conn)
+            raise StorageError(f"Failed inserting observations batch: {exc}") from exc
+
+    def query_observations(
+        self,
+        *,
+        domain: str | None = None,
+        feature: str | None = None,
+        limit: int = 100,
+    ) -> list[NormalizedObservation]:
+        """Query persisted normalized observations ordered newest-first."""
+        conn = self._require_conn()
+        clauses: list[str] = []
+        params: list[Any] = []
+        if domain is not None:
+            clauses.append("domain = ?")
+            params.append(domain)
+        if feature is not None:
+            clauses.append("feature = ?")
+            params.append(feature)
+        where_sql = f"WHERE {' AND '.join(clauses)}" if clauses else ""
+        params.append(limit)
+        try:
+            cur = conn.execute(
+                f"""
+                SELECT payload_json
+                FROM observations
+                {where_sql}
+                ORDER BY collected_at DESC, observation_id DESC
+                LIMIT ?
+                """,
+                tuple(params),
+            )
+            return [
+                NormalizedObservation.model_validate_json(str(row["payload_json"])) for row in cur.fetchall()
+            ]
+        except (sqlite3.Error, ValueError) as exc:
+            raise StorageError(f"Failed querying observations: {exc}") from exc
+
+    def get_observation_by_id(self, observation_id: str) -> NormalizedObservation | None:
+        conn = self._require_conn()
+        try:
+            row = conn.execute(
+                "SELECT payload_json FROM observations WHERE observation_id = ?",
+                (observation_id,),
+            ).fetchone()
+            if row is None:
+                return None
+            return NormalizedObservation.model_validate_json(str(row["payload_json"]))
+        except (sqlite3.Error, ValueError) as exc:
+            raise StorageError(f"Failed fetching observation {observation_id}: {exc}") from exc
+
+    def upsert_incidents_batch(self, incidents: list[IncidentRecord]) -> int:
+        """Atomically upsert incidents (deduplicated by unique fingerprint) and link observations."""
+        if not incidents:
+            return 0
+        conn = self._require_conn()
+        linked_at = datetime.now(tz=UTC).isoformat()
+        try:
+            conn.execute("BEGIN")
+            for inc in incidents:
+                conn.execute(
+                    """
+                    INSERT INTO incidents (
+                        incident_id,
+                        fingerprint,
+                        rule_id,
+                        domain,
+                        severity,
+                        status,
+                        title,
+                        explanation,
+                        correlation_key,
+                        first_seen_at,
+                        last_seen_at,
+                        last_evaluated_at,
+                        resolved_at,
+                        occurrence_count,
+                        healthy_streak,
+                        confidence,
+                        provenance,
+                        payload_json
+                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                    ON CONFLICT(fingerprint) DO UPDATE SET
+                        severity = excluded.severity,
+                        status = excluded.status,
+                        title = excluded.title,
+                        explanation = excluded.explanation,
+                        correlation_key = excluded.correlation_key,
+                        last_seen_at = excluded.last_seen_at,
+                        last_evaluated_at = excluded.last_evaluated_at,
+                        resolved_at = excluded.resolved_at,
+                        occurrence_count = excluded.occurrence_count,
+                        healthy_streak = excluded.healthy_streak,
+                        confidence = excluded.confidence,
+                        provenance = excluded.provenance,
+                        payload_json = excluded.payload_json
+                    """,
+                    (
+                        inc.incident_id,
+                        inc.fingerprint,
+                        inc.rule_id,
+                        inc.domain,
+                        inc.severity,
+                        inc.status,
+                        inc.title,
+                        inc.explanation,
+                        inc.correlation_key,
+                        inc.first_seen_at.isoformat(),
+                        inc.last_seen_at.isoformat(),
+                        inc.last_evaluated_at.isoformat(),
+                        inc.resolved_at.isoformat() if inc.resolved_at else None,
+                        inc.occurrence_count,
+                        inc.healthy_streak,
+                        inc.confidence,
+                        inc.provenance,
+                        inc.model_dump_json(),
+                    ),
+                )
+                for obs_id in inc.observation_ids:
+                    conn.execute(
+                        """
+                        INSERT OR IGNORE INTO incident_observations (
+                            incident_id, observation_id, linked_at
+                        ) VALUES (?, ?, ?)
+                        """,
+                        (inc.incident_id, obs_id, linked_at),
+                    )
+            conn.execute("COMMIT")
+            return len(incidents)
+        except sqlite3.Error as exc:
+            self._safe_rollback(conn)
+            raise StorageError(f"Failed upserting incidents batch: {exc}") from exc
+
+    def query_incidents(
+        self,
+        *,
+        domain: str | None = None,
+        status: str | None = None,
+        severity: str | None = None,
+        active_only: bool = False,
+        limit: int = 50,
+    ) -> list[IncidentRecord]:
+        """Query persisted incidents with optional filters ordered by last_seen_at DESC."""
+        conn = self._require_conn()
+        clauses: list[str] = []
+        params: list[Any] = []
+        if active_only:
+            clauses.append("status IN ('active', 'acknowledged')")
+        if domain is not None:
+            clauses.append("domain = ?")
+            params.append(domain)
+        if status is not None:
+            clauses.append("status = ?")
+            params.append(status)
+        if severity is not None:
+            clauses.append("severity = ?")
+            params.append(severity)
+        where_sql = f"WHERE {' AND '.join(clauses)}" if clauses else ""
+        params.append(limit)
+        try:
+            cur = conn.execute(
+                f"""
+                SELECT payload_json
+                FROM incidents
+                {where_sql}
+                ORDER BY last_seen_at DESC, incident_id ASC
+                LIMIT ?
+                """,
+                tuple(params),
+            )
+            return [IncidentRecord.model_validate_json(str(row["payload_json"])) for row in cur.fetchall()]
+        except (sqlite3.Error, ValueError) as exc:
+            raise StorageError(f"Failed querying incidents: {exc}") from exc
+
+    def get_incident_by_id(self, incident_id: str) -> IncidentRecord | None:
+        conn = self._require_conn()
+        try:
+            row = conn.execute(
+                "SELECT payload_json FROM incidents WHERE incident_id = ?",
+                (incident_id,),
+            ).fetchone()
+            if row is None:
+                return None
+            return IncidentRecord.model_validate_json(str(row["payload_json"]))
+        except (sqlite3.Error, ValueError) as exc:
+            raise StorageError(f"Failed fetching incident {incident_id}: {exc}") from exc
+
+    def list_incident_observation_ids(self, incident_id: str) -> list[str]:
+        """Return observation IDs linked to an incident via incident_observations."""
+        conn = self._require_conn()
+        try:
+            cur = conn.execute(
+                "SELECT observation_id FROM incident_observations "
+                "WHERE incident_id = ? ORDER BY linked_at ASC",
+                (incident_id,),
+            )
+            return [str(row["observation_id"]) for row in cur.fetchall()]
+        except sqlite3.Error as exc:
+            raise StorageError(f"Failed listing linked observations for {incident_id}: {exc}") from exc
+
+    def prune_observations_older_than(self, retention_hours: int) -> int:
+        """Delete normalized observations older than retention_hours."""
+        conn = self._require_conn()
+        cutoff = (datetime.now(tz=UTC) - timedelta(hours=retention_hours)).isoformat()
+        try:
+            conn.execute("BEGIN")
+            cur = conn.execute("DELETE FROM observations WHERE collected_at < ?", (cutoff,))
+            conn.execute("COMMIT")
+            return int(cur.rowcount or 0)
+        except sqlite3.Error as exc:
+            self._safe_rollback(conn)
+            raise StorageError(f"Failed pruning old observations: {exc}") from exc
+
+    def prune_resolved_incidents_older_than(self, retention_days: int) -> int:
+        """Delete resolved incidents older than retention_days (cascades incident_observations)."""
+        conn = self._require_conn()
+        cutoff = (datetime.now(tz=UTC) - timedelta(days=retention_days)).isoformat()
+        try:
+            conn.execute("BEGIN")
+            cur = conn.execute(
+                "DELETE FROM incidents "
+                "WHERE status = 'resolved' AND resolved_at IS NOT NULL AND resolved_at < ?",
+                (cutoff,),
+            )
+            conn.execute("COMMIT")
+            return int(cur.rowcount or 0)
+        except sqlite3.Error as exc:
+            self._safe_rollback(conn)
+            raise StorageError(f"Failed pruning old resolved incidents: {exc}") from exc
 
     def close(self) -> None:
         """Close SQLite connection cleanly."""
