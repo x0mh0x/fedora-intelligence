@@ -27,6 +27,7 @@ dev = [
 
 [project.scripts]
 fi-daemon = "fedora_intelligence.daemon.app:main"
+fi-mcp = "fedora_intelligence.mcp.cli:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]

@@ -1,5 +1,13 @@
-"""Thin read-only MCP adapter (`fi-mcp`) delegating to the canonical conversational service."""
+"""Canonical strictly read-only 7-tool MCP server (`fi-mcp`)."""
 
-from fedora_intelligence.mcp.server import FedoraIntelligenceMcpServer
+from fedora_intelligence.mcp.server import (
+    CANONICAL_MCP_TOOL_NAMES,
+    FedoraIntelligenceMcpServer,
+    create_mcp_server,
+)
 
-__all__ = ["FedoraIntelligenceMcpServer"]
+__all__ = [
+    "CANONICAL_MCP_TOOL_NAMES",
+    "FedoraIntelligenceMcpServer",
+    "create_mcp_server",
+]

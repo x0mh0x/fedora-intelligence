@@ -878,15 +878,17 @@ class TestM1E3SecurityIsolationAndSchema(unittest.TestCase):
         self.assertTrue(mcp_def["annotations"]["readOnlyHint"])
         self.assertFalse(mcp_def["annotations"]["destructiveHint"])
 
-    def test_m1e1_mcp_remain_six_tools_and_live_plugin_activates_seven_tools(self) -> None:
-        # M1-E1 canonical toolset and fi-mcp remain strictly 6-tool implementations
+    def test_m1e1_remains_six_tools_while_mcp_and_live_plugin_expose_seven_tools(self) -> None:
+        # M1-E1 canonical conversational toolset remains strictly 6 tools
         self.assertEqual(len(ALL_TOOL_NAMES), 6)
         self.assertNotIn(TOOL_INVESTIGATE, ALL_TOOL_NAMES)
 
+        # Post-M1-E5.2 canonical fi-mcp exposes exact 7 tools with fi_investigate once
         mcp_srv = FedoraIntelligenceMcpServer(ConversationalToolService(_FakeDaemonClient()))
         mcp_tools = [t["name"] for t in mcp_srv.list_tools()]
-        self.assertEqual(len(mcp_tools), 6)
-        self.assertNotIn(TOOL_INVESTIGATE, mcp_tools)
+        self.assertEqual(len(mcp_tools), 7)
+        self.assertEqual(mcp_tools.count(TOOL_INVESTIGATE), 1)
+        self.assertEqual(mcp_tools, [*ALL_TOOL_NAMES, TOOL_INVESTIGATE])
 
         # Post-M1-E4 live manifest declares exactly 7 tools with fi_investigate once
         plugin_yaml_lines = (

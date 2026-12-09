@@ -12,8 +12,11 @@ import ast
 import http.server
 import io
 import json
+import os
 import socket
 import socketserver
+import subprocess
+import sys
 import tempfile
 import threading
 import time
@@ -33,7 +36,11 @@ from fedora_intelligence.conversational.m1e3 import (
     TOOL_INVESTIGATE,
     build_m1e3_mcp_tool_definition,
 )
-from fedora_intelligence.mcp import FedoraIntelligenceMcpServer
+from fedora_intelligence.mcp import (
+    CANONICAL_MCP_TOOL_NAMES,
+    FedoraIntelligenceMcpServer,
+    create_mcp_server,
+)
 from fedora_intelligence.mcp.m1e5_server import (
     M1E5_MCP_TOOL_NAMES,
     InvestigationMcpServer,
@@ -41,7 +48,7 @@ from fedora_intelligence.mcp.m1e5_server import (
 )
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
-M1E5_SERVER_PATH = REPO_ROOT / "src" / "fedora_intelligence" / "mcp" / "m1e5_server.py"
+MCP_DIR = REPO_ROOT / "src" / "fedora_intelligence" / "mcp"
 
 
 def _mcp_request(req_id: int, method: str, params: dict[str, Any] | None = None) -> dict[str, Any]:
@@ -440,20 +447,21 @@ class TestM1E5McpProtocolAndComposition(unittest.TestCase):
         self.assertIs(srv.investigation_service.conversational_service, srv.conversational_service)
         self.assertIs(srv.investigation_service.client, client)
 
-        # Default FedoraIntelligenceMcpServer remains untouched at 6 tools
-        base_srv = FedoraIntelligenceMcpServer(ConversationalToolService(client))
-        base_names = [t["name"] for t in base_srv.list_tools()]
-        self.assertEqual(base_names, list(ALL_TOOL_NAMES))
-        self.assertNotIn(TOOL_INVESTIGATE, base_names)
+        # Zero divergence: canonical server and M1-E5.1 alias are the exact same implementation
+        self.assertIs(InvestigationMcpServer, FedoraIntelligenceMcpServer)
+        self.assertIs(create_m1e5_mcp_server, create_mcp_server)
+        self.assertEqual(M1E5_MCP_TOOL_NAMES, CANONICAL_MCP_TOOL_NAMES)
+        self.assertEqual(len(ALL_TOOL_NAMES), 6)
 
-        # Candidate M1-E5.1 server exposes exact 7 tools via MCP tools/list
+        # Canonical FedoraIntelligenceMcpServer exposes exact 7 tools via MCP tools/list
         resp = srv.handle_jsonrpc(_mcp_request(1, "tools/list"))
         assert resp is not None
         tools = resp["result"]["tools"]
         names = [t["name"] for t in tools]
         self.assertEqual(len(tools), 7)
         self.assertEqual(len(set(names)), 7)
-        self.assertEqual(names, list(M1E5_MCP_TOOL_NAMES))
+        self.assertEqual(names.count(TOOL_INVESTIGATE), 1)
+        self.assertEqual(names, list(CANONICAL_MCP_TOOL_NAMES))
 
         expected_annotations = {
             "readOnlyHint": True,
@@ -755,7 +763,7 @@ class TestM1E5ValidationFaultInjectionAndSecurity(unittest.TestCase):
                 http_srv.server_close()
                 thread.join(timeout=2.0)
 
-    def test_static_ast_security_audit_m1e5_server_stdlib_only_readonly(self) -> None:
+    def test_static_ast_security_audit_all_mcp_modules_stdlib_only_readonly(self) -> None:
         forbidden_imports = {
             "subprocess",
             "sqlite3",
@@ -769,23 +777,171 @@ class TestM1E5ValidationFaultInjectionAndSecurity(unittest.TestCase):
             "shutil",
         }
         forbidden_calls = {"eval", "exec", "compile", "system", "popen", "Popen"}
-        source = M1E5_SERVER_PATH.read_text(encoding="utf-8")
-        tree = ast.parse(source, filename=str(M1E5_SERVER_PATH))
+        mcp_files = sorted(MCP_DIR.glob("*.py"))
+        self.assertGreaterEqual(len(mcp_files), 4)
 
-        for node in ast.walk(tree):
-            if isinstance(node, ast.Import):
-                for alias in node.names:
-                    self.assertNotIn(alias.name.split(".")[0], forbidden_imports)
-            elif isinstance(node, ast.ImportFrom) and node.module:
-                self.assertNotIn(node.module.split(".")[0], forbidden_imports)
-            elif isinstance(node, ast.Call):
-                if isinstance(node.func, ast.Name):
-                    self.assertNotIn(node.func.id, forbidden_calls)
-                elif isinstance(node.func, ast.Attribute):
-                    self.assertNotIn(node.func.attr, forbidden_calls)
+        for py_file in mcp_files:
+            source = py_file.read_text(encoding="utf-8")
+            tree = ast.parse(source, filename=str(py_file))
+            for node in ast.walk(tree):
+                if isinstance(node, ast.Import):
+                    for alias in node.names:
+                        self.assertNotIn(alias.name.split(".")[0], forbidden_imports, str(py_file))
+                elif isinstance(node, ast.ImportFrom) and node.module:
+                    self.assertNotIn(node.module.split(".")[0], forbidden_imports, str(py_file))
+                elif isinstance(node, ast.Call):
+                    if isinstance(node.func, ast.Name):
+                        self.assertNotIn(node.func.id, forbidden_calls, str(py_file))
+                    elif isinstance(node.func, ast.Attribute):
+                        self.assertNotIn(node.func.attr, forbidden_calls, str(py_file))
 
-        for verb in ('"POST"', '"PUT"', '"PATCH"', '"DELETE"'):
-            self.assertNotIn(verb, source)
+            for verb in ('"POST"', '"PUT"', '"PATCH"', '"DELETE"'):
+                self.assertNotIn(verb, source, str(py_file))
+
+    def test_real_subprocess_fi_mcp_stdio_lifecycle_from_tmp(self) -> None:
+        fake_client = _FakeDaemonClient()
+
+        with tempfile.TemporaryDirectory(prefix="fi-mcp-subproc-") as tmp:
+            sock_path = Path(tmp) / "daemon.sock"
+
+            class MockDaemonHandler(http.server.BaseHTTPRequestHandler):
+                def do_GET(self) -> None:
+                    raw_path = self.path
+                    base_path, _, qs = raw_path.partition("?")
+                    query: dict[str, Any] = {}
+                    if qs:
+                        for pair in qs.split("&"):
+                            if "=" in pair:
+                                k, v = pair.split("=", 1)
+                                query[k] = v
+                    try:
+                        payload = fake_client.get_json(base_path, query or None)
+                        body = json.dumps(payload).encode("utf-8")
+                        self.send_response(200)
+                    except DaemonClientError as exc:
+                        body = json.dumps({"message": exc.message}).encode("utf-8")
+                        self.send_response(exc.status_code or 404)
+                    self.send_header("Content-Type", "application/json")
+                    self.send_header("Content-Length", str(len(body)))
+                    self.end_headers()
+                    self.wfile.write(body)
+
+                def log_message(self, format: str, *args: Any) -> None:
+                    _ = (format, args)
+
+            http_srv = _UnixHTTPServer(str(sock_path), MockDaemonHandler)
+            thread = threading.Thread(target=http_srv.serve_forever, daemon=True)
+            thread.start()
+            try:
+                fi_mcp_bin = REPO_ROOT / ".venv" / "bin" / "fi-mcp"
+                if fi_mcp_bin.is_file() and os.access(fi_mcp_bin, os.X_OK):
+                    cmd = [str(fi_mcp_bin), "--socket-path", str(sock_path)]
+                    env = dict(os.environ)
+                else:
+                    cmd = [
+                        sys.executable,
+                        "-I",
+                        "-c",
+                        (
+                            f"import sys; sys.path.insert(0, {str(REPO_ROOT / 'src')!r}); "
+                            "from fedora_intelligence.mcp.cli import main; "
+                            f"raise SystemExit(main(['--socket-path', {str(sock_path)!r}]))"
+                        ),
+                    ]
+                    env = dict(os.environ)
+
+                stdin_payload = "\n".join(
+                    [
+                        json.dumps(_mcp_request(1, "initialize")),
+                        json.dumps({"jsonrpc": "2.0", "method": "notifications/initialized"}),
+                        json.dumps(_mcp_request(2, "tools/list")),
+                        json.dumps(
+                            _mcp_request(
+                                3,
+                                "tools/call",
+                                {"name": "fi_get_system_overview", "arguments": {}},
+                            )
+                        ),
+                        json.dumps(
+                            _mcp_request(
+                                4,
+                                "tools/call",
+                                {"name": TOOL_INVESTIGATE, "arguments": {"target": "system"}},
+                            )
+                        ),
+                        json.dumps(
+                            _mcp_request(
+                                5,
+                                "tools/call",
+                                {
+                                    "name": TOOL_INVESTIGATE,
+                                    "arguments": {"target": "domain", "domain": "security"},
+                                },
+                            )
+                        ),
+                        json.dumps(
+                            _mcp_request(
+                                6,
+                                "tools/call",
+                                {
+                                    "name": TOOL_INVESTIGATE,
+                                    "arguments": {
+                                        "target": "incident",
+                                        "incident_id": "inc_svc_001",
+                                    },
+                                },
+                            )
+                        ),
+                        "{malformed-json-line",
+                        json.dumps(_mcp_request(7, "ping")),
+                    ]
+                ) + "\n"
+
+                proc = subprocess.run(
+                    cmd,
+                    input=stdin_payload,
+                    text=True,
+                    capture_output=True,
+                    cwd="/tmp",
+                    env=env,
+                    timeout=15,
+                    check=False,
+                )
+                self.assertEqual(proc.returncode, 0, f"stderr={proc.stderr}")
+                self.assertEqual(proc.stderr, "")
+                lines = [ln for ln in proc.stdout.splitlines() if ln.strip()]
+                # 8 responses (notifications/initialized produces none)
+                self.assertEqual(len(lines), 8)
+                resps = [json.loads(ln) for ln in lines]
+                self.assertEqual(resps[0]["result"]["protocolVersion"], "2024-11-05")
+                self.assertEqual(resps[0]["result"]["serverInfo"]["name"], "fi-mcp")
+                self.assertEqual(len(resps[1]["result"]["tools"]), 7)
+                self.assertFalse(resps[2]["result"]["isError"])
+                self.assertFalse(resps[3]["result"]["isError"])
+                self.assertFalse(resps[4]["result"]["isError"])
+                self.assertFalse(resps[5]["result"]["isError"])
+                # Malformed line returns -32700 without corrupting subsequent ping
+                self.assertEqual(resps[6]["error"]["code"], -32700)
+                self.assertEqual(resps[7]["id"], 7)
+                self.assertEqual(resps[7]["result"], {})
+
+                # Verify invalid CLI arguments return nonzero exit with empty stdout
+                if fi_mcp_bin.is_file() and os.access(fi_mcp_bin, os.X_OK):
+                    bad_cli = subprocess.run(
+                        [str(fi_mcp_bin), "--timeout", "99.0"],
+                        text=True,
+                        capture_output=True,
+                        cwd="/tmp",
+                        timeout=10,
+                        check=False,
+                    )
+                    self.assertNotEqual(bad_cli.returncode, 0)
+                    self.assertEqual(bad_cli.stdout, "")
+                    self.assertIn("--timeout", bad_cli.stderr)
+            finally:
+                http_srv.shutdown()
+                http_srv.server_close()
+                thread.join(timeout=2.0)
 
 
 if __name__ == "__main__":

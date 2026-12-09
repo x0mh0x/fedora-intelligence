@@ -382,7 +382,10 @@ class TestM1E1RegistrationAndMcp(unittest.TestCase):
         list_resp = mcp.handle_jsonrpc({"jsonrpc": "2.0", "id": 2, "method": "tools/list"})
         assert list_resp is not None
         tools = list_resp["result"]["tools"]
-        self.assertEqual([t["name"] for t in tools], list(ALL_TOOL_NAMES))
+        names = [t["name"] for t in tools]
+        self.assertEqual(len(names), 7)
+        self.assertEqual(names[:6], list(ALL_TOOL_NAMES))
+        self.assertEqual(names[6], "fi_investigate")
         for tool in tools:
             self.assertTrue(tool["annotations"]["readOnlyHint"])
             self.assertFalse(tool["annotations"]["destructiveHint"])
