@@ -878,7 +878,8 @@ class TestM1E3SecurityIsolationAndSchema(unittest.TestCase):
         self.assertTrue(mcp_def["annotations"]["readOnlyHint"])
         self.assertFalse(mcp_def["annotations"]["destructiveHint"])
 
-    def test_m1e1_mcp_and_live_plugin_remain_strictly_six_tools_untouched(self) -> None:
+    def test_m1e1_mcp_remain_six_tools_and_live_plugin_activates_seven_tools(self) -> None:
+        # M1-E1 canonical toolset and fi-mcp remain strictly 6-tool implementations
         self.assertEqual(len(ALL_TOOL_NAMES), 6)
         self.assertNotIn(TOOL_INVESTIGATE, ALL_TOOL_NAMES)
 
@@ -887,12 +888,46 @@ class TestM1E3SecurityIsolationAndSchema(unittest.TestCase):
         self.assertEqual(len(mcp_tools), 6)
         self.assertNotIn(TOOL_INVESTIGATE, mcp_tools)
 
-        plugin_yaml = (REPO_ROOT / "hermes-plugin" / "plugin.yaml").read_text(encoding="utf-8")
-        self.assertNotIn(TOOL_INVESTIGATE, plugin_yaml)
+        # Post-M1-E4 live manifest declares exactly 7 tools with fi_investigate once
+        plugin_yaml_lines = (
+            (REPO_ROOT / "hermes-plugin" / "plugin.yaml").read_text(encoding="utf-8").splitlines()
+        )
+        declared_tools: list[str] = []
+        in_tools = False
+        for line in plugin_yaml_lines:
+            stripped = line.strip()
+            if stripped == "provides_tools:":
+                in_tools = True
+                continue
+            if in_tools:
+                if line.startswith((" ", "\t")) and stripped.startswith("- "):
+                    declared_tools.append(stripped[2:].strip())
+                elif stripped:
+                    break
+        self.assertEqual(len(declared_tools), 7)
+        self.assertEqual(len(set(declared_tools)), 7)
+        self.assertEqual(declared_tools.count(TOOL_INVESTIGATE), 1)
+        self.assertEqual(declared_tools, [*ALL_TOOL_NAMES, TOOL_INVESTIGATE])
 
+        # Post-M1-E4 live entrypoint registers the M1-E3 adapter exactly once
         plugin_init = (REPO_ROOT / "hermes-plugin" / "__init__.py").read_text(encoding="utf-8")
-        self.assertNotIn("m1e3", plugin_init)
-        self.assertNotIn(TOOL_INVESTIGATE, plugin_init)
+        tree = ast.parse(plugin_init, filename="hermes-plugin/__init__.py")
+        m1e3_calls = [
+            node
+            for node in ast.walk(tree)
+            if isinstance(node, ast.Call)
+            and isinstance(node.func, ast.Name)
+            and node.func.id == "register_m1e3_hermes_tool"
+        ]
+        m1e1_calls = [
+            node
+            for node in ast.walk(tree)
+            if isinstance(node, ast.Call)
+            and isinstance(node.func, ast.Name)
+            and node.func.id == "register_hermes_tools"
+        ]
+        self.assertEqual(len(m1e1_calls), 1)
+        self.assertEqual(len(m1e3_calls), 1)
 
     def test_static_ast_security_audit_stdlib_only_no_shell_sql_dbus_or_writes(self) -> None:
         forbidden_imports = {
