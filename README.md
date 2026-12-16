@@ -1,5 +1,8 @@
 # Fedora Intelligence
 
+> [!WARNING]
+> **Deprecated — renamed and rewritten as [System Details](https://github.com/x0mh0x/system-details)** (`hermes plugins install system-details`). Fedora Intelligence is no longer maintained and this repository is archived; the pinned catalog commit remains available for existing installs.
+
 > Read-only Fedora system intelligence and diagnostics. Monitor hardware, power, storage, network, security, and system services; investigate system health, incidents, observations, and collector status through natural-language conversations. Provides evidence-based insights without modifying your system.
 
 Fedora Intelligence is a native **Hermes Agent Desktop** plugin backed by an independent, unprivileged Fedora-native daemon (`fi-daemon`). It combines deterministic system health and incident analysis with an embedded GNOME-inspired dashboard, seven native Hermes conversational tools, and a standalone seven-tool MCP stdio server (`fi-mcp`).
